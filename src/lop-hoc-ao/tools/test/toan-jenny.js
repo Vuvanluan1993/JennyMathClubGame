@@ -34,11 +34,13 @@ const CHUP=process.argv.includes('chup');
    for(let v=0;v<3;v++){await p.evaluate(([id,v])=>go({k:'jex',id,v,s:0}),[id,v]);
     const n=await p.evaluate(()=>tjBook(scr.id).vd[scr.v].steps.length);for(let k=0;k<n;k++){await p.evaluate(()=>tjNext());await over(`${id} VD${v+1} bước ${k+1}`)}
     if(v===0&&(id.endsWith('01')||id.endsWith('02')))await shot(id+'-vd1');
-    await p.evaluate(()=>{const q=scr.cq;tjVdAns((q.a+1)%q.opts.length);tjVdAns(q.a)});await over(`${id} VD${v+1} câu thử`);
+    const vr=await p.evaluate(()=>{const q=scr.cq,pickq=Array.isArray(q.a);if(pickq){tjVdSel(q.a[0]);tjVdAns(scr.sel)}else tjVdAns((q.a+1)%q.opts.length);if(scr.ok)return'sai mà báo đúng';if(pickq){scr.sel=[];q.a.forEach(k=>tjVdSel(k));tjVdAns(scr.sel)}else tjVdAns(q.a);
+     if(!scr.ok)return'đúng mà báo sai';const t=document.querySelector('.tjchk').textContent;return /undefined/.test(t)?'hiện chữ undefined':'ok'});
+    if(vr!=='ok'){fail++;console.log(`✗ ${id} VD${v+1} câu thử: ${vr}`)}await over(`${id} VD${v+1} câu thử`);
     await p.evaluate(()=>tjVdDone())}
    const ex=await p.evaluate(id=>j1s(S.st.na,id).ex,id);if(!ex){fail++;console.log('✗ '+id+' xong 3 ví dụ mà chưa mở màn')}
    for(let L=0;L<3;L++){await p.evaluate(([id,L])=>startJ1(id,L),[id,L]);const n=await p.evaluate(()=>scr.qs.length);
-    for(let j=0;j<n;j++){await over(`${id} màn ${L+1} câu ${j+1}`);if(CHUP&&w===375&&j===0)await shot(`${id}-man${L+1}`);
+    for(let j=0;j<n;j++){await over(`${id} màn ${L+1} câu ${j+1}`);if(await p.evaluate(()=>/undefined/.test(document.querySelector('.game').textContent))){fail++;console.log(`✗ ${id} màn ${L+1} câu ${j+1}: hiện chữ undefined`)}if(CHUP&&w===375&&j===0)await shot(`${id}-man${L+1}`);
      const ok=await p.evaluate(()=>{const q=q1();if(q.type==='order'){q.a.forEach(i=>ord1(i))}else if(q.type==='build'){scr.cnt=q.a;ans1(q.a)}else if(q.type==='num'){scr.inp=String(q.a);ans1(q.a)}else ans1(q.type==='pick'?q.a.slice():q.a);const s=scr.sheet&&scr.sheet.kind;if(s==='ok')next1();return s});
      if(ok!=='ok'){fail++;console.log(`✗ ${id} màn ${L+1} câu ${j+1}: trả lời đúng mà báo "${ok}"`);await p.evaluate(()=>next1())}}
     const r=await p.evaluate(()=>({pass:scr.pass,star:scr.newStar,end:scr.end}));

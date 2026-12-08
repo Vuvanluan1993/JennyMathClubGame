@@ -5,6 +5,7 @@
 - File mới `js/core/25b-toan-jenny-sach-clb.js`: tab Toán Jenny xếp theo chương/tuần; trang buổi 7 bước (Kiến thức cần nhớ · Ví dụ 1–3 · Luyện tập ★ · ★★ · Thử thách ★★★); Ví dụ là hội thoại Jenny – Nam bấm từng bước, cuối có câu cho em chọn (không mất tim); màn làm câu theo đúng thứ tự sách; sao = số bài × 1/2/3; sai lần đầu vào Sổ lỗi sai.
 - File mới `js/content/toan-jenny/lop1-chuong1.js`: 4 tuần, 40 bài (12 ví dụ + 28 bài luyện tập), 43 câu chấm được + 12 câu thử ở ví dụ. Bỏ 4 buổi mẫu cũ của lớp 1 (jg1b1–jg1b4).
 - Sửa nhỏ: `11` sao Toán Jenny theo từng buổi (`x.star`), không lỗi khi học sinh cũ chưa có tiến độ buổi mới; `19` tương tự ở trang giáo viên; `24` `isl1` tìm thêm buổi sách Clb để Luyện lỗi gọi lại câu.
+- Sửa (thầy báo): câu thử ở Ví dụ kiểu "chọn tất cả" (Tuần 4, VD1 và VD2) hiện chữ "undefined" — nay chạm để chọn nhiều hình rồi bấm Kiểm tra. Bài kiểm tra bắt cả lỗi chữ "undefined".
 - Bài kiểm tra mới `tools/test/toan-jenny.js`: ĐẠT ở 320/375/414px. kiem-tra 1 ĐẠT; tieng-anh lớp 1 còn 0 chuỗi (giao diện tab đã có tiếng Anh; nội dung bài làm sau khi thầy duyệt); khung-hinh lớp 1 không lỗi; the-ghep-doi, kien-thuc-tro-choi, dong-bo ĐẠT.
 
 ## 13/11/2026 — Tự luyện lớp 5: mở và làm trang vở cho đủ 75 bài
