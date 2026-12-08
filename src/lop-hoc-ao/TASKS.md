@@ -23,7 +23,7 @@ Trạng thái: ☐ chưa làm · ◐ đang làm · ☑ xong. Mỗi task làm tro
 - ☐ **T-07b Quản lý trung tâm (tiếp)** — lên lớp cả lớp cuối năm, đặt lại mật khẩu, khóa tài khoản, xuất dữ liệu; trang Quản trị hệ thống khi có máy chủ.
 - ☑ **T-06 Đồng bộ tiến độ qua máy chủ** — đã lưu lên `hs/{tk}`; thêm thử lại khi lỗi, giữ bài làm lúc mất mạng, nhận cập nhật từ máy khác (24/10). Còn: chạy thử với tài khoản thật trên 2 máy.
 - ◐ **T-07 Trang giáo viên cho lớp 1–5** — (23/10: tách Toán Jenny khỏi bảng tiến độ; Lớp của tôi nhiều lớp; trang Quản lý trung tâm bản thử; hồ sơ học sinh 4 thẻ; giao phiếu tự động theo dạng yếu; bài về nhà bắt buộc) báo cáo theo chủ đề, dạng lỗi hay sai, giao bài.
-- ☐ **T-08 Toán Jenny (nâng cao) lớp 2–5** — hiện mới có lớp 1 và lớp 6.
+- ◐ **T-08 Toán Jenny theo sách Clb lớp 1–5** — 08/12: khung buổi mới + mẫu Lớp 1 · Chương 1 (Tuần 1–4), chờ thầy duyệt. Tiếp: lớp 1 tuần 5–40, rồi lớp 2–5; tiếng Anh nội dung; trang giáo viên đổi chữ "2 buổi/tuần" thành mở theo tuần.
 - ☐ **T-09 Lớp 6–9 theo mô hình đảo** — làm các chương còn lại như tiểu học.
 - ☑ **T-10 Âm thanh, hiệu ứng** — nhạc nền 8-bit theo màn, hiệu ứng từng trò chơi, nút bật/tắt (19/10).
 - ☑ **T-13 Hồ sơ của em** — Chuỗi ngày chăm chỉ (lịch ô màu cả năm học), Sức mạnh Toán (mạng nhện 6 trục), Luyện theo trục yếu (19/10).

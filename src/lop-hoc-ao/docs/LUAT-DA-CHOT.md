@@ -199,6 +199,18 @@ Khi thầy chốt điều mới → ghi thêm vào đây (kèm ngày) trong cùn
 - Học sinh trùng họ tên vẫn tạo được: app tự đặt tên kế tiếp (`an` → `an2` → `an3`…). Tên đã bị giữ trên máy chủ (kể cả tài khoản đã xoá — xoá tài khoản không giải phóng tên đăng nhập) thì app tự thử tên sau (`fbTaoTKTu`).
 - Người tạo tự gõ tên đăng nhập mà tên đó đã bị giữ → báo rõ, đề nghị đặt tên khác hoặc bỏ trống.
 
+## 6p. Toán Jenny theo sách Clb lớp 1–5 (chốt 08/12/2026)
+- Nguồn: bộ sách bài tập Toán nâng cao lớp 1–5 của Clb, **Bản 2 (theo sách Nga)** cho lớp 1–3; lớp 4–5 một bản. 40 tuần/lớp; lớp 1–3: 3 Ví dụ + 3★ + 3★★ + 1★★★; lớp 4–5: 3 VD + 4★ + 3★★ + 2★★★.
+- **1 tiết sách = 1 buổi** (1 tuần): Kiến thức cần nhớ → 3 Ví dụ dạng hội thoại Jenny (vội, hay sai) – Nam (gợi ý), bấm từng bước, cuối mỗi ví dụ có 1 câu cho em chọn — **thay cho video** → Luyện tập ★ → Luyện tập ★★ → Thử thách ★★★.
+- **Cô mở từng tuần** cho cả lớp (thay "2 buổi/tuần" của bản mẫu cũ).
+- **Giữ số gốc** của sách (không đổi số mỗi lần); câu theo đúng thứ tự sách, không trộn. Mỗi ý a, b, c là một câu chấm được.
+- Bài vẽ tự do → chạm ô / kéo thả / chọn hình, giữ nội dung. Bài chứng minh, giải thích, "Có thể… không?", "Ai đúng?" → xếp các bước (có 1 câu bẫy) / điền chỗ trống / chọn kết luận + chọn lý do (danh sách 71 bài thầy kiểm tra ở Sheet "Toán Jenny – Bài chứng minh, giải thích cần kiểm tra").
+- Lời giải theo luật app (không ghi "Bài giải", "Đáp số").
+- Sao: mỗi bài ★ = 1 sao, ★★ = 2 sao, ★★★ = 3 sao. Sai lần đầu → Sổ lỗi sai (Luyện lỗi gọi lại đúng câu).
+- Hình vẽ lại bằng hình pixel của app; sách in "gạch/trắng" (đen trắng) → app dùng màu. Lớp 1–2: Jenny đọc to.
+- Làm mẫu Lớp 1 · Chương 1 (Tuần 1–4) để thầy duyệt trước, rồi mới làm hàng loạt. Tiếng Anh phần nội dung làm sau khi thầy duyệt.
+- Mã: `js/core/25b-toan-jenny-sach-clb.js` (khung buổi), `js/content/toan-jenny/lop<g>-chuong<n>.js` (nội dung, include ngay trước `34-khoi-dong.js` vì dùng hình pixel thêm ở các file sau).
+
 ## 7. Kiểm tra bắt buộc (NODE_PATH trỏ tới node_modules có playwright)
 - `node tools/test/kiem-tra.js <lớp>` — lớp 1–5 phải ĐẠT.
 - `node tools/test/kien-thuc-tro-choi.js` — trò không vượt kiến thức.
@@ -207,6 +219,7 @@ Khi thầy chốt điều mới → ghi thêm vào đây (kèm ngày) trong cùn
 - `node tools/test/the-ghep-doi.js` — thẻ ghép đôi đúng giá trị.
 - `node tools/test/tu-luyen.js` — Tự luyện lớp 1–2 ĐẠT.
 - `node tools/test/dong-bo.js` — đồng bộ máy chủ ĐẠT (giả lập).
+- `node tools/test/toan-jenny.js [chup]` — Toán Jenny sách Clb ĐẠT (học thử mọi buổi, sao, Sổ lỗi sai, khổ 320/375/414).
 - `node tools/test/nhieu-truong.js` — nhiều trường ĐẠT (giả lập).
 - `node tools/test/tom-tat.js` — bản tóm tắt học tập gửi lên máy chủ (giả lập).
 - `node tools/test/tach-lop.js` — tách dữ liệu trường: tờ lớp, thẻ xếp lớp, học sinh không đọc sổ trường (giả lập).

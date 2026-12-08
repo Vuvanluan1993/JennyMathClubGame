@@ -123,7 +123,7 @@ function viVoiceHint(){if(viHintShown)return;let n=0;try{n=speechSynthesis.getVo
 function sayJ(text){if(muted||!text)return;try{const s=window.speechSynthesis;if(!s)return;s.cancel();if(!v1Voice)v1Voice=pickViVoice();if(!v1Voice)viVoiceHint();const u=new SpeechSynthesisUtterance(spoken(text));u.lang='vi-VN';if(v1Voice)u.voice=v1Voice;u.rate=.9;u.pitch=1;u.onstart=()=>{try{duck(1)}catch(e){}};u.onend=u.onerror=()=>{try{duck(0)}catch(e){}};s.speak(u)}catch(e){}}
 try{window.speechSynthesis&&window.speechSynthesis.addEventListener&&window.speechSynthesis.addEventListener('voiceschanged',()=>{v1Voice=null})}catch(e){}
 /* ---- trạng thái ---- */
-const isl1=id=>Object.values(PRIM).flatMap(p=>p.isl).find(x=>x.id===id);
+const isl1=id=>Object.values(PRIM).flatMap(p=>p.isl).find(x=>x.id===id)||(typeof P2_1!=='undefined'?P2_1.find(x=>x.id===id&&x.book):undefined);   // Toán Jenny sách Clb: để Sổ lỗi sai gọi lại câu
 function healAll(){try{Object.values(S.st||{}).forEach(st=>{if(!st.p1)st.p1={};if(st.grade<=5)ISL(st).forEach(x=>s1(st,x.id))})}catch(e){}}
 const s1=(st,id)=>{const x=isl1(id),s=st.p1[id]||(st.p1[id]={intro:false,m:[],fails:[]});while(s.m.length<x.nm){s.m.push(false);s.fails.push(0)}return s};
 const ISL=st=>PRIM[st.grade<=5?st.grade:1].isl;

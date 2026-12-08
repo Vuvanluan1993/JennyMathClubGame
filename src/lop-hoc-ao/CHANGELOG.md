@@ -1,5 +1,12 @@
 # Lịch sử thay đổi
 
+## 08/12/2026 — Toán Jenny theo sách Clb: khung buổi mới + mẫu Lớp 1 · Chương 1 (Tuần 1–4)
+- Thầy chốt: Toán Jenny lớp 1–5 lấy từ bộ sách nâng cao của Clb (bản 2 theo sách Nga), 1 tiết = 1 buổi/tuần, cô mở từng tuần, giữ số gốc (xem LUAT-DA-CHOT mục 6p).
+- File mới `js/core/25b-toan-jenny-sach-clb.js`: tab Toán Jenny xếp theo chương/tuần; trang buổi 7 bước (Kiến thức cần nhớ · Ví dụ 1–3 · Luyện tập ★ · ★★ · Thử thách ★★★); Ví dụ là hội thoại Jenny – Nam bấm từng bước, cuối có câu cho em chọn (không mất tim); màn làm câu theo đúng thứ tự sách; sao = số bài × 1/2/3; sai lần đầu vào Sổ lỗi sai.
+- File mới `js/content/toan-jenny/lop1-chuong1.js`: 4 tuần, 40 bài (12 ví dụ + 28 bài luyện tập), 43 câu chấm được + 12 câu thử ở ví dụ. Bỏ 4 buổi mẫu cũ của lớp 1 (jg1b1–jg1b4).
+- Sửa nhỏ: `11` sao Toán Jenny theo từng buổi (`x.star`), không lỗi khi học sinh cũ chưa có tiến độ buổi mới; `19` tương tự ở trang giáo viên; `24` `isl1` tìm thêm buổi sách Clb để Luyện lỗi gọi lại câu.
+- Bài kiểm tra mới `tools/test/toan-jenny.js`: ĐẠT ở 320/375/414px. kiem-tra 1 ĐẠT; tieng-anh lớp 1 còn 0 chuỗi (giao diện tab đã có tiếng Anh; nội dung bài làm sau khi thầy duyệt); khung-hinh lớp 1 không lỗi; the-ghep-doi, kien-thuc-tro-choi, dong-bo ĐẠT.
+
 ## 13/11/2026 — Tự luyện lớp 5: mở và làm trang vở cho đủ 75 bài
 - Thầy không có PDF VBT Toán 5 nên giao tìm trên mạng. Không tải bản PDF lậu; dạng bài lấy theo mục lục và lời giải công khai của VBT Toán 5 Chân trời sáng tạo (vietjack, loigiaihay), ghép với nội dung từng bài KNTT; viết lại lời, số mới mỗi lần.
 - `72`: mở Tự luyện cho lớp 5. File mới `js/core/93-trang-vo-lop5.js`: số tự nhiên, phân số, phân số thập phân, hỗn số · **số thập phân** (viết, so sánh, xếp thứ tự, làm tròn, số đo dạng số thập phân, cộng – trừ – nhân – chia, nhân chia với 10/100/0,1) · km², ha, bảng đơn vị diện tích · diện tích tam giác, hình thang, chu vi – diện tích hình tròn (π = 3,14) · tỉ số, tỉ số phần trăm, tỉ lệ bản đồ, tổng – tỉ, hiệu – tỉ, giá trị phần trăm · thể tích, cm³ – dm³ – m³, hình khai triển, diện tích xung quanh/toàn phần, thể tích hình hộp chữ nhật, hình lập phương · đổi, cộng, trừ, nhân, chia số đo thời gian · vận tốc, quãng đường, thời gian · biểu đồ hình quạt tròn, tỉ số số lần lặp lại. Ôn tập lấy trang các bài trước.
