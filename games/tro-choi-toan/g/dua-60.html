@@ -1,0 +1,36 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.q{font-size:3em;font-weight:900;text-align:center}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.cb{width:8.6em;height:4em;border-radius:.8em;background:#fff;border:.14em solid var(--line);box-shadow:0 .22em 0 var(--line)}
+.cb>span{font-size:2em;font-weight:900}
+.cb.ok{background:var(--ok);border-color:var(--ok);color:#fff}.cb.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.combo{font-size:1.2em;font-weight:900;color:var(--acc);min-height:1.4em}
+.intro{font-size:1.3em;font-weight:800;text-align:center;line-height:1.4}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const mn=v=>String(v).replace('-','−'),pa=v=>v<0?'('+mn(v)+')':v;
+J.init({id:'dua-60',title:'Đua 60 giây',icon:'⏱️',levels:['Cộng trừ','Nhân chia','Số nguyên'],
+help:'<ul><li>Bạn có <b>60 giây</b>. Trả lời đúng càng nhiều phép tính càng tốt.</li><li>Bấm vào đáp án đúng trong 4 lựa chọn. Trả lời sai sẽ bị chậm lại một chút.</li><li>8 điểm: 1 sao · 15 điểm: 2 sao · 25 điểm: 3 sao.</li></ul>',start});
+function ask(lv){let a,b,t,ans;
+  if(lv==0){if(rnd(0,1)){a=rnd(3,60);b=rnd(3,40);t=a+' + '+b;ans=a+b}else{a=rnd(10,90);b=rnd(2,a-1);t=a+' − '+b;ans=a-b}}
+  else if(lv==1){a=rnd(2,9);b=rnd(2,12);if(rnd(0,1)){t=a+' × '+b;ans=a*b}else{t=a*b+' : '+a;ans=b}}
+  else{a=rnd(-12,12)||5;b=rnd(-12,12)||-3;const o=rnd(0,3);if(a>0&&b>0)a=-a;
+    if(o==0){t=mn(a)+' + '+pa(b);ans=a+b}else if(o==1){t=mn(a)+' − '+pa(b);ans=a-b}else if(o==2){a=rnd(-9,9)||-2;b=rnd(-9,9)||-4;if(a>0&&b>0)b=-b;t=mn(a)+' × '+pa(b);ans=a*b}
+    else{b=rnd(2,9)*J.pick([1,-1]);const c=rnd(-9,9)||-3;a=b*c;t=mn(a)+' : '+pa(b);ans=c}}
+  const set=new Set([ans]);const cand=shuffle([ans-10,ans-2,ans-1,ans+1,ans+2,ans+10,lv==2?-ans:ans+3,lv==1?ans+a:ans-3]);
+  for(const c of cand){if(set.size>=4)break;if(lv<2&&c<0)continue;set.add(c)}let x=ans+4;while(set.size<4)set.add(x++);
+  return{t,ans,opts:shuffle([...set])}}
+function start(lv,B){
+  J.units(20,22);let score=0,combo=0,lock=false,run=false;const hiK='jmg:hi:dua-60:'+lv,hi=J.LS.get(hiK,0);
+  J.stat('Kỷ lục: '+hi);
+  B.append(h('div',{class:'intro'},h('div',{style:{fontSize:'2.6em'}},'⏱️'),'60 giây – tính thật nhanh!',h('br'),h('span',{class:'mut'},'Kỷ lục của bạn: '+hi+' điểm')),h('button',{class:'btn acc',style:{fontSize:'1.6em'},onclick:go},'▶ Bắt đầu'));
+  function go(){run=true;J.sfx('ok');J.countdown(60,end);next()}
+  function end(){run=false;if(score>hi)J.LS.set(hiK,score);const rec=score>hi?'<br>🏅 Kỷ lục mới!':'';
+    if(score<8)J.lose({title:'Hết giờ! ⏰',msg:'Bạn được '+score+' điểm. Cần 8 điểm để có sao.'+rec});else J.win({title:'Hết giờ! ⏰',stars:score>=25?3:score>=15?2:1,msg:'Bạn được <b>'+score+' điểm</b> trong 60 giây.'+rec})}
+  function next(){lock=false;const Q=ask(lv);B.innerHTML='';J.stat('Điểm: '+score);
+    const bs=Q.opts.map(o=>{const e=h('button',{class:'cb'},h('span',null,mn(o)));e.onclick=()=>{if(lock||!run)return;lock=true;
+      if(o==Q.ans){score++;combo++;e.classList.add('ok');J.sfx('ok');J.stat('Điểm: '+score);setTimeout(()=>run&&next(),180)}
+      else{combo=0;e.classList.add('no');bs[Q.opts.indexOf(Q.ans)].classList.add('ok');J.sfx('bad');setTimeout(()=>run&&next(),900)}};return e});
+    B.append(h('div',{class:'combo'},combo>=3?'🔥 Liên tiếp '+combo:''),h('div',{class:'q'},Q.t+' = ?'),h('div',{class:'ch'},bs))}
+}
+</script></body></html>

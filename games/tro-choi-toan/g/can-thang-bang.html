@@ -1,0 +1,46 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.sc{display:flex;align-items:flex-end;justify-content:center;gap:.5em;width:19em;position:relative;padding-bottom:.9em}
+.sc:after{content:"";position:absolute;bottom:.5em;left:1em;right:1em;height:.22em;background:var(--ink);border-radius:.2em}
+.sc:before{content:"▲";position:absolute;bottom:-.42em;left:50%;transform:translateX(-50%);font-size:.9em;color:var(--ink)}
+.pan{flex:1;min-height:2.6em;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1em;background:#fff;border:.1em solid var(--line);border-bottom:.3em solid var(--acc);border-radius:.4em .4em 1.2em 1.2em;padding:.2em .3em;font-size:1.25em}
+.wt{background:var(--ink);color:#fff;font-weight:800;border-radius:.3em;padding:.05em .5em;font-size:.95em}
+.eq{font-weight:900;font-size:1.4em;align-self:center;padding-bottom:.2em}
+.ans{display:flex;gap:.8em;justify-content:center;font-size:1.5em;font-weight:800;align-items:center}
+.bx{width:2.2em;height:1.7em;border:.1em solid var(--line);border-radius:.3em;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.bx.bad{background:var(--bad2);border-color:var(--bad)}.bx.good{background:var(--ok2);border-color:var(--ok)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const FR=['🍎','🍌','🍇','🍊','🍓','🥝','🍐','🍉'];const ROUNDS=3;
+J.init({id:'can-thang-bang',title:'Cân thăng bằng',icon:'⚖️',
+help:'<ul><li>Mỗi chiếc cân đều <b>thăng bằng</b>: hai bên nặng bằng nhau.</li><li>Cùng một loại quả thì nặng như nhau.</li><li>Tìm cân nặng của từng loại quả, điền số rồi bấm <b>✔</b>.</li><li>Mỗi ván có 3 câu.</li></ul>',start});
+function det(m){const n=m.length;if(n==1)return m[0][0];if(n==2)return m[0][0]*m[1][1]-m[0][1]*m[1][0];
+  return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])}
+function gen(lv){const k=lv+1;for(;;){const v=shuffle([1,2,3,4,5,6,7,8,9,10,12]).slice(0,k);const eqs=[];
+  for(let e=0;e<k;e++){let c;do{c=v.map(()=>lv==2?rnd(-1,2):rnd(0,3))}while(c.every(x=>x<=0)||c.reduce((a,b)=>a+Math.abs(b),0)>4||(lv==0&&c[0]<1));
+    let t=c.reduce((a,x,i)=>a+x*v[i],0);let extra=0;if(lv==0||(lv==1&&rnd(0,1))){extra=rnd(1,6);t+=extra}
+    eqs.push({c,t,extra})}
+  if(det(eqs.map(e=>e.c))==0)continue;if(eqs.some(e=>e.t<=0&&e.c.every(x=>x>=0)))continue;
+  if(lv>0&&!eqs.some(e=>e.c.filter(x=>x).length>1))continue;
+  if(v.some((_,i)=>eqs.every(e=>e.c[i]==0)))continue;
+  return {v,eqs,f:shuffle(FR).slice(0,k)}}}
+function start(lv,B){
+  J.units(20,lv==2?25:23);let round=0,err=0;
+  function play(){B.innerHTML='';const P=gen(lv),user=P.v.map(()=>''),bx=[];let sel=0;
+    J.stat('Câu '+(round+1)+'/'+ROUNDS);
+    const scales=P.eqs.map(e=>{const L=[],R=[];e.c.forEach((c,i)=>{for(let j=0;j<Math.abs(c);j++)(c>0?L:R).push(P.f[i])});
+      if(e.extra)L.push(h('span',{class:'wt'},e.extra));
+      if(e.t>0)R.push(h('span',{class:'wt'},e.t));else if(e.t<0)L.push(h('span',{class:'wt'},-e.t));
+      return h('div',{class:'sc'},h('div',{class:'pan'},L),h('div',{class:'eq'},'='),h('div',{class:'pan'},R))});
+    const ans=h('div',{class:'ans'},P.f.map((f,i)=>{const b=h('span',{class:'bx',onclick:()=>choose(i)});bx.push(b);return h('span',null,f,' = ',b)}));
+    function choose(i){sel=i;bx.forEach((b,k)=>b.classList.toggle('cellsel',k==i))}
+    function key(c){if(c=='✔')return check();let s=user[sel];if(c=='⌫')s=s.slice(0,-1);else if(s.length<2)s=(s+c).replace(/^0+(?=\d)/,'');user[sel]=s;bx[sel].textContent=s;bx[sel].classList.remove('bad');
+      if(c!='⌫'&&s.length==2&&sel<bx.length-1)choose(sel+1)}
+    function check(){if(user.some(s=>!s)){J.toast('Hãy điền đủ các ô');return}
+      let ok=true;user.forEach((s,i)=>{const g=+s==P.v[i];bx[i].classList.toggle('bad',!g);bx[i].classList.toggle('good',g);if(!g)ok=false});
+      if(!ok){err++;J.sfx('bad');J.toast('Chưa đúng, thử lại nhé','bad');return}
+      J.sfx('ok');round++;if(round<ROUNDS){J.toast('Đúng rồi!','ok');setTimeout(play,900)}
+      else J.win({stars:3-err,msg:'Bạn giải xong '+ROUNDS+' câu'+(err?' với '+err+' lần sai.':' mà không sai lần nào!')})}
+    B.append(h('div',{class:'tip'},'Mỗi loại quả nặng bao nhiêu?'),...scales,ans,h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫✔')));choose(0)}
+  play();J.startTimer();
+}
+</script></body></html>

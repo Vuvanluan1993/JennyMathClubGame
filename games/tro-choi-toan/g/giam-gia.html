@@ -1,0 +1,15 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.card{display:flex;align-items:center;gap:.8em;background:#fff;border:.12em solid var(--line);border-radius:1em;padding:.6em 1em;width:18.5em}
+.card .em{font-size:4em;line-height:1}.card b{font-size:1.3em}.card .pr{white-space:nowrap;font-size:1.25em;font-weight:900;color:var(--pri)}
+.badge{background:var(--bad);color:#fff;font-weight:900;border-radius:.5em;padding:.1em .5em;font-size:1.2em;display:inline-block}
+.qt{font-size:1.15em;font-weight:800;text-align:center;line-height:1.3;width:17em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const IT=[['👕','Áo thun'],['👟','Đôi giày'],['🎒','Ba lô'],['📚','Bộ sách'],['⚽','Quả bóng'],['🧢','Chiếc mũ'],['🎧','Tai nghe'],['⌚','Đồng hồ'],['🧸','Gấu bông'],['🪁','Con diều'],['🖍️','Hộp màu']];
+function make(lv){const[em,name]=J.pick(IT);let P,p,ans,q,why,unit=' nghìn';const card=(price,tag)=>h('div',{class:'card'},h('span',{class:'em'},em),h('div',null,h('b',null,name),h('div',{class:'pr'},price+' nghìn đồng'),tag?h('span',{class:'badge'},tag):null));
+  if(lv==0){p=J.pick([10,20,25,50]);P=rnd(2,25)*20;const cut=P*p/100;if(rnd(0,1)){ans=cut;q='Được giảm bao nhiêu nghìn đồng?';why=`${p}% của ${P} là ${P} × ${p} : 100 = ${cut}`}else{ans=P-cut;q='Sau khi giảm, giá còn bao nhiêu nghìn đồng?';why=`Giảm ${cut}, còn ${P} − ${cut} = ${P-cut}`}return{view:[card(P,'Giảm '+p+'%'),h('div',{class:'qt'},q)],ans,unit,why}}
+  if(lv==1){p=J.pick([5,15,30,35,40,60,75]);P=rnd(2,30)*20;const cut=P*p/100;if(rnd(0,2)){ans=P-cut;q='Sau khi giảm, giá còn bao nhiêu nghìn đồng?';why=`Còn ${100-p}% của ${P}: ${P} × ${100-p} : 100 = ${P-cut}`}else{ans=P+cut;q='Cửa hàng TĂNG giá '+p+'%. Giá mới là bao nhiêu nghìn đồng?';why=`Tăng ${cut}, thành ${P} + ${cut} = ${P+cut}`;return{view:[card(P,'Tăng '+p+'%'),h('div',{class:'qt'},q)],ans,unit,why}}return{view:[card(P,'Giảm '+p+'%'),h('div',{class:'qt'},q)],ans,unit,why}}
+  p=J.pick([10,20,25,30,40,50,60,75]);P=rnd(2,30)*20;const N=P*(100-p)/100;
+  if(rnd(0,1))return{view:[card(N,'Đã giảm '+p+'%'),h('div',{class:'qt'},'Đây là giá SAU khi giảm. Giá gốc là bao nhiêu nghìn đồng?')],ans:P,unit,why:`Giá mới bằng ${100-p}% giá gốc: ${N} : ${100-p} × 100 = ${P}`};
+  return{view:[card(N,'Giá cũ: '+P+' nghìn'),h('div',{class:'qt'},'Món hàng đã được giảm bao nhiêu phần trăm?')],ans:p,unit:'%',why:`Giảm ${P-N} nghìn; ${P-N} : ${P} = ${p}%`}}
+J.init({id:'giam-gia',title:'Cửa hàng giảm giá',icon:'🏷️',
+help:'<ul><li>Tính tiền khi cửa hàng giảm giá theo <b>phần trăm</b>.</li><li>Muốn tìm p% của một số: lấy số đó nhân với p rồi chia cho 100.</li><li>Mức Khó: tìm giá gốc hoặc tìm phần trăm đã giảm.</li><li>Nhập đáp số rồi bấm ✔. Bạn có 3 ❤️ cho 6 câu.</li></ul>',start:(lv,B)=>{J.units(20,24);J.quiz({B,rounds:6,make:()=>make(lv)})}});
+</script></body></html>

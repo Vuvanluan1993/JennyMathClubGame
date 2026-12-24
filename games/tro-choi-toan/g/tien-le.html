@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.sit{font-size:1.1em;font-weight:800;text-align:center;line-height:1.35;width:18em}.sit b{color:var(--pri)}
+.tray{width:19em;min-height:5.6em;background:#fff;border:.12em dashed var(--pri);border-radius:.8em;display:flex;flex-wrap:wrap;gap:.25em;align-content:flex-start;padding:.35em}
+.note{height:2.3em;min-width:4.1em;padding:0 .3em;border-radius:.35em;color:#fff;font-weight:900;border:.1em solid rgba(0,0,0,.25);box-shadow:0 .12em 0 rgba(0,0,0,.2)}
+.note>span{font-size:1.05em}
+.tray .note{height:1.9em;min-width:3.3em}.tray .note>span{font-size:.9em}
+.bank{display:grid;grid-template-columns:repeat(4,1fr);gap:.35em}
+.sum{font-size:1.3em;font-weight:900}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const ROUNDS=5;const NOTES=[[1,'#9A8C6C'],[2,'#B08D57'],[5,'#3E7CB1'],[10,'#B5892E'],[20,'#3A6EA5'],[50,'#C2528B'],[100,'#4E9A5B'],[200,'#B5533C']];
+const vnd=k=>k+'.000 đ';const IT=['🍞 ổ bánh mì','🥛 hộp sữa','📒 quyển vở','🖊️ cây bút','🍎 túi táo','🧃 hộp nước','🍪 gói bánh','🧼 bánh xà phòng','🍜 tô phở','📕 quyển truyện'];
+const greedy=n=>{let c=0;for(let i=NOTES.length-1;i>=0;i--){c+=Math.floor(n/NOTES[i][0]);n%=NOTES[i][0]}return c};
+function start(lv,B){
+  J.units(20,25);let round=0,err=0;
+  function play(){B.innerHTML='';let pay,price;if(lv==0){pay=20;price=rnd(3,19)}else if(lv==1){pay=J.pick([50,100]);price=rnd(pay/5|0,pay-3)}else{pay=J.pick([200,500]);price=rnd(pay/5|0,pay-7)}
+    const change=pay-price,need=greedy(change);let tray=[],lock=false;J.stat('Khách '+(round+1)+'/'+ROUNDS);
+    const tr=h('div',{class:'tray'}),sum=h('div',{class:'sum'});
+    function draw(){tr.innerHTML='';tray.forEach((v,i)=>tr.append(h('button',{class:'note',style:{background:NOTES.find(n=>n[0]==v)[1]},onclick:()=>{if(lock)return;tray.splice(i,1);draw()}},h('span',null,v+'k'))));
+      const t=tray.reduce((a,b)=>a+b,0);sum.textContent='Đã lấy: '+vnd(t).replace(/^0\.000/,'0')+(lv==2?' · '+tray.length+' tờ':'')}
+    const check=()=>{if(lock)return;const t=tray.reduce((a,b)=>a+b,0);
+      if(t!=change){err++;J.sfx('bad');return J.toast(t<change?'Chưa đủ tiền thừa cho khách':'Bạn trả thừa tiền rồi','bad')}
+      if(lv==2&&tray.length>need){err++;J.sfx('bad');return J.toast('Đúng số tiền, nhưng có cách dùng ít tờ hơn ('+need+' tờ)','bad')}
+      lock=true;J.sfx('ok');round++;if(round<ROUNDS){J.toast('Cảm ơn bạn! 😊','ok');return setTimeout(play,900)}
+      J.win({stars:err==0?3:err<=2?2:1,msg:'Bạn trả tiền thừa đúng cho '+ROUNDS+' khách'+(err?', có '+err+' lần nhầm.':' mà không nhầm lần nào!')})};
+    B.append(h('div',{class:'sit',html:'🧑 Khách mua '+J.pick(IT)+' giá <b>'+vnd(price)+'</b>,<br>đưa bạn tờ <b>'+vnd(pay)+'</b>. Hãy trả lại tiền thừa'+(lv==2?' bằng <b>ít tờ nhất</b>':'')+'!'}),tr,sum,
+      h('div',{class:'bank'},NOTES.filter(n=>n[0]<pay).map(([v,c])=>h('button',{class:'note',style:{background:c},onclick:()=>{if(lock||tray.length>=14)return;tray.push(v);J.sfx('click');draw()}},h('span',null,v+'k')))),
+      h('div',{class:'row',style:{fontSize:'1.1em'}},h('button',{class:'btn ok',onclick:check},'✔ Trả tiền'),h('button',{class:'btn alt',onclick:()=>{if(lock)return;tray=[];draw()}},'Lấy lại hết')));draw()}
+  play();
+}
+J.init({id:'tien-le',title:'Trả lại tiền thừa',icon:'💵',levels:['20k','100k','Ít tờ'],
+help:'<ul><li>Bạn là người bán hàng. Khách đưa tiền, bạn tính <b>tiền thừa = tiền khách đưa − giá hàng</b>.</li><li>Bấm vào các tờ tiền để lấy ra trả khách (1k nghĩa là 1.000 đồng). Bấm tờ tiền đã lấy để bỏ lại.</li><li>Mức Khó: phải trả bằng <b>ít tờ tiền nhất</b>.</li><li>Mỗi ván có 5 khách.</li></ul>',start});
+</script></body></html>

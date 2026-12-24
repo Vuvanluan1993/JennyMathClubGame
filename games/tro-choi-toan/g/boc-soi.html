@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.pile{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;width:18.5em;min-height:2.2em;align-items:center}
+.prow3{display:flex;align-items:center;gap:.5em;width:19.5em}.prow3 b{width:1.6em;font-size:1.2em}
+.prow3 .pile{justify-content:flex-start;width:auto;flex:1}
+.stn{width:2em;height:2em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9b4c9,#6f6a86);box-shadow:0 .12em 0 #4b4760}
+.stn.sel{background:radial-gradient(circle at 35% 30%,#ffd9b8,var(--acc));box-shadow:0 .12em 0 #b85a1e;transform:translateY(-.25em)}
+.who{font-size:1.3em;font-weight:900;text-align:center;line-height:1.25;min-height:2.5em}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+J.init({id:'boc-soi',title:'Bốc sỏi Nim',icon:'🪨',levels:['Cuối thắng','Cuối thua','3 đống'],
+help:'<ul><li>Bạn và máy lần lượt bốc sỏi. Bạn đi trước.</li><li><b>Mức 1:</b> mỗi lượt bốc 1, 2 hoặc 3 viên. Ai bốc viên cuối cùng thì <b>thắng</b>.</li><li><b>Mức 2:</b> như trên nhưng ai bốc viên cuối cùng thì <b>thua</b>.</li><li><b>Mức 3:</b> có 3 đống. Mỗi lượt chọn 1 đống và bốc bao nhiêu viên tùy ý (bấm vào một viên để bốc viên đó và các viên bên phải). Ai bốc viên cuối cùng thì thắng.</li><li>Luôn có cách để bạn thắng. Hãy tìm quy luật!</li></ul>',start});
+function start(lv,B){
+  J.units(20,22);let piles,sel=[-1,0],turn=0,over=false;const mis=lv==1,smart=[.55,.8,.85][lv];
+  if(lv<2){let N;do{N=rnd(13,22)}while(lv==0?N%4==0:N%4==1);piles=[N]}else do{piles=[rnd(3,7),rnd(3,7),rnd(2,6)]}while(!(piles[0]^piles[1]^piles[2]));
+  const who=h('div',{class:'who'}),area=h('div',{style:{display:'flex',flexDirection:'column',gap:'.7em',alignItems:'center'}}),acts=h('div',{class:'row',style:{fontSize:'1em'}});
+  const total=()=>piles.reduce((a,b)=>a+b,0);
+  function draw(){area.innerHTML='';acts.innerHTML='';J.stat('Còn '+total()+' viên');
+    piles.forEach((n,p)=>{const st=[];for(let k=0;k<n;k++)st.push(h('button',{class:'stn'+(p==sel[0]&&k>=n-sel[1]?' sel':''),onclick:()=>{if(turn||over||lv<2)return;sel=[p,n-k];J.sfx('click');draw()}}));
+      area.append(lv<2?h('div',{class:'pile'},st):h('div',{class:'prow3'},h('b',null,'ABC'[p]),h('div',{class:'pile'},st)))});
+    if(lv<2)[1,2,3].forEach(k=>acts.append(h('button',{class:'btn',disabled:(turn||over||k>piles[0])?'':null,onclick:()=>move(0,k)},'Bốc '+k)));
+    else acts.append(h('button',{class:'btn',disabled:(turn||over||sel[0]<0)?'':null,onclick:()=>move(sel[0],sel[1])},sel[0]<0?'Chọn sỏi để bốc':'Bốc '+sel[1]+' viên ở đống '+'ABC'[sel[0]]))}
+  function move(p,k){if(over)return;piles[p]-=k;sel=[-1,0];J.sfx('click');
+    if(!total()){over=true;const youLast=turn==0,youWin=mis?!youLast:youLast;draw();
+      who.textContent=youWin?'Bạn thắng! 🎉':'Máy thắng 🤖';
+      return setTimeout(()=>youWin?J.win({stars:3,msg:'Bạn đã thắng máy!<br><span class="mut">Bạn có giải thích được vì sao mình thắng không?</span>'}):
+        J.lose({title:'Máy thắng rồi 🤖',msg:['Mẹo: sau lượt của mình, hãy để lại số sỏi <b>chia hết cho 4</b>.','Mẹo: hãy để lại cho máy số sỏi <b>chia 4 dư 1</b> (1, 5, 9, 13…).','Mẹo: nếu chỉ còn 2 đống, hãy làm cho hai đống <b>bằng nhau</b>.'][lv]}),700)}
+    if(turn==0){turn=1;who.textContent='🤖 Máy đang nghĩ…';draw();setTimeout(ai,900)}
+    else{turn=0;who.innerHTML='🤖 Máy bốc '+k+' viên'+(lv==2?' ở đống '+'ABC'[p]:'')+'.<br>Đến lượt bạn!';draw()}}
+  function ai(){let p=0,k=0;const good=Math.random()<smart;
+    if(lv<2){const N=piles[0],t=mis?(N-1)%4:N%4;k=good&&t?t:rnd(1,Math.min(3,N));if(mis&&good&&N>1&&k==N)k=N-1}
+    else{const x=piles[0]^piles[1]^piles[2];if(good&&x){p=piles.findIndex(v=>(v^x)<v);k=piles[p]-(piles[p]^x)}
+      else{const ne=piles.map((v,i)=>v?i:-1).filter(i=>i>=0);p=J.pick(ne);k=rnd(1,Math.min(2,piles[p]))}}
+    move(p,k)}
+  who.innerHTML=(lv<2?'Mỗi lượt bốc 1–3 viên.<br>':'')+'Bốc viên cuối cùng thì <b style="color:var(--'+(mis?'bad':'ok')+')">'+(mis?'THUA':'THẮNG')+'</b>. Bạn đi trước!';
+  B.append(who,area,acts);draw();
+}
+</script></body></html>

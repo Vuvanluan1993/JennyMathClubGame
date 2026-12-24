@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.rv{display:flex;width:19.5em;height:13em;gap:.3em}.bk{flex:1;border:.12em solid var(--ink);border-radius:.8em;background:#E4F2D8;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:.3em;padding:.3em}
+.wt{width:4.2em;background:#CFE6FA;border-radius:.6em;display:flex;align-items:center;justify-content:center;font-size:1.6em;position:relative}.wt span{transition:transform .3s}
+.it{width:2.9em;height:3.1em;border-radius:.6em;background:#fff;border:.1em solid var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1}
+.it i{font-style:normal;font-size:1.5em}.it small{font-size:.6em}.it.sel{background:var(--sun)}.it.off{opacity:.55}</style></head><body><script src="../assets/common.js"></script><script>
+const {h}=J;
+const P=[{t:'Đưa sói, dê và bắp cải sang sông. Thuyền chở bác lái đò và <b>tối đa 1 thứ</b>.',it:[['🧑‍🌾','Lái đò','F'],['🐺','Sói','W'],['🐐','Dê','G'],['🥬','Cải','C']],cap:2,opt:7,
+  bad:(L,R,b)=>{for(const S of[L,R])if(!S.includes('F')){if(S.includes('W')&&S.includes('G'))return'Sói sẽ ăn thịt dê!';if(S.includes('G')&&S.includes('C'))return'Dê sẽ ăn bắp cải!'}},need:s=>s.includes('F')?0:'Phải có bác lái đò chèo thuyền'},
+ {t:'Đưa 3 nhà sư và 3 con quỷ sang sông. Thuyền chở <b>1 hoặc 2</b>. Ở đâu quỷ đông hơn sư là sư bị ăn thịt.',it:[['🧘','Sư','M'],['🧘','Sư','M'],['🧘','Sư','M'],['👹','Quỷ','D'],['👹','Quỷ','D'],['👹','Quỷ','D']],cap:2,opt:11,
+  bad:(L,R)=>{for(const S of[L,R]){const m=S.filter(x=>x=='M').length,d=S.length-m;if(m&&d>m)return'Quỷ đông hơn sư ở một bờ!'}},need:()=>0},
+ {t:'4 người qua cầu trong đêm, chỉ có 1 cây đèn. Mỗi lượt <b>tối đa 2 người</b>, đi theo người chậm hơn. Phải xong trong <b>17 phút</b>.',it:[['🏃','1 phút',1],['🚶','2 phút',2],['🧓','5 phút',5],['🐢','10 phút',10]],cap:2,opt:5,bridge:1,bad:()=>0,need:()=>0}];
+function start(lv,B){
+  const Z=P[lv];J.units(20,25);const side=Z.it.map(()=>0);let boat=0,sel=new Set(),steps=0,err=0,time=0,over=false;const L=h('div',{class:'bk'}),R=h('div',{class:'bk'}),bt=h('span',null,Z.bridge?'🔦':'⛵'),info=h('div',{class:'tip mut'});
+  function draw(){L.innerHTML='';R.innerHTML='';Z.it.forEach((x,i)=>{const e=h('button',{class:'it'+(sel.has(i)?' sel':'')+(side[i]!=boat?' off':''),onclick:()=>{if(over||side[i]!=boat)return;if(sel.has(i))sel.delete(i);else{if(sel.size>=Z.cap)return J.toast('Chỉ chở được '+Z.cap,'bad');sel.add(i)}J.sfx('click');draw()}},h('i',null,x[0]),h('small',null,x[1]));(side[i]?R:L).append(e)});
+    bt.style.transform='translateX('+(boat?1:-1)*.9+'em)';info.textContent=sel.size?'Đã chọn '+sel.size+'. Bấm nút để sang bờ '+(boat?'trái':'phải'):'Chọn ai sẽ đi (ở bờ đang có '+(Z.bridge?'đèn':'thuyền')+')';J.stat(Z.bridge?'Đã dùng '+time+'/17 phút':'Số chuyến: '+steps)}
+  function go(){if(over)return;if(!sel.size)return J.toast('Chưa chọn ai','bad');const ids=[...sel],keys=ids.map(i=>Z.it[i][2]),n=Z.need(keys);if(n)return J.toast(n,'bad');
+    ids.forEach(i=>side[i]=1-side[i]);const A=Z.it.filter((_,i)=>!side[i]).map(x=>x[2]),Bk=Z.it.filter((_,i)=>side[i]).map(x=>x[2]),bad=Z.bad(A,Bk);
+    if(bad){ids.forEach(i=>side[i]=1-side[i]);err++;J.sfx('bad');return J.toast(bad+' Hãy chọn cách khác.','bad')}
+    boat=1-boat;steps++;sel.clear();if(Z.bridge)time+=Math.max(...keys);J.sfx('ok');draw();
+    if(Z.bridge&&time>17){over=true;return setTimeout(()=>J.lose({msg:'Đã quá 17 phút ('+time+' phút). Mẹo: cho hai người chậm nhất đi cùng nhau một lượt.'}),400)}
+    if(side.every(s=>s)){over=true;setTimeout(()=>J.win({stars:err==0&&steps<=Z.opt?3:err<=2?2:1,msg:'Tất cả đã sang bờ sau '+steps+' chuyến'+(Z.bridge?', hết '+time+' phút.':'.')+(err?' Có '+err+' lần chọn sai.':'')}),400)}}
+  B.append(h('div',{class:'tip',html:Z.t}),h('div',{class:'rv'},L,h('div',{class:'wt'},bt),R),info,h('button',{class:'btn',style:{fontSize:'1.2em'},onclick:go},Z.bridge?'🔦 Qua cầu':'⛵ Chèo sang'));draw();
+}
+J.init({id:'qua-song',title:'Qua sông',icon:'⛵',levels:['Sói dê','Sư quỷ','Cầu'],help:'<ul><li>Ba câu đố kinh điển về việc đưa mọi người sang bờ bên kia.</li><li>Bấm chọn những ai sẽ đi (chỉ chọn được ở bờ đang có thuyền hoặc đèn), rồi bấm nút để sang sông.</li><li>Thuyền (hoặc đèn) phải có người mang về để chở lượt tiếp.</li><li>Nếu nước đi gây nguy hiểm, máy sẽ báo và không cho đi.</li></ul>',start});
+</script></body></html>

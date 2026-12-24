@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.gs{display:flex;flex-direction:column;gap:.25em;height:14.5em;justify-content:flex-start}.gr2{display:flex;align-items:center;gap:.3em}
+.dg{width:2em;height:1.7em;border:.1em solid var(--ink);border-radius:.3em;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.dg>span{font-size:1.1em}.gr2.cur .dg{background:var(--pri2)}
+.fb{font-weight:700;margin-left:.5em;min-width:5em;white-space:nowrap}.fb b{color:var(--ok)}.fb i{font-style:normal;color:var(--acc)}.pad .key{min-width:0}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+function start(lv,B){
+  const[len,ds,rep,max]=[[3,'123456',0,7],[4,'123456',0,8],[4,'0123456789',1,8]][lv];J.units(20,26);const code=rep?[...Array(len)].map(()=>J.pick([...ds])):shuffle([...ds]).slice(0,len);let cur='',rows=[],over=false;const box=h('div',{class:'gs'});
+  function draw(){box.innerHTML='';rows.forEach(r=>box.append(h('div',{class:'gr2'},[...r.g].map(d=>h('div',{class:'dg'},h('span',null,d))),h('div',{class:'fb',html:'<b>'+'●'.repeat(r.a)+'</b><i>'+'○'.repeat(r.b)+'</i>'+(r.a+r.b?'':'–')}))));
+    if(!over)box.append(h('div',{class:'gr2 cur'},[...Array(len)].map((_,i)=>h('div',{class:'dg'},h('span',null,cur[i]||''))),h('div',{class:'fb mut'},'lần '+(rows.length+1)+'/'+max)));J.stat('Đã đoán '+rows.length+'/'+max)}
+  function key(k){if(over)return;if(k=='⌫')cur=cur.slice(0,-1);else if(k=='✔'){if(cur.length<len)return J.toast('Nhập đủ '+len+' chữ số');let a=0,b=0;const c=code.slice(),g=[...cur];g.forEach((d,i)=>{if(d==c[i]){a++;c[i]=g[i]=null}});g.forEach(d=>{if(d==null)return;const j=c.indexOf(d);if(j>=0){b++;c[j]=null}});
+      rows.push({g:cur,a,b});cur='';if(a==len){over=true;draw();return J.win({stars:rows.length<=max-3?3:rows.length<=max-1?2:1,msg:'Mã số là <b>'+code.join('')+'</b>. Bạn tìm ra sau '+rows.length+' lần đoán.'})}if(rows.length>=max){over=true;draw();return J.lose({msg:'Hết lượt. Mã số là <b>'+code.join('')+'</b>.'})}J.sfx('click')}
+    else if(cur.length<len&&(rep||!cur.includes(k)))cur+=k;draw()}
+  const pad=J.numpad(key,ds+'⌫✔');pad.style.gridTemplateColumns=`repeat(${ds.length>6?6:8},1fr)`;
+  B.append(h('div',{class:'tip',html:'<b style="color:var(--ok)">●</b> đúng số, đúng chỗ &nbsp; <b style="color:var(--acc)">○</b> đúng số, sai chỗ'}),box,h('div',{style:{width:'18.5em'}},pad));draw();
+}
+J.init({id:'ma-so',title:'Phá mã số',icon:'🔐',levels:['3 số','4 số','4 số khó'],help:'<ul><li>Máy giấu một <b>mã số bí mật</b>. Bạn đoán, máy cho gợi ý, rồi bạn suy luận để đoán tiếp.</li><li><b>●</b>: có một chữ số đúng và nằm đúng vị trí. <b>○</b>: có một chữ số đúng nhưng nằm sai vị trí.</li><li>Mức 1–2: dùng các chữ số 1 đến 6, không lặp lại. Mức 3: chữ số 0 đến 9, có thể lặp.</li><li>Đoán càng ít lần càng nhiều sao.</li></ul>',start});
+</script></body></html>

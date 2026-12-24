@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.sky{width:20em;height:17.5em;background:linear-gradient(#141233,#2d2a66)}
+.ast{position:absolute;transform:translate(-50%,-50%);background:radial-gradient(circle at 35% 30%,#b9a58a,#6b5846);color:#fff;font-weight:900;border-radius:45% 55% 50% 50%;padding:.35em .55em;white-space:nowrap;box-shadow:0 0 .5em rgba(255,160,60,.6)}
+.ast.boom{background:none;box-shadow:none;font-size:1.8em}
+.ship{position:absolute;bottom:.1em;left:50%;transform:translateX(-50%) rotate(-45deg);font-size:1.8em}
+.gnd{position:absolute;left:0;right:0;bottom:0;height:.25em;background:var(--bad)}
+.lz{position:absolute;height:.14em;background:#7CF;transform-origin:0 50%;box-shadow:0 0 .4em #7CF}
+.inp{font-size:1.5em;font-weight:900;min-width:4em;height:1.5em;text-align:center;border-radius:.3em;background:#fff;border:.08em solid var(--pri)}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const GOAL=25;
+function ask(lv){let a,b;if(lv==0){a=rnd(2,20);b=rnd(2,15);return rnd(0,1)?[a+' + '+b,a+b]:[(a+b)+' − '+b,a]}
+  if(lv==1){a=rnd(2,9);b=rnd(2,9);return rnd(0,1)?[a+' × '+b,a*b]:[a*b+' : '+a,b]}
+  const t=rnd(0,3);if(t==0){a=rnd(2,9);return[a+'²',a*a]}if(t==1){a=rnd(2,5);b=rnd(2,6);const c=rnd(1,9);return[a+' × '+b+' + '+c,a*b+c]}if(t==2){a=rnd(2,4);return['2'+'²³⁴'[a-2],2**a]}a=rnd(2,9);b=rnd(2,9);const c=rnd(1,Math.min(9,a*b-1));return[a+' × '+b+' − '+c,a*b-c]}
+function start(lv,B){
+  J.units(20,25.5);let life=3,score=0,combo=0,spawnT=.5,list=[],s='',over=false,spawned=0;
+  const sky=h('div',{class:'arena sky'},h('div',{class:'gnd'}),h('div',{class:'ship'},'🚀')),inp=h('div',{class:'inp'});
+  const st=()=>J.stat('💥 '+score+'/'+GOAL+' · '+J.hearts(life)+(combo>=3?' · 🔥'+combo:''));
+  function hit(a){a.dead=true;a.el.classList.add('boom');a.el.textContent='💥';const lz=h('div',{class:'lz'}),dx=a.x-10,dy=a.y-16.6,L=Math.hypot(dx,dy);lz.style.cssText=`left:10em;top:16.6em;width:${L}em;transform:rotate(${Math.atan2(dy,dx)}rad)`;sky.append(lz);setTimeout(()=>{lz.remove();a.el.remove()},200);
+    score++;combo++;J.sfx('ok');st();if(score>=GOAL&&!over){over=true;setTimeout(()=>J.win({stars:life,msg:'Bạn bắn hạ '+GOAL+' thiên thạch, còn '+life+' ❤️.'}),300)}}
+  function key(c){if(over)return;s=c=='⌫'?s.slice(0,-1):s+c;const a=list.filter(x=>!x.dead&&String(x.ans)==s).sort((p,q)=>q.y-p.y)[0];
+    if(a){hit(a);s=''}else if(!list.some(x=>!x.dead&&String(x.ans).startsWith(s))&&s.length>=2){s='';combo=0;inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),300);st()}inp.textContent=s}
+  B.append(sky,inp,h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫')));st();
+  J.loop(dt=>{if(over)return;spawnT-=dt;const speed=(1.5+score*.05)*(lv==2?.85:1);
+    if(spawnT<=0&&list.filter(x=>!x.dead).length<5){const[t,ans]=ask(lv);const a={x:rnd(3,17),y:-1,ans,el:h('div',{class:'ast'},t)};sky.append(a.el);list.push(a);spawnT=Math.max(1.1,2.8-score*.06);spawned++}
+    for(const a of list){if(a.dead)continue;a.y+=speed*dt;a.el.style.left=a.x+'em';a.el.style.top=a.y+'em';
+      if(a.y>16.8){a.dead=true;a.el.remove();life--;combo=0;J.sfx('bad');sky.classList.add('shake');setTimeout(()=>sky.classList.remove('shake'),300);st();if(life<=0){over=true;J.lose({msg:'Trái Đất bị trúng 3 thiên thạch. Bạn bắn hạ được '+score+'/'+GOAL+'.'})}}}
+    list=list.filter(a=>!a.dead||a.el.isConnected)});
+}
+J.init({id:'thien-thach',title:'Bắn thiên thạch',icon:'☄️',levels:['+ −','× :','Lũy thừa'],
+help:'<ul><li>Thiên thạch đang rơi xuống Trái Đất! Mỗi thiên thạch mang một phép tính.</li><li><b>Gõ đáp số</b> của phép tính nào thì tàu sẽ bắn thiên thạch đó (không cần bấm Enter).</li><li>Để 3 thiên thạch chạm đất là thua. Bắn hạ 25 thiên thạch là thắng.</li><li>Càng về sau thiên thạch rơi càng nhanh!</li></ul>',start});
+</script></body></html>

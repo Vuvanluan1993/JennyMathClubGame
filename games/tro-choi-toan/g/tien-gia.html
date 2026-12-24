@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.cn{width:2.3em;height:2.3em;border-radius:50%;background:var(--sun);border:.14em solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700}.cn>span{font-size:1.05em}
+.pool,.pan2{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;align-content:center;border:.12em dashed var(--mut);border-radius:.8em;padding:.4em;min-height:3.4em}
+.pool{width:19em}.sc2{display:flex;gap:.8em;width:19em;align-items:flex-start;height:8.5em}.pan2{flex:1;min-height:5.6em;border-style:solid;border-color:var(--ink);background:#fff;transition:margin .3s}
+.pan2.dn{margin-top:1.6em}.lg2{font-size:.9em;font-weight:700;color:var(--mut);min-height:3.6em;text-align:center;line-height:1.3;width:19em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+function start(lv,B){
+  const[N,W,both]=[[9,2,0],[12,3,0],[12,3,1]][lv];J.units(20,27);let hyp=[];for(let i=1;i<=N;i++){hyp.push([i,1]);if(both)hyp.push([i,-1])}const loc=Array(N+1).fill(0);let left=W,acc=false,over=false,log=[];
+  const pool=h('div',{class:'pool'}),L=h('div',{class:'pan2'}),R=h('div',{class:'pan2'}),lg=h('div',{class:'lg2'}),info=h('div',{class:'tip'});
+  const bw=h('button',{class:'btn',onclick:weigh},'⚖️ Cân'),ba=h('button',{class:'btn acc',onclick:()=>{acc=!acc;draw()}});
+  function draw(){[pool,L,R].forEach(e=>e.innerHTML='');for(let i=1;i<=N;i++){const c=h('button',{class:'cn',onclick:()=>tap(i)},h('span',null,i));[pool,L,R][loc[i]].append(c)}
+    info.innerHTML=acc?'Bấm vào đồng mà bạn chắc chắn là <b>giả</b>':'Bấm đồng xu để đặt lên đĩa trái → đĩa phải → lấy xuống';ba.textContent=acc?'↩ Quay lại cân':'☝️ Chỉ ra đồng giả';bw.disabled=acc||!left;J.stat('Còn '+left+' lần cân');lg.innerHTML=log.join('<br>')||'Chưa cân lần nào'}
+  function tap(i){if(over)return;if(!acc){loc[i]=(loc[i]+1)%3;J.sfx('click');return draw()}over=true;
+    if(hyp.every(x=>x[0]==i))return J.win({stars:left>0?3:3,msg:'Đúng! Đồng số '+i+' là đồng giả'+(both?(hyp[0][1]>0?' (nặng hơn).':' (nhẹ hơn).'):'.')+' Bạn dùng '+(W-left)+' lần cân.'});
+    const o=[...new Set(hyp.filter(x=>x[0]!=i).map(x=>x[0]))];J.lose({msg:'Chưa chắc chắn! Với các lần cân vừa rồi, đồng giả vẫn có thể là đồng số <b>'+o.slice(0,6).join(', ')+'</b>.<br>Hãy chia nhóm sao cho mỗi kết quả cân đều thu hẹp được nhiều nhất.'})}
+  function weigh(){const a=[],b=[];for(let i=1;i<=N;i++){if(loc[i]==1)a.push(i);if(loc[i]==2)b.push(i)}if(!a.length||a.length!=b.length)return J.toast('Hai đĩa phải có số đồng xu bằng nhau','bad');
+    const G={L:[],R:[],E:[]};hyp.forEach(x=>{const k=a.includes(x[0])?(x[1]>0?'L':'R'):b.includes(x[0])?(x[1]>0?'R':'L'):'E';G[k].push(x)});const mx=Math.max(G.L.length,G.R.length,G.E.length),k=J.pick(Object.keys(G).filter(k=>G[k].length==mx));
+    hyp=G[k];left--;J.sfx('ok');L.classList.toggle('dn',k=='L');R.classList.toggle('dn',k=='R');log.push('Lần '+(W-left)+': ['+a+'] và ['+b+'] → '+(k=='L'?'bên TRÁI nặng hơn':k=='R'?'bên PHẢI nặng hơn':'CÂN BẰNG'));for(let i=1;i<=N;i++)loc[i]=0;setTimeout(()=>{L.classList.remove('dn');R.classList.remove('dn');draw()},1300);J.stat('Còn '+left+' lần cân');lg.innerHTML=log.join('<br>')}
+  B.append(h('div',{class:'tip',html:'Có đúng 1 đồng giả, <b>'+(both?'nặng hơn hoặc nhẹ hơn':'nặng hơn')+'</b> đồng thật. Tìm nó với '+W+' lần cân!'}),h('div',{class:'sc2'},L,R),pool,info,h('div',{class:'row',style:{fontSize:'.95em'}},bw,ba),lg);draw();
+}
+J.init({id:'tien-gia',title:'Cân tìm tiền giả',icon:'🪙',levels:['9 xu','12 xu','Khó'],help:'<ul><li>Trong các đồng xu có đúng <b>1 đồng giả</b>. Bạn chỉ có một chiếc cân đĩa và số lần cân rất ít.</li><li>Đặt số đồng xu <b>bằng nhau</b> lên hai đĩa rồi bấm Cân. Cân cho biết bên nào nặng hơn hoặc cân bằng.</li><li>Khi đã chắc chắn, bấm "Chỉ ra đồng giả" rồi chọn đồng xu.</li><li>Không đoán mò được đâu: bạn chỉ thắng khi các lần cân đã đủ để <b>chắc chắn</b>.</li><li>Mẹo: mỗi lần cân có 3 kết quả, hãy chia thành 3 nhóm.</li></ul>',start});
+</script></body></html>

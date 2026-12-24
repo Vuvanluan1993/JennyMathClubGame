@@ -1,0 +1,41 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.mg{display:grid;gap:.25em}
+.mc{background:#fff;border:.1em solid var(--line);border-radius:.4em;display:flex;align-items:center;justify-content:center;font-weight:900}
+.mc>b{font-size:1.7em}
+.mc.g{background:var(--acc2);border-color:var(--acc)}
+.sm{display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--mut);border-radius:.4em;font-size:1.05em}
+.sm.ok{color:#fff;background:var(--ok)}.sm.no{color:#fff;background:var(--bad)}
+.pad .key{min-width:0}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+const B3=[[2,7,6],[9,5,1],[4,3,8]],B4=[[16,3,2,13],[5,10,11,8],[9,6,7,12],[4,15,14,1]];
+J.init({id:'ma-phuong',title:'Ô vuông kỳ diệu',icon:'✨',levels:['3×3 dễ','3×3 khó','4×4'],
+help:'<ul><li>Điền số vào các ô trống sao cho tổng <b>mỗi hàng, mỗi cột và hai đường chéo</b> đều bằng <b>tổng kỳ diệu</b> ghi ở trên.</li><li>Các ô xám ở mép cho biết tổng hiện tại của hàng, cột, đường chéo. Ô chuyển <b style="color:var(--ok)">xanh</b> khi đúng.</li><li>Mẹo: tìm hàng/cột/đường chéo chỉ còn thiếu 1 số để điền trước.</li><li>Điền xong bấm ✔.</li></ul>',start});
+function sym(m){let r=m.map(x=>x.slice());for(let i=rnd(0,3);i>0;i--)r=r[0].map((_,c)=>r.map(row=>row[c]).reverse());if(rnd(0,1))r=r.map(row=>row.slice().reverse());return r}
+function start(lv,B){
+  const n=lv==2?4:3,N=n*n;J.units(20,27.5);
+  const a=lv==1?rnd(2,4):1,b=lv==1?rnd(0,9):rnd(0,lv?5:3);const sol=sym(n==3?B3:B4).flat().map(v=>a*v+b);
+  const lines=[];for(let i=0;i<n;i++){lines.push([...Array(n).keys()].map(k=>i*n+k));lines.push([...Array(n).keys()].map(k=>k*n+i))}
+  lines.push([...Array(n).keys()].map(k=>k*n+k),[...Array(n).keys()].map(k=>k*n+n-1-k));
+  const S=lines[0].reduce((s,i)=>s+sol[i],0);
+  const chain=g=>{const f=g.slice();for(let ch=true;ch;){ch=false;for(const L of lines){const u=L.filter(i=>!f[i]);if(u.length==1){f[u[0]]=1;ch=true}}}return f.every(x=>x)};
+  let giv,k=[5,4,8][lv];for(let t=0;;t++){if(t&&t%300==0)k++;giv=Array(N).fill(0);shuffle([...Array(N).keys()]).slice(0,k).forEach(i=>giv[i]=1);if(chain(giv))break}
+  const user=sol.map((v,i)=>giv[i]?String(v):'');let sel=giv.indexOf(0),err=0,over=false;const cs=n==3?4.1:3.25;
+  const grid=h('div',{class:'mg',style:{gridTemplateColumns:`repeat(${n+1},${cs}em)`,gridTemplateRows:`2em repeat(${n},${cs}em) 2em`}});
+  const cell=[],sums={};const sm=k=>sums[k]=h('div',{class:'sm'});
+  for(let i=0;i<n;i++)grid.append(h('div'));grid.append(sm('d1'));
+  for(let r=0;r<n;r++){for(let c=0;c<n;c++){const i=r*n+c;const e=h('button',{class:'mc'+(giv[i]?' g':''),onclick:()=>{if(!giv[i])choose(i)}},h('b',null,user[i]));cell.push(e);grid.append(e)}grid.append(sm('r'+r))}
+  for(let c=0;c<n;c++)grid.append(sm('c'+c));grid.append(sm('d0'));
+  const keyOf=li=>li<2*n?(li%2?'c':'r')+(li>>1):li==2*n?'d0':'d1';
+  function choose(i){sel=i;cell.forEach((e,k)=>e.classList.toggle('cellsel',k==i))}
+  function paint(){lines.forEach((L,li)=>{const e=sums[keyOf(li)],full=L.every(i=>user[i]),s=L.reduce((t,i)=>t+(+user[i]||0),0);
+    e.textContent=(li>=2*n?(li==2*n?'↘':'↗'):'')+s;e.className='sm'+(full?(s==S?' ok':' no'):'')})}
+  function key(c){if(over)return;if(c=='✔')return check();let s=user[sel];if(c=='⌫')s=s.slice(0,-1);else if(s.length<2)s=(s+c).replace(/^0+/,'');user[sel]=s;cell[sel].firstChild.textContent=s;paint()}
+  function check(){if(user.some(s=>!s))return J.toast('Hãy điền hết các ô trống');
+    if(lines.every(L=>L.reduce((t,i)=>t+ +user[i],0)==S)){over=true;J.win({stars:3-err,msg:'Mọi hàng, cột, đường chéo đều có tổng '+S+'!'})}
+    else{err++;J.sfx('bad');J.toast('Còn tổng chưa bằng '+S+' (ô đỏ)','bad')}}
+  B.append(h('div',{class:'tip',style:{fontSize:'1.25em'},html:'Tổng kỳ diệu: <b style="color:var(--pri);font-size:1.3em">'+S+'</b>'}),grid,h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫✔')));
+  choose(sel);paint();J.startTimer();
+}
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.lg{display:grid;gap:.4em;background:var(--ink);padding:.5em;border-radius:.8em}
+.lt{border-radius:.5em;background:#4a4560;transition:background .15s,box-shadow .15s}
+.lt.on{background:var(--sun);box-shadow:0 0 .8em #ffd86b}
+.lt.hint{outline:.2em dashed #fff}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+J.init({id:'tat-den',title:'Tắt đèn',icon:'💡',levels:['3×3','4×4','5×5'],
+help:'<ul><li>Bấm vào một ô thì ô đó và các ô <b>kề cạnh</b> (trên, dưới, trái, phải) sẽ đổi trạng thái: sáng ↔ tắt.</li><li>Mục tiêu: <b>tắt hết</b> tất cả các đèn.</li><li>Gợi ý nhỏ: bấm một ô hai lần thì như chưa bấm. Thứ tự bấm không quan trọng.</li><li>Dùng 💡 Gợi ý sẽ mất 1 sao.</li></ul>',start});
+function start(lv,B){
+  J.units(19.5,25);const n=lv+3,N=n*n,k=[rnd(3,4),rnd(4,6),rnd(6,9)][lv];
+  let on=Array(N).fill(0),need=Array(N).fill(0),moves=0,hints=0,over=false;
+  const flip=(a,i)=>{const r=i/n|0,c=i%n;a[i]^=1;if(r)a[i-n]^=1;if(r<n-1)a[i+n]^=1;if(c)a[i-1]^=1;if(c<n-1)a[i+1]^=1};
+  do{on.fill(0);need.fill(0);shuffle([...Array(N).keys()]).slice(0,k).forEach(i=>{flip(on,i);need[i]=1})}while(on.filter(x=>x).length<3);
+  const on0=on.slice(),need0=need.slice();const cs=17/n;
+  const cells=on.map((_,i)=>h('button',{class:'lt',style:{width:cs+'em',height:cs+'em'},onclick:()=>{if(over)return;flip(on,i);need[i]^=1;moves++;J.sfx('click');draw();
+    if(on.every(x=>!x)){over=true;setTimeout(()=>J.win({stars:Math.max(1,(moves<=k?3:moves<=2*k?2:1)-hints),msg:'Bạn tắt hết đèn sau '+moves+' lần bấm.<br><span class="mut">Có cách chỉ cần '+k+' lần bấm'+(hints?' · đã dùng '+hints+' gợi ý':'')+'</span>'}),400)}}}));
+  function draw(){cells.forEach((e,i)=>{e.classList.toggle('on',!!on[i]);e.classList.remove('hint')});J.stat('Số lần bấm: '+moves)}
+  B.append(h('div',{class:'tip'},'Hãy tắt hết các bóng đèn'),h('div',{class:'lg',style:{gridTemplateColumns:`repeat(${n},1fr)`}},cells),
+    h('div',{class:'row',style:{fontSize:'1.1em'}},h('button',{class:'btn acc',onclick:()=>{if(over)return;const c=need.map((v,i)=>v?i:-1).filter(i=>i>=0);if(!c.length)return;hints++;draw();cells[J.pick(c)].classList.add('hint')}},'💡 Gợi ý'),
+      h('button',{class:'btn alt',onclick:()=>{if(over)return;on=on0.slice();need=need0.slice();moves=0;draw()}},'↺ Làm lại')));
+  draw();
+}
+</script></body></html>

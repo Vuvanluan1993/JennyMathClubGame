@@ -1,0 +1,33 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.col{display:flex;flex-direction:column;min-height:13.6em;justify-content:flex-start}
+.fr2{display:flex;font-size:1.3em;font-weight:800;line-height:1.5}
+.fr2 span:first-child{width:4.2em;text-align:right;padding-right:.5em;border-right:.14em solid var(--ink)}
+.fr2 span:last-child{width:2.6em;padding-left:.5em;color:var(--pri)}
+.fr2.cur span:first-child{color:var(--acc)}
+.pr{display:flex;gap:.45em}
+.pb{width:2.75em;height:2.5em;border-radius:.6em;background:var(--pri);box-shadow:0 .2em 0 rgba(0,0,0,.2)}
+.pb>span{font-size:1.4em;font-weight:900;color:#fff}
+.pb:active{transform:translateY(.12em)}
+.res{font-size:1.4em;font-weight:900;min-height:1.6em;text-align:center}
+.res sup{font-size:.6em}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const ROUNDS=5;
+J.init({id:'cay-thua-so',title:'Phân tích thừa số',icon:'🌳',
+help:'<ul><li>Phân tích số đã cho ra <b>thừa số nguyên tố</b> theo cột dọc, giống như trong sách Toán 6.</li><li>Mỗi bước, bấm một <b>số nguyên tố mà số hiện tại chia hết</b>. Số sẽ được chia tiếp cho đến khi còn 1.</li><li>Bấm số không chia hết sẽ mất 1 ❤️. Bạn có 3 ❤️ cho 5 câu.</li><li>Nhớ dấu hiệu chia hết cho 2, 3, 5 nhé!</li></ul>',start});
+function make(lv){const ps=[[2,2,2,3,3,5],[2,2,3,3,5,7,7],[2,2,3,3,5,7,11,13]][lv],[lo,hi,max]=[[2,4,100],[3,5,500],[4,6,3000]][lv];
+  for(;;){const k=rnd(lo,hi);let n=1,big=0;for(let i=0;i<k;i++){const p=J.pick(ps);if(p>10)big++;n*=p}if(n<=max&&n>=12&&big<2)return n}}
+function start(lv,B){
+  J.units(20,24);let round=0,life=3;const PR=lv==0?[2,3,5,7]:[2,3,5,7,11,13];
+  function play(){B.innerHTML='';const N=make(lv);let cur=N;const fs=[];const col=h('div',{class:'col'}),res=h('div',{class:'res'},N+' = ?');
+    const st=()=>J.stat('Câu '+(round+1)+'/'+ROUNDS+' · '+'❤️'.repeat(life)+'🤍'.repeat(3-life));
+    function draw(){col.innerHTML='';let v=N;fs.forEach(p=>{col.append(h('div',{class:'fr2'},h('span',null,v),h('span',null,p)));v/=p});col.append(h('div',{class:'fr2 cur'},h('span',null,v),h('span',null,v>1?'?':'')));st()}
+    function tap(p){if(cur==1||!life)return;
+      if(cur%p){life--;J.sfx('bad');J.toast(cur+' không chia hết cho '+p,'bad');st();if(!life)setTimeout(()=>J.lose({msg:'Bạn đã hết ❤️. Hãy ôn lại dấu hiệu chia hết cho 2, 3, 5 nhé!'}),500);return}
+      fs.push(p);cur/=p;J.sfx('ok');draw();
+      if(cur==1){const m={};fs.slice().sort((a,b)=>a-b).forEach(p=>m[p]=(m[p]||0)+1);res.innerHTML=N+' = '+Object.keys(m).map(p=>p+(m[p]>1?'<sup>'+m[p]+'</sup>':'')).join(' · ');
+        round++;setTimeout(()=>round<ROUNDS?play():J.win({stars:life,msg:'Bạn phân tích xong '+ROUNDS+' số, còn '+life+' ❤️.'}),1700)}}
+    B.append(res,col,h('div',{class:'pr'},PR.map(p=>h('button',{class:'pb',onclick:()=>tap(p)},h('span',null,p)))));draw()}
+  play();
+}
+</script></body></html>

@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.sy{display:grid;position:relative;width:17em;height:17em;background:var(--line);gap:.06em;border:.12em solid var(--ink);border-radius:.3em}
+.sc{background:#fff}.sc.src{background:var(--pri)}.sc.me{background:var(--acc)}.sc.lock{background:#F6F1E6}.sc.src.lock{background:var(--pri)}
+.sc.err{background:var(--bad)!important}
+.ax{position:absolute;background:var(--bad);z-index:2;pointer-events:none}
+.ax.v{left:50%;top:-.6em;bottom:-.6em;width:.22em;margin-left:-.11em}.ax.h{top:50%;left:-.6em;right:-.6em;height:.22em;margin-top:-.11em}
+.ax.c{left:50%;top:50%;width:.9em;height:.9em;margin:-.45em;border-radius:50%;border:.14em solid #fff}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=3;
+J.init({id:'doi-xung',title:'Hình đối xứng',icon:'🦋',levels:['Trục dọc','Trục bất kỳ','Tâm đối xứng'],
+help:'<ul><li>Một nửa hình đã được tô màu tím. Hãy <b>tô nửa còn lại</b> (màu cam) để được hình đối xứng.</li><li>Mức 1–2: đối xứng qua <b>trục</b> (đường màu đỏ), như gấp đôi tờ giấy.</li><li>Mức 3: đối xứng qua <b>tâm O</b> (chấm đỏ), như quay hình nửa vòng.</li><li>Bấm ô để tô, bấm lần nữa để xóa. Xong bấm <b>Kiểm tra</b>. Mỗi ván 3 hình.</li></ul>',start});
+function start(lv,B){
+  J.units(20,23);let round=0,err=0;
+  function play(){B.innerHTML='';const n=lv==1?10:8,mode=lv==0?'v':lv==1?J.pick(['v','h']):'c',cnt=lv==0?rnd(6,8):lv==1?rnd(11,14):rnd(8,10);
+    const inSrc=(r,c)=>mode=='h'?r<n/2:c<n/2,map=(r,c)=>mode=='v'?[r,n-1-c]:mode=='h'?[n-1-r,c]:[n-1-r,n-1-c];
+    const half=[];for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(inSrc(r,c))half.push(r*n+c);
+    const src=new Set(shuffle(half).slice(0,cnt)),tgt=new Set([...src].map(i=>{const[r,c]=map(i/n|0,i%n);return r*n+c})),me=new Set();let lock=false;
+    J.stat('Hình '+(round+1)+'/'+ROUNDS);
+    const cells=[];const grid=h('div',{class:'sy',style:{gridTemplateColumns:`repeat(${n},1fr)`}});
+    for(let i=0;i<n*n;i++){const s=inSrc(i/n|0,i%n);const e=h('button',{class:'sc'+(s?' lock':'')+(src.has(i)?' src':''),onclick:()=>{if(s||lock)return;me.has(i)?me.delete(i):me.add(i);e.classList.toggle('me');J.sfx('click')}});cells.push(e);grid.append(e)}
+    grid.append(h('div',{class:'ax '+mode}));
+    const check=()=>{if(lock)return;const bad=[...tgt].filter(i=>!me.has(i)).concat([...me].filter(i=>!tgt.has(i)));
+      if(!bad.length){lock=true;J.sfx('ok');round++;if(round<ROUNDS){J.toast('Đúng rồi!','ok');return setTimeout(play,900)}return J.win({stars:err==0?3:err<=2?2:1,msg:'Bạn hoàn thành '+ROUNDS+' hình'+(err?' với '+err+' lần kiểm tra sai.':' mà không sai lần nào!')})}
+      err++;J.sfx('bad');J.toast('Có '+bad.length+' ô chưa đúng (đang nháy đỏ)','bad');bad.forEach(i=>cells[i].classList.add('err'));setTimeout(()=>bad.forEach(i=>cells[i].classList.remove('err')),1300)};
+    B.append(h('div',{class:'tip'},mode=='c'?'Tô để được hình đối xứng qua tâm O (chấm đỏ)':'Tô để được hình đối xứng qua trục đỏ'),grid,
+      h('div',{class:'row',style:{fontSize:'1.15em'}},h('button',{class:'btn ok',onclick:check},'✔ Kiểm tra'),h('button',{class:'btn alt',onclick:()=>{if(lock)return;me.clear();cells.forEach(c=>c.classList.remove('me'))}},'Xóa hết')))}
+  play();
+}
+</script></body></html>

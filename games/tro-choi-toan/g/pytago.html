@@ -1,0 +1,14 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>svg.tri{width:17em;height:12em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const TR=[[3,4,5],[5,12,13],[8,15,17],[7,24,25],[20,21,29],[9,40,41],[6,8,10],[9,12,15],[12,16,20],[10,24,26],[15,20,25],[30,40,50]];
+function draw(a,b,la,lb,lc){const k=Math.min(110/a,70/b),w=a*k,hh=b*k,fx=rnd(0,1)?1:-1,x0=-w/2*fx,x1=w/2*fx,y0=hh/2,y1=-hh/2;
+  const T=(x,y,t,c)=>`<text x="${x}" y="${y}" font-size="11" font-weight="800" text-anchor="middle" fill="${t=='?'?'#E5484D':'#2B2540'}">${t}</text>`;
+  return`<svg class="tri" viewBox="-85 -60 170 120"><path d="M${x0} ${y0}L${x1} ${y0}L${x0} ${y1}Z" fill="#ECEAFF" stroke="#2B2540" stroke-width="2" stroke-linejoin="round"/><path d="M${x0+8*fx} ${y0}v-8h${-8*fx}" fill="none" stroke="#5B4FE0" stroke-width="1.5"/>${T(0,y0+13,la)}${T(x0-14*fx,4,lb)}${T(10*fx,-6,lc)}</svg>`}
+function make(lv){
+  if(lv<2){let[a,b,c]=J.pick(TR);if(rnd(0,1))[a,b]=[b,a];if(lv==0)return{view:draw(a,b,a,b,'?'),label:'Cạnh huyền =',ans:c,why:`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c} = ${c}²`,hint:'Tính cạnh huyền (cạnh dài nhất)'};
+    return{view:draw(a,b,a,'?',c),label:'Cạnh còn lại =',ans:b,why:`${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b} = ${b}²`,hint:'Tính cạnh góc vuông còn lại'}}
+  for(;;){const a=rnd(1,8),b=rnd(1,8),n=a*a+b*b;if(Number.isInteger(Math.sqrt(n)))continue;const set=new Set(['√'+n]);for(const d of shuffle(['√'+(a+b),'√'+(a*b*2),'√'+(n+a),'√'+Math.abs(a*a-b*b||n-1),String(a+b),'√'+(n-b)])){if(set.size>=4)break;set.add(d)}
+    return{view:draw(a,b,a,b,'?'),opts:shuffle([...set]),ans:'√'+n,why:`${a}² + ${b}² = ${a*a} + ${b*b} = ${n}, nên cạnh huyền là √${n}`,hint:'Cạnh huyền bằng bao nhiêu?'}}}
+J.init({id:'pytago',title:'Định lý Pythagore',icon:'📐',levels:['Huyền','Góc vuông','Căn'],
+help:'<ul><li>Trong tam giác vuông: <b>bình phương cạnh huyền bằng tổng bình phương hai cạnh góc vuông</b>: c² = a² + b².</li><li>Mức 1: biết hai cạnh góc vuông, tính cạnh huyền.</li><li>Mức 2: biết cạnh huyền và một cạnh góc vuông, tính cạnh còn lại.</li><li>Mức 3: kết quả để ở dạng căn, ví dụ √13.</li><li>Bạn có 3 ❤️ cho 6 câu.</li></ul>',start:(lv,B)=>{J.units(20,lv==2?22:25);J.quiz({B,rounds:6,make:()=>make(lv)})}});
+</script></body></html>

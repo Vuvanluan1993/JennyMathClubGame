@@ -1,0 +1,57 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.kk{display:grid;background:var(--ink);border:.22em solid var(--ink);border-radius:.4em;width:17em;height:17em}
+.kc{position:relative;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;border:.04em solid #cfc6b4}
+.kc>b{font-size:var(--fs)}
+.kc>i{position:absolute;top:.12em;left:.2em;font-style:normal;font-weight:800;font-size:calc(var(--fs)*.36);color:var(--pri)}
+.kc.dup>b{color:var(--bad)}
+.kc.hint{background:var(--ok2)}
+.pad .key{min-width:0}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+J.init({id:'kenken',title:'KenKen',icon:'🧮',levels:['3×3','4×4','5×5'],
+help:'<ul><li>Điền các số từ 1 đến N (N là cỡ bảng) sao cho <b>mỗi hàng, mỗi cột không có số nào lặp lại</b>.</li><li>Mỗi vùng viền đậm có ghi kết quả và phép tính: các số trong vùng tính theo phép đó phải ra đúng kết quả. Ví dụ <b>6×</b>: tích các số bằng 6.</li><li>Vùng 1 ô: điền luôn số đó.</li><li>Dùng 💡 thì mất 1 sao.</li></ul>',start});
+function latin(n){const b=shuffle([...Array(n).keys()].map(i=>i+1)),R=shuffle([...Array(n).keys()]),C=shuffle([...Array(n).keys()]);return R.map(r=>C.map(c=>b[(r+c)%n]))}
+function mk(n,sol,lv){const N=n*n,cg=Array(N).fill(-1),cages=[];
+  for(const s of shuffle([...Array(N).keys()])){if(cg[s]>=0)continue;const id=cages.length,cells=[s];cg[s]=id;const want=J.pick(n==3?[1,2,2,3]:[1,2,2,3,3,lv==2?4:2]);
+    while(cells.length<want){const nb=[];for(const c of cells){const r=c/n|0,q=c%n;[[r-1,q],[r+1,q],[r,q-1],[r,q+1]].forEach(([a,b])=>{if(a>=0&&a<n&&b>=0&&b<n&&cg[a*n+b]<0)nb.push(a*n+b)})}
+      if(!nb.length)break;const x=J.pick(nb);cg[x]=id;cells.push(x)}
+    const v=cells.map(c=>sol[c/n|0][c%n]);let op,t;
+    if(cells.length==1){op='';t=v[0]}
+    else if(cells.length==2){const a=Math.max(...v),b=Math.min(...v);const ops=['+','×','−','−'];if(a%b==0)ops.push('÷','÷');op=J.pick(ops);t=op=='+'?a+b:op=='×'?a*b:op=='−'?a-b:a/b}
+    else{op=J.pick(['+','×']);t=op=='+'?v.reduce((x,y)=>x+y):v.reduce((x,y)=>x*y)}
+    cages.push({cells,op,t})}
+  return{cg,cages}}
+function count(n,cg,cages,limit){const g=Array(n*n).fill(0),ru=Array(n).fill(0),cu=Array(n).fill(0);let cnt=0;
+  function ok(c){const cage=cages[cg[c]],vs=cage.cells.map(x=>g[x]),full=vs.every(x=>x);
+    if(cage.op=='')return vs[0]==cage.t;
+    if(cage.op=='+'){const s=vs.reduce((a,b)=>a+b,0);return full?s==cage.t:s<cage.t}
+    if(cage.op=='×'){const p=vs.reduce((a,b)=>a*(b||1),1);return full?p==cage.t:cage.t%p==0}
+    if(!full)return true;const a=Math.max(...vs),b=Math.min(...vs);return cage.op=='−'?a-b==cage.t:a==b*cage.t}
+  (function rec(i){if(cnt>=limit)return;if(i==n*n){cnt++;return}const r=i/n|0,c=i%n;
+    for(let v=1;v<=n;v++){const m=1<<v;if(ru[r]&m||cu[c]&m)continue;g[i]=v;if(ok(i)){ru[r]|=m;cu[c]|=m;rec(i+1);ru[r]&=~m;cu[c]&=~m}g[i]=0}})(0);
+  return cnt}
+function start(lv,B){
+  J.units(19.5,24);const n=lv+3;let sol,P;
+  do{sol=latin(n);P=mk(n,sol,lv)}while(P.cages.filter(c=>c.cells.length==1).length>2||count(n,P.cg,P.cages,2)!=1);
+  const N=n*n,user=Array(N).fill(0),els=[];let sel=0,hints=0,over=false;
+  const grid=h('div',{class:'kk',style:{gridTemplateColumns:`repeat(${n},1fr)`,'--fs':(11/n)+'em'}});
+  grid.style.setProperty('--fs',(11/n)+'em');
+  for(let i=0;i<N;i++){const r=i/n|0,c=i%n,id=P.cg[i],cage=P.cages[id];const T='.16em solid #2B2540';
+    const e=h('button',{class:'kc',onclick:()=>choose(i)},h('b'),Math.min(...cage.cells)==i?h('i',null,cage.t+cage.op):null);
+    if(r>0&&P.cg[i-n]!=id)e.style.borderTop=T;if(r<n-1&&P.cg[i+n]!=id)e.style.borderBottom=T;
+    if(c>0&&P.cg[i-1]!=id)e.style.borderLeft=T;if(c<n-1&&P.cg[i+1]!=id)e.style.borderRight=T;
+    els.push(e);grid.append(e)}
+  function choose(i){sel=i;els.forEach((e,k)=>e.classList.toggle('cellsel',k==i))}
+  function paint(){for(let i=0;i<N;i++){els[i].firstChild.textContent=user[i]||'';const r=i/n|0,c=i%n;let d=false;
+      if(user[i])for(let k=0;k<n;k++){if(k!=c&&user[r*n+k]==user[i])d=true;if(k!=r&&user[k*n+c]==user[i])d=true}
+      els[i].classList.toggle('dup',d)}
+    if(!over&&user.every((v,i)=>v==sol[i/n|0][i%n])){over=true;J.win({stars:3-hints,msg:'Bạn giải xong KenKen '+n+'×'+n+(hints?' với '+hints+' lần gợi ý.':' không cần gợi ý!')})}
+    else if(user.every(v=>v))J.toast('Có ô chưa đúng, hãy xem lại các vùng','bad')}
+  function key(k){if(over)return;if(k=='💡'){hints++;user[sel]=sol[sel/n|0][sel%n];els[sel].classList.add('hint');return paint()}
+    user[sel]=k=='⌫'?0:+k;els[sel].classList.remove('hint');paint()}
+  const keys=[...Array(n).keys()].map(i=>i+1).join('')+'⌫💡';
+  const pad=J.numpad(key,keys);pad.style.gridTemplateColumns=`repeat(${n+2},1fr)`;
+  B.append(grid,h('div',{style:{width:'17.5em'}},pad));choose(0);J.startTimer();
+}
+</script></body></html>

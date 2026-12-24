@@ -1,0 +1,20 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.sq{display:flex;flex-wrap:wrap;gap:.2em;justify-content:center;width:19em}
+.sq span{width:2.05em;height:2.05em;border-radius:.4em;background:#fff;border:.08em solid var(--line);display:flex;align-items:center;justify-content:center}.sq span i{font-style:normal;font-size:1.35em}
+.sq span.q{border:.12em dashed var(--pri);background:var(--pri2);font-weight:900;color:var(--pri)}
+.mx{display:grid;grid-template-columns:repeat(3,3.4em);gap:.3em}.mx span{height:3.4em;border-radius:.5em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center}.mx span i{font-style:normal;font-size:2em}
+.mx span.q{border:.14em dashed var(--pri);background:var(--pri2);font-weight:900;color:var(--pri);font-size:1.3em}
+.opt{min-width:6.5em}.opt>span{font-size:1.9em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const SH=['🔴','🟦','🔺','⭐','🟢','🟨','💜','🔶'],AR=['⬆️','➡️','⬇️','⬅️'];
+function make(lv){
+  if(lv==2&&rnd(0,1)){const s=shuffle(SH).slice(0,3),rows=shuffle([[0,1,2],[1,2,0],[2,0,1]]),qi=rnd(0,8),flat=rows.flat().map(i=>s[i]);
+    return{view:h('div',{class:'mx'},flat.map((x,i)=>i==qi?h('span',{class:'q'},'?'):h('span',null,h('i',null,x)))),hint:'Mỗi hàng, mỗi cột có đủ 3 hình. Ô ? là hình nào?',opts:shuffle(s.concat(shuffle(SH.filter(x=>!s.includes(x))).slice(0,1))),ans:flat[qi]}}
+  let unit,len,pool;
+  if(lv==2){const st=rnd(0,3),dir=J.pick([1,3,2]);unit=[0,1,2,3].map(i=>AR[(st+i*dir)%4]);if(dir==2)unit=unit.slice(0,2);len=rnd(6,7);pool=AR}
+  else{const s=shuffle(SH),[a,b,c]=s;unit=J.pick(lv==0?[[a,b],[a,a,b],[a,b,b],[a,b,c]]:[[a,a,b,b],[a,b,a,c],[a,b,c,b],[a,a,b,c],[a,b,b,c],[a,a,a,b]]);len=lv==0?rnd(6,8):rnd(9,11);pool=s}
+  const seq=[...Array(len+1)].map((_,i)=>unit[i%unit.length]),qi=lv==1?rnd(unit.length,len):len,ans=seq[qi];
+  const set=new Set([ans]);for(const x of shuffle([...new Set(unit)]).concat(shuffle(pool))){if(set.size>=4)break;set.add(x)}
+  return{view:h('div',{class:'sq'},seq.map((x,i)=>i==qi?h('span',{class:'q'},'?'):h('span',null,h('i',null,x)))),hint:'Hình nào đặt vào ô <b>?</b> cho đúng quy luật?',opts:shuffle([...set]),ans}}
+J.init({id:'quy-luat-hinh',title:'Quy luật hình',icon:'🔶',
+help:'<ul><li>Các hình được xếp theo một <b>quy luật lặp lại</b>.</li><li>Tìm quy luật rồi chọn hình đúng cho ô <b>?</b>.</li><li>Mức Khó: mũi tên xoay theo quy luật, hoặc bảng 3×3 mà mỗi hàng, mỗi cột có đủ 3 hình.</li><li>Bạn có 3 ❤️ cho 8 câu.</li></ul>',start:(lv,B)=>{J.units(20,22);J.quiz({B,rounds:8,make:()=>make(lv)})}});
+</script></body></html>

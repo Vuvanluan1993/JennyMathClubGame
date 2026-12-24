@@ -1,0 +1,31 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.lanes{display:flex;flex-direction:column;gap:.18em;width:19em}
+.lane{display:flex;align-items:center;gap:.3em;height:var(--lh);cursor:pointer}
+.lane b{width:1.7em;height:100%;border-radius:.3em;background:var(--pri2);color:var(--pri);display:flex;align-items:center;justify-content:center;font-size:.95em;flex:none}
+.lane.mine b{background:var(--acc);color:#fff}
+.trk{flex:1;height:100%;background:#fff;border:.06em solid var(--line);border-radius:.3em;position:relative;border-right:.25em solid var(--ok)}
+.lane.mine .trk{background:var(--acc2)}
+.hs{position:absolute;top:50%;transform:translate(-50%,-50%) scaleX(-1);transition:left .25s;font-size:calc(var(--lh)*.72);line-height:1}
+.dice{font-size:1.25em;font-weight:900;height:2.2em;display:flex;align-items:center;gap:.3em}
+.dice i{font-style:normal;font-size:1.9em;line-height:1}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+const CFG=[{name:'tổng',ids:[2,3,4,5,6,7,8,9,10,11,12],f:(a,b)=>a+b,fin:8,why:'Tổng 7 có nhiều cách nhất: 6 trong 36 cách (1+6, 2+5, 3+4, 4+3, 5+2, 6+1). Tổng 2 và 12 chỉ có 1 cách.'},
+ {name:'hiệu',ids:[0,1,2,3,4,5],f:(a,b)=>Math.abs(a-b),fin:10,why:'Hiệu 1 có nhiều cách nhất: 10 trong 36 cách. Hiệu 0 có 6 cách, hiệu 5 chỉ có 2 cách.'},
+ {name:'số lớn hơn',ids:[1,2,3,4,5,6],f:(a,b)=>Math.max(a,b),fin:10,why:'Số lớn hơn bằng 6 có 11 trong 36 cách, bằng 5 có 9 cách, … bằng 1 chỉ có 1 cách (1 và 1).'}];
+function start(lv,B){
+  J.units(20,25);const C=CFG[lv],pos={},lanes={};let mine=null,run=false,rolls=0,timer;
+  const dice=h('div',{class:'dice mut'},'Chọn một chú ngựa!'),go=h('button',{class:'btn acc',style:{fontSize:'1.25em'},disabled:'',onclick:race},'🏁 Xuất phát');
+  const box=h('div',{class:'lanes',style:{'--lh':(16.5/C.ids.length-.18)+'em'}});box.style.setProperty('--lh',Math.min(2.4,16.5/C.ids.length-.18)+'em');
+  C.ids.forEach(id=>{pos[id]=0;const hs=h('span',{class:'hs',style:{left:'6%'}},'🐎');const e=h('div',{class:'lane',onclick:()=>{if(run)return;mine=id;J.sfx('click');for(const k in lanes)lanes[k].classList.toggle('mine',k==id);go.disabled=false;dice.textContent='Bạn chọn ngựa số '+id}},h('b',null,id),h('div',{class:'trk'},hs));e.hs=hs;lanes[id]=e;box.append(e)});
+  function race(){if(run||mine==null)return;run=true;go.disabled=true;
+    timer=setInterval(()=>{if(!document.body.contains(box))return clearInterval(timer);const a=rnd(1,6),b=rnd(1,6),v=C.f(a,b);rolls++;pos[v]++;lanes[v].hs.style.left=(6+pos[v]/C.fin*88)+'%';
+      dice.className='dice';dice.innerHTML=`<i>${'⚀⚁⚂⚃⚄⚅'[a-1]}</i><i>${'⚀⚁⚂⚃⚄⚅'[b-1]}</i> → ${C.name} = <span style="color:var(--pri)">${v}</span>`;J.stat('Lượt gieo: '+rolls);
+      if(pos[v]>=C.fin){clearInterval(timer);const rank=1+C.ids.filter(i=>pos[i]>pos[mine]).length;const m='Ngựa số <b>'+v+'</b> về nhất sau '+rolls+' lượt gieo. Ngựa số '+mine+' của bạn xếp hạng <b>'+rank+'</b>.<br><br><span class="mut">'+C.why+'</span>';
+        setTimeout(()=>rank<=3?J.win({stars:rank==1?3:2,msg:m}):J.lose({title:'Ngựa của bạn về chậm 🐢',msg:m}),700)}},330)}
+  B.append(h('div',{class:'tip',html:'Gieo 2 xúc xắc. Ngựa mang số bằng <b>'+C.name+'</b> hai mặt sẽ tiến 1 bước.'}),box,dice,go);J.stat('Lượt gieo: 0');
+}
+J.init({id:'xuc-xac',title:'Đua ngựa xúc xắc',icon:'🎲',levels:['Tổng','Hiệu','Số lớn hơn'],
+help:'<ul><li>Mỗi lượt máy gieo <b>2 xúc xắc</b>. Chú ngựa mang số bằng kết quả (tổng, hiệu, hoặc số lớn hơn trong hai mặt) được tiến 1 bước.</li><li>Trước khi đua, hãy <b>chọn chú ngựa</b> mà bạn nghĩ sẽ về nhất.</li><li>Ngựa của bạn về nhất: 3 sao. Về nhì hoặc ba: 2 sao.</li><li>Hãy nghĩ xem: kết quả nào dễ xuất hiện nhất? Vì sao?</li></ul>',start});
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.cmp{display:flex;align-items:center;gap:.6em}
+.fc{width:6.4em;height:6.4em;border-radius:1em;background:#fff;border:.14em solid var(--line);display:flex;align-items:center;justify-content:center}
+.fc>span{font-size:2.3em;font-weight:900}
+.mid{width:3em;height:3em;border-radius:50%;background:var(--pri2);display:flex;align-items:center;justify-content:center;font-size:1.6em;font-weight:900;color:var(--pri)}
+.mid.ok{background:var(--ok);color:#fff}.mid.no{background:var(--bad);color:#fff}
+.sb{width:4.4em;height:3.2em;border-radius:.8em;background:var(--pri);box-shadow:0 .22em 0 rgba(0,0,0,.2)}
+.sb>span{font-size:2em;font-weight:900;color:#fff}
+.exp{font-size:1.15em;font-weight:700;text-align:center;min-height:3.4em;line-height:1.4;display:flex;align-items:center;justify-content:center;gap:.3em;flex-wrap:wrap}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const ROUNDS=10;const vn=x=>String(Math.round(x*1000)/1000).replace('.',',').replace('-','−');
+const F=(n,d)=>({v:n/d,n,d,html:(n<0?'−':'')+J.frac(Math.abs(n),d)});const D=(x,pct)=>({v:x,html:pct?vn(x*100)+'%':vn(x)});
+J.init({id:'so-sanh',title:'So sánh phân số',icon:'⚖️',
+help:'<ul><li>So sánh hai số rồi bấm dấu <b>&lt;</b>, <b>=</b> hoặc <b>&gt;</b>.</li><li>Mức Dễ: cùng mẫu hoặc cùng tử. Mức Vừa: khác mẫu (hãy quy đồng). Mức Khó: có số âm, số thập phân, phần trăm.</li><li>Bạn có 3 ❤️ cho 10 câu. Số sao = số ❤️ còn lại.</li></ul>',start});
+function gen(lv){
+  if(lv==0){if(rnd(0,1)){const d=rnd(3,12),a=rnd(1,d-1);let b;do b=rnd(1,d-1);while(b==a);return[F(a,d),F(b,d)]}const n=rnd(1,5),a=rnd(n+1,12);let b;do b=rnd(n+1,12);while(b==a);return[F(n,a),F(n,b)]}
+  if(lv==1){const d1=rnd(2,9),n1=rnd(1,d1-1);if(rnd(0,4)==0){const k=rnd(2,4);return rnd(0,1)?[F(n1,d1),F(n1*k,d1*k)]:[F(n1*k,d1*k),F(n1,d1)]}let d2,n2;do{d2=rnd(2,12);n2=rnd(1,d2-1)}while(d2==d1||Math.abs(n1/d1-n2/d2)>.3);return[F(n1,d1),F(n2,d2)]}
+  const t=rnd(0,2);if(t==0){const d1=rnd(2,8),d2=rnd(2,9);return[F(-rnd(1,d1+2),d1),F(-rnd(1,d2+2),d2)]}
+  const d=J.pick([2,4,5,8,10,20,25]),n=rnd(1,d-1),f=F(n,d),x=rnd(0,3)?Math.max(.01,Math.round((n/d+J.pick([-.1,-.05,-.02,.02,.05,.1]))*100)/100):n/d,o=D(x,t==2);return rnd(0,1)?[f,o]:[o,f]}
+function start(lv,B){
+  J.units(20,22);let round=0,life=3;
+  function play(){B.innerHTML='';const[a,b]=gen(lv);const ans=Math.abs(a.v-b.v)<1e-9?'=':a.v<b.v?'<':'>';let lock=false;
+    J.stat('Câu '+(round+1)+'/'+ROUNDS+' · '+'❤️'.repeat(life)+'🤍'.repeat(3-life));
+    const mid=h('div',{class:'mid'},'?'),exp=h('div',{class:'exp mut'},'Số nào lớn hơn?');
+    function why(){if(a.d&&b.d){const m=a.d*b.d/J.gcd(a.d,b.d);if(a.d==b.d)return'Cùng mẫu: so sánh tử số.';if(a.n==b.n&&a.n>0)return'Cùng tử: mẫu nhỏ hơn thì phân số lớn hơn.';return'Quy đồng: '+a.html+' = '+(a.n<0?'−':'')+J.frac(Math.abs(a.n)*m/a.d,m)+' &nbsp;;&nbsp; '+b.html+' = '+(b.n<0?'−':'')+J.frac(Math.abs(b.n)*m/b.d,m)}
+      return'Đổi ra số thập phân: '+vn(a.v)+' và '+vn(b.v)}
+    const tap=s=>{if(lock)return;lock=true;const ok=s==ans;mid.textContent=ans;mid.classList.add(ok?'ok':'no');exp.className='exp';exp.innerHTML=(ok?'✅ ':'❌ ')+why();
+      if(ok)J.sfx('ok');else{J.sfx('bad');life--}
+      setTimeout(()=>{if(!life)return J.lose({msg:'Bạn đã hết ❤️ ở câu '+(round+1)+'.'});round++;round<ROUNDS?play():J.win({stars:life,msg:'Bạn so sánh xong '+ROUNDS+' câu, còn '+life+' ❤️.'})},ok?1000:2800)};
+    B.append(h('div',{class:'cmp'},h('div',{class:'fc'},h('span',{html:a.html})),mid,h('div',{class:'fc'},h('span',{html:b.html}))),exp,
+      h('div',{class:'row'},['<','=','>'].map(s=>h('button',{class:'sb',onclick:()=>tap(s)},h('span',null,s)))))}
+  play();
+}
+</script></body></html>

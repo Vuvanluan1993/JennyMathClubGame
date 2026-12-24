@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.prow{display:flex;justify-content:center}
+.bk{font-size:1.3em;width:2.75em;height:1.8em;margin:.08em;border-radius:.35em;background:#fff;border:.1em solid var(--line);font-weight:800;display:flex;align-items:center;justify-content:center}
+.bk.g{background:var(--acc2);border-color:var(--acc);cursor:default}
+.bk.sel{border-color:var(--pri);background:var(--pri2);box-shadow:0 0 0 .1em var(--pri)}
+.bk.bad{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
+.bk.good{background:var(--ok2);border-color:var(--ok)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+J.init({id:'kim-tu-thap',title:'Kim tự tháp số',icon:'🔺',levels:['3 tầng','4 tầng','5 tầng'],
+help:'<ul><li>Mỗi viên gạch bằng <b>tổng hai viên ngay bên dưới</b> nó.</li><li>Bấm vào viên gạch trống rồi bấm số để điền.</li><li>Điền xong hết, bấm <b>✔</b> để kiểm tra.</li><li>Càng ít lần sai, càng nhiều sao.</li></ul>',start});
+function start(lv,B){
+  J.units(20,22);
+  const n=lv+3,maxB=[9,8,6][lv];let val,giv;
+  const coef=[];for(let r=0;r<n;r++){coef[r]=[];for(let i=0;i<n-r;i++)coef[r][i]=r==0?Array.from({length:n},(_,j)=>j==i?1:0):coef[r-1][i].map((v,j)=>v+coef[r-1][i+1][j])}
+  const cells=[];for(let r=0;r<n;r++)for(let i=0;i<n-r;i++)cells.push([r,i]);
+  for(;;){val=[Array.from({length:n},()=>rnd(1,maxB))];for(let r=1;r<n;r++)val[r]=val[r-1].slice(1).map((v,i)=>v+val[r-1][i]);
+    giv=shuffle(cells).slice(0,n+(lv==2?2:1));
+    if(J.rank(giv.map(([r,i])=>coef[r][i]))==n&&giv.filter(g=>g[0]==0).length<n)break}
+  const isG=(r,i)=>giv.some(g=>g[0]==r&&g[1]==i);
+  const user={},els={},ans={};let sel=null,err=0;
+  const pyr=h('div');
+  for(let r=n-1;r>=0;r--){const row=h('div',{class:'prow'});
+    for(let i=0;i<n-r;i++){const k=r+'-'+i,g=isG(r,i);const e=h('button',{class:'bk'+(g?' g':''),onclick:()=>{if(!g)choose(k)}},g?val[r][i]:'');els[k]=e;if(!g)ans[k]=val[r][i];row.append(e)}
+    pyr.append(row)}
+  function choose(k){sel=k;for(const q in els)els[q].classList.toggle('sel',q==k)}
+  function key(c){if(c=='✔')return check();if(!sel)return;let s=user[sel]||'';
+    if(c=='⌫')s=s.slice(0,-1);else if(s.length<3)s=(s+c).replace(/^0+(?=\d)/,'');
+    user[sel]=s;els[sel].textContent=s;els[sel].classList.remove('bad','good')}
+  function check(){const ks=Object.keys(ans);if(ks.some(k=>!user[k])){J.toast('Hãy điền hết các ô trống');return}
+    let bad=0;for(const k of ks){const ok=+user[k]==ans[k];els[k].classList.toggle('bad',!ok);els[k].classList.toggle('good',ok);if(!ok)bad++}
+    if(bad){err++;J.sfx('bad');J.toast('Còn '+bad+' ô chưa đúng','bad')}
+    else J.win({stars:3-err,msg:'Bạn hoàn thành kim tự tháp '+n+' tầng'+(err?' với '+err+' lần kiểm tra sai.':' ngay lần kiểm tra đầu tiên!')})}
+  B.append(h('div',{class:'tip'},'Mỗi viên gạch = tổng hai viên ngay bên dưới'),pyr,h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫✔')));
+  choose(Object.keys(ans).sort()[0]);J.startTimer();
+}
+</script></body></html>

@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.who{font-size:1.1em;font-weight:700;text-align:center;min-height:2.7em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script src="../assets/dothi.js"></script><script>
+const {h,rnd,shuffle}=J;
+function start(lv,B){
+  J.units(20,24.6);const nodes=J.ring(6,85,90,90),edges=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)edges.push([a,b]);const G=J.graph({nodes,edges,w:180,h:180,r:7}),col=Array(15).fill(0);let turn=1,over=false,bad=null,last=-1;
+  const ei=(a,b)=>edges.findIndex(e=>(e[0]==a&&e[1]==b)||(e[0]==b&&e[1]==a));const TR=[];for(let a=0;a<6;a++)for(let b=a+1;b<6;b++)for(let c=b+1;c<6;c++)TR.push([ei(a,b),ei(a,c),ei(b,c)]);
+  const tri=p=>TR.find(t=>t.every(e=>col[e]==p)),who=h('div',{class:'who'});
+  const draw=()=>G.draw({edge:i=>col[i]?{c:col[i]==1?'#2F5DA8':'#E8553A',w:bad&&bad.includes(i)?7:i==last?5:4}:{c:'#B9B2A0',w:2,dash:1}});
+  function play(i,p){col[i]=p;last=i;J.sfx('click');const t=tri(p);if(t){over=true;bad=t;draw();who.textContent=p==1?'Bạn vừa tạo tam giác xanh!':'Máy vừa tạo tam giác đỏ!';return setTimeout(()=>p==2?J.win({stars:3,msg:'Máy buộc phải vẽ một tam giác đỏ. Bạn thắng!<br><span class="mut">Với 6 điểm, không bao giờ hòa: tô hết 15 cạnh bằng 2 màu thì chắc chắn có tam giác một màu.</span>'}):J.lose({title:'Bạn tạo tam giác 😵',msg:'Ba cạnh xanh đã khép thành tam giác. Hãy để ý các cặp cạnh xanh chung một đỉnh: cạnh nối hai đầu còn lại là cạnh "cấm".'}),900)}
+    turn=3-p;draw();if(turn==2){who.textContent='Máy đang nghĩ…';setTimeout(ai,700)}else who.textContent='Lượt của bạn: chọn một cạnh nét đứt'}
+  const danger=(i,p)=>{col[i]=p;const t=tri(p);col[i]=0;return!!t},pairs=(i,p)=>TR.filter(t=>t.includes(i)&&t.filter(e=>e!=i&&col[e]==p).length==1&&t.every(e=>e==i||col[e]==p||!col[e])).length;
+  function nega(p,d){const free=col.map((c,i)=>c?-1:i).filter(i=>i>=0),safe=free.filter(i=>!danger(i,p));if(!safe.length)return-1;if(!d)return 0;let bs=-2;for(const i of safe){col[i]=p;const s=-nega(3-p,d-1);col[i]=0;if(s>bs)bs=s;if(bs==1)break}return bs}
+  function ai(){const free=shuffle(col.map((c,i)=>c?-1:i).filter(i=>i>=0)),safe=free.filter(i=>!danger(i,2));if(!safe.length)return play(free[0],2);let best=safe[0];
+    if(lv>0){let bs=-1e9;for(const i of safe){let s=-pairs(i,2)*2+pairs(i,1);if(lv==2){col[i]=2;s+=-nega(1,free.length>9?3:5)*50;col[i]=0}if(s>bs){bs=s;best=i}}}play(best,2)}
+  G.onEdge(i=>{if(over||turn!=1||col[i])return;play(i,1)});who.textContent='Bạn đi trước: bấm vào một cạnh nét đứt';
+  B.append(h('div',{class:'tip',html:'Bạn tô <b style="color:var(--pri)">xanh</b>, máy tô <b style="color:var(--acc)">đỏ</b>. Ai tạo <b>tam giác màu mình</b> trước thì <b>THUA</b>'}),G.svg,who);draw();
+}
+J.init({id:'sim',title:'Tránh tam giác',icon:'🔺',levels:['Máy dễ','Máy vừa','Máy khó'],help:'<ul><li>Có 6 điểm, nối với nhau bằng 15 cạnh (nét đứt là chưa tô).</li><li>Bạn và máy lần lượt <b>tô màu một cạnh</b>: bạn màu xanh, máy màu đỏ.</li><li>Ai tô xong mà có <b>ba cạnh màu mình khép thành một tam giác</b> (ba đỉnh đều là điểm đã cho) thì <b>thua</b>.</li><li>Trò này không bao giờ hòa. Đó là một kết quả nổi tiếng của lý thuyết Ramsey.</li><li class="mut">Trò chơi Sim, được Martin Gardner giới thiệu trong chuyên mục Mathematical Games.</li></ul>',start});
+</script></body></html>

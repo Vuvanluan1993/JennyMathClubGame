@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.big{font-size:3em;font-weight:900;letter-spacing:.04em;min-height:1.3em;text-align:center;font-family:Georgia,"Times New Roman",serif}
+.ans{font-size:2em;font-weight:900;min-width:6em;min-height:1.6em;padding:0 .4em;border:.07em solid var(--pri);background:var(--pri2);border-radius:.3em;display:flex;align-items:center;justify-content:center;font-family:Georgia,"Times New Roman",serif}
+.ans.ok{background:var(--ok);border-color:var(--ok);color:#fff}.ans.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.pad .key{min-width:0;font-family:Georgia,"Times New Roman",serif}
+.fb{font-size:1.1em;font-weight:800;min-height:1.4em;text-align:center}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const ROUNDS=8;
+const roman=n=>{let s='';[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']].forEach(([v,t])=>{while(n>=v){s+=t;n-=v}});return s};
+function start(lv,B){
+  J.units(20,22);let round=0,life=3;const max=[39,399,3999][lv],letters=['IVX','IVXLC','IVXLCDM'][lv];
+  const st=()=>J.stat('Câu '+(round+1)+'/'+ROUNDS+' · '+'❤️'.repeat(life)+'🤍'.repeat(3-life));
+  function play(){B.innerHTML='';st();const n=rnd(lv?max/10|0:1,max),toRoman=round%2==1,want=toRoman?roman(n):String(n);let s='',lock=false;
+    const ans=h('div',{class:'ans'}),fb=h('div',{class:'fb mut'},toRoman?'Viết số này bằng chữ số La Mã':'Số La Mã này là số mấy?');
+    const key=c=>{if(lock)return;if(c=='✔'){if(!s)return;lock=true;const ok=s==want;ans.classList.add(ok?'ok':'no');if(ok)J.sfx('ok');else{J.sfx('bad');life--;fb.className='fb';fb.innerHTML='Đáp án đúng: <b>'+want+'</b>'}st();
+        return setTimeout(()=>{if(!life)return J.lose({msg:'Bạn đã hết ❤️ ở câu '+(round+1)+'.'});round++;round<ROUNDS?play():J.win({stars:life,msg:'Bạn trả lời xong '+ROUNDS+' câu, còn '+life+' ❤️.'})},ok?700:2200)}
+      s=c=='⌫'?s.slice(0,-1):s.length<(toRoman?15:4)?s+c:s;ans.textContent=s};
+    const pad=J.numpad(key,toRoman?letters+'⌫✔':'1234567890⌫✔');if(toRoman)pad.style.gridTemplateColumns=`repeat(${letters.length+2},1fr)`;
+    B.append(h('div',{class:'big'},toRoman?n:roman(n)),fb,ans,h('div',{style:{width:'18.5em'}},pad))}
+  play();
+}
+J.init({id:'la-ma',title:'Số La Mã',icon:'🏛️',levels:['Đến 39','Đến 399','Đến 3999'],
+help:'<ul><li>I = 1, V = 5, X = 10, L = 50, C = 100, D = 500, M = 1000.</li><li>Chữ số nhỏ đứng <b>sau</b> thì cộng: VI = 6, XII = 12.</li><li>Chữ số nhỏ đứng <b>trước</b> thì trừ: IV = 4, IX = 9, XL = 40, XC = 90.</li><li>Câu lẻ: đọc số La Mã. Câu chẵn: viết số La Mã. Bạn có 3 ❤️ cho 8 câu.</li></ul>',start});
+</script></body></html>

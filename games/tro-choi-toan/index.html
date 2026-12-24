@@ -1,0 +1,41 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Jenny Math Games – Clb Học Toán cùng Jenny</title><link rel="stylesheet" href="assets/common.css">
+<style>
+#top{padding:10px 14px 8px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;flex:none}
+#top h1{font-family:Georgia,"Times New Roman",serif;font-size:26px;line-height:1;flex:1;text-align:center}
+#top h1 small{display:block;font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:600;color:var(--mut);letter-spacing:.08em;text-transform:uppercase;margin-top:4px}
+.pill{border:1px solid var(--line);border-radius:99px;padding:5px 11px;font-size:13px;font-weight:600;color:var(--ink);text-decoration:none;white-space:nowrap;background:#fff}
+#tabs{display:flex;justify-content:center;gap:18px;padding:0 10px;border-bottom:1px solid var(--line);flex:none;overflow-x:auto}
+#tabs button{padding:10px 0 8px;font-size:14px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+#tabs button.on{color:var(--ink);border-color:var(--ink)}
+#stage{flex-direction:column}
+#grid{display:grid;justify-content:center;align-content:center;gap:.7em;flex:none}
+.tile{width:8em;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:.35em}
+.tile .sq{background:var(--c);width:8em;height:6.2em;border-radius:.5em;display:flex;align-items:center;justify-content:center;font-size:1em}
+.tile .sq span{font-size:3em;line-height:1}
+.tile b{font-family:Georgia,"Times New Roman",serif;font-size:1.02em;line-height:1.1}
+.tile small{font-size:.7em;color:var(--mut);font-weight:600;line-height:1.15}
+.tile:active .sq{transform:scale(.97)}
+#list{width:100%;max-width:560px;display:none;flex-direction:column;gap:10px;padding:10px;overflow:auto;align-self:center;height:100%}
+#list a{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--ink)}
+#list a b{font-family:Georgia,serif;font-size:18px;flex:1}#list a small{color:var(--mut);font-weight:600}
+@media(max-width:480px){#top h1{font-size:21px}.pill{padding:4px 8px;font-size:12px}#tabs{gap:13px;justify-content:flex-start}#tabs button{font-size:13px}}
+</style></head><body>
+<header id="top"><button class="pill" id="gr"></button><h1>Jenny Math Games<small>Clb Học Toán cùng Jenny</small></h1><a class="pill" href="thanh-tich.html" id="tot"></a></header>
+<nav id="tabs"></nav>
+<main id="stage"><div id="grid"></div><div id="list"></div></main>
+<script src="assets/games.js"></script><script src="de/danh-sach.js"></script><script>
+const best=id=>{try{return JSON.parse(localStorage.getItem('jmg:best:'+id))||{}}catch(e){return{}}};const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const LSg=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}},LSs=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const TABS=[['cd','Câu đố logic'],['dt','Đấu trí'],['kp','Khám phá'],['lt','Luyện tập'],['bt','Bài tập']],GR=[['all','Mọi lớp'],['th','Tiểu học'],['c2','Cấp 2']];
+const PAL=['#F7DA21','#B4A8FF','#FFB86B','#9BD3A0','#A7D8FF','#F6A6C1','#E3E3E1','#C9E265'];let f=LSg('jmg:tab5','cd'),gr=LSg('jmg:gr','all');
+function draw(){const tabs=document.getElementById('tabs');tabs.innerHTML='';TABS.forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.className=k==f?'on':'';b.onclick=()=>{f=k;LSs('jmg:tab5',k);draw()};tabs.append(b)});
+  const gb=document.getElementById('gr');gb.textContent=GR.find(x=>x[0]==gr)[1];gb.onclick=()=>{gr=GR[(GR.findIndex(x=>x[0]==gr)+1)%3][0];LSs('jmg:gr',gr);draw()};
+  let tot=0;GAMES.forEach(g=>tot+=sum(best(g.id)));document.getElementById('tot').textContent='★ '+tot;
+  const grid=document.getElementById('grid'),list=document.getElementById('list');grid.style.display=f=='bt'?'none':'grid';list.style.display=f=='bt'?'flex':'none';
+  if(f=='bt'){list.innerHTML='';(window.DS||[]).forEach(d=>{const a=document.createElement('a');a.href='cau-hoi.html?de='+d.id;let r='';try{const x=JSON.parse(localStorage.getItem('jmg:de:'+d.id));if(x)r=' · Đã làm: '+x.dung+'/'+x.tong}catch(e){}a.innerHTML=`<b>${d.ten}</b><small>${d.lop} · ${d.so} câu${r}</small>`;list.append(a)});return}
+  const L=GAMES.filter(g=>g.g==f&&(gr=='all'||g[gr]));grid.innerHTML='';L.forEach((g,i)=>{const s=sum(best(g.id)),a=document.createElement('a');a.className='tile';a.href='g/'+g.id+'.html';
+    a.innerHTML=`<div class="sq" style="--c:${PAL[i%PAL.length]}"><span>${g.icon}</span></div><b>${g.title}</b><small>${g.lop} · ★ ${s}/9</small>`;grid.append(a)});
+  const st=document.getElementById('stage'),W=st.clientWidth-12,H=st.clientHeight-12,N=L.length;let bu=0,bc=1;for(let c=1;c<=N;c++){const r=Math.ceil(N/c),u=Math.min(W/(c*8.7),H/(r*9.6));if(u>bu){bu=u;bc=c}}
+  grid.style.fontSize=Math.min(bu,20)+'px';grid.style.gridTemplateColumns=`repeat(${bc},8em)`}
+window.addEventListener('resize',draw);window.addEventListener('pageshow',draw);draw();
+</script><script src="assets/tay.js"></script></body></html>

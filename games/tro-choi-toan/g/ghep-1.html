@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.bar{width:18em;height:2.6em;border:.16em solid var(--ink);border-radius:.5em;display:flex;overflow:hidden;background:#fff;position:relative}
+.bar i{height:100%;border-right:.06em solid #fff}.bar.over{border-color:var(--bad)}
+.tk{display:flex;width:18em;justify-content:space-between;font-weight:800;color:var(--mut);font-size:.9em}
+.cds{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em}
+.fcd{width:4.1em;height:4.1em;border-radius:.7em;background:#fff;border:.12em solid var(--line);box-shadow:0 .2em 0 var(--line)}
+.fcd>span{font-size:1.5em;font-weight:900}.fcd.on{box-shadow:none;transform:translateY(.15em);color:#fff}
+.sm2{font-size:1.5em;font-weight:900;min-height:1.9em;display:flex;align-items:center;gap:.3em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=4,COL=['#5B4FE0','#FF8A3D','#22A565','#E5484D','#3A9CE8','#B14FE0','#F2A900','#0FA3B1'];
+const fr=(a,D)=>{const g=J.gcd(a,D);return D/g==1?String(a/g):J.frac(a/g,D/g)};
+function start(lv,B){
+  J.units(20,24);let round=0,err=0;
+  function play(){B.innerHTML='';const D=lv==0?rnd(5,10):lv==1?J.pick([8,8,16]):J.pick([12,12,24,6]);let parts;
+    for(;;){const k=rnd(3,4);parts=[];let left=D;for(let i=0;i<k-1;i++){const p=rnd(1,Math.max(1,left-(k-1-i)));parts.push(p);left-=p}parts.push(left);if(parts.every(p=>p>0&&p<D)&&(lv==0||new Set(parts.map(p=>D/J.gcd(p,D))).size>1))break}
+    const extra=[];while(extra.length<8-parts.length){const p=rnd(1,D-1);extra.push(p)}const cards=shuffle(parts.concat(extra)).map((p,i)=>({p,on:false,col:COL[i]}));let lock=false;J.stat('Câu '+(round+1)+'/'+ROUNDS);
+    const bar=h('div',{class:'bar'}),sm=h('div',{class:'sm2'});
+    function draw(){const s=cards.filter(c=>c.on).reduce((a,c)=>a+c.p,0);bar.innerHTML='';cards.filter(c=>c.on).forEach(c=>bar.append(h('i',{style:{width:(c.p/D*100)+'%',background:c.col}})));
+      sm.innerHTML='Tổng: '+(s?fr(s,D):'0')+(s==D?' ✅':'');btns.forEach((b,i)=>{b.classList.toggle('on',cards[i].on);b.style.background=cards[i].on?cards[i].col:''});return s}
+    const btns=cards.map((c,i)=>h('button',{class:'fcd',onclick:()=>{if(lock)return;c.on=!c.on;J.sfx('click');const s=draw();
+      if(s>D){err++;J.sfx('bad');bar.classList.add('over','shake');J.toast('Quá 1 rồi! Bỏ bớt một thẻ','bad');setTimeout(()=>bar.classList.remove('shake'),400)}else bar.classList.remove('over');
+      if(s==D){lock=true;J.sfx('ok');round++;setTimeout(()=>round<ROUNDS?play():J.win({stars:err==0?3:err<=2?2:1,msg:'Bạn ghép đủ '+ROUNDS+' lần'+(err?', có '+err+' lần bị quá 1.':' mà không lần nào bị quá!')}),1000)}}},h('span',{html:fr(c.p,D)})));
+    B.append(h('div',{class:'tip',html:'Chọn các thẻ có <b>tổng đúng bằng 1</b>'}),h('div',null,bar,h('div',{class:'tk'},h('span',null,'0'),h('span',{html:J.frac(1,2)}),h('span',null,'1'))),sm,h('div',{class:'cds'},btns));draw()}
+  play();
+}
+J.init({id:'ghep-1',title:'Ghép cho đủ 1',icon:'🧩',levels:['Cùng mẫu','2, 4, 8','Khác mẫu'],
+help:'<ul><li>Chọn một số thẻ phân số sao cho <b>tổng của chúng đúng bằng 1</b>.</li><li>Thanh màu cho thấy bạn đã ghép được bao nhiêu phần của 1.</li><li>Bấm lại vào thẻ để bỏ chọn. Nếu tổng vượt quá 1 thì bị tính 1 lần sai.</li><li>Mỗi ván 4 câu.</li></ul>',start});
+</script></body></html>

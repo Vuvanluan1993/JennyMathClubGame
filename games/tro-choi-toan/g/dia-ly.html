@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.who{font-size:1.1em;font-weight:700;text-align:center;min-height:2.7em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script src="../assets/dothi.js"></script><script>
+const {h,rnd,shuffle}=J;
+function start(lv,B){
+  J.units(20,24);const[R,C]=[[3,3],[3,4],[4,4]][lv],smart=[.5,.85,1][lv];let G,s;const memo=new Map();
+  const win=(v,mask)=>{const k=v+mask*32;if(memo.has(k))return memo.get(k);const r=G.adj[v].some(u=>!(mask>>u&1)&&!win(u,mask|1<<u));memo.set(k,r);return r};
+  for(;;){const D=J.grid(R,C,48);D.edges=D.edges.filter(()=>Math.random()>.22);for(let r=0;r<R-1;r++)for(let c=0;c<C-1;c++)if(Math.random()<.3)D.edges.push(rnd(0,1)?[r*C+c,r*C+c+C+1]:[r*C+c+1,r*C+c+C]);
+    G=J.graph(D);if(G.dist(0).some(d=>d>90))continue;memo.clear();const ok=shuffle([...Array(R*C).keys()]).filter(v=>G.adj[v].length>=2&&win(v,1<<v));if(ok.length){s=ok[0];break}}
+  let cur=s,mask=1<<s,turn=1,over=false;const path=[s],who=h('div',{class:'who'});
+  const draw=()=>{const can=turn==1&&!over?G.adj[cur].filter(u=>!(mask>>u&1)):[];G.draw({edge:(i,a,b)=>{const k=path.findIndex((p,j)=>j&&((p==a&&path[j-1]==b)||(p==b&&path[j-1]==a)));return k>0?{c:k%2?'#2F5DA8':'#E8553A',w:5}:{}},node:i=>i==cur?{fill:'#F5C93A',label:'●',r:11}:mask>>i&1?{fill:'#B9B2A0'}:{fill:can.includes(i)?'#FFF1B8':'#fff',ring:can.includes(i)?'#2F5DA8':0}});J.stat('Đã đi '+(path.length-1)+' bước')};
+  function go(v,p){mask|=1<<v;cur=v;path.push(v);J.sfx('click');const next=G.adj[v].filter(u=>!(mask>>u&1));turn=3-p;
+    if(!next.length){over=true;draw();who.textContent=p==1?'Máy hết đường đi!':'Bạn hết đường đi!';return setTimeout(()=>p==1?J.win({stars:3,msg:'Máy không còn đỉnh nào để đi. Bạn thắng!<br><span class="mut">Bí mật: nếu ghép được các đỉnh thành từng cặp kề nhau, người đi sau cứ bước sang "bạn cặp" là thắng.</span>'}):J.lose({title:'Bạn bị kẹt 😵',msg:'Hãy thử chia các đỉnh thành từng cặp kề nhau. Đỉnh nào không có cặp là đỉnh đáng chú ý.'}),700)}
+    draw();if(turn==2){who.textContent='Máy đang nghĩ…';setTimeout(()=>{const good=next.filter(u=>!win(u,mask|1<<u));go(good.length&&Math.random()<smart?J.pick(good):J.pick(next),2)},700)}else who.textContent='Lượt của bạn: bấm một đỉnh kề chưa đi qua'}
+  G.onNode(v=>{if(over||turn!=1)return;if(!G.adj[cur].includes(v)||mask>>v&1)return J.toast('Chọn đỉnh kề chưa đi qua','bad');go(v,1)});who.textContent='Quân cờ ở đỉnh vàng. Bạn đi trước!';
+  B.append(h('div',{class:'tip',html:'Lần lượt đẩy quân sang <b>đỉnh kề chưa đi qua</b>. Ai <b>hết đường</b> thì thua'}),G.svg,who);draw();
+}
+J.init({id:'dia-ly',title:'Không quay lại',icon:'🧭',levels:['9 đỉnh','12 đỉnh','16 đỉnh'],help:'<ul><li>Có một quân cờ trên đồ thị (đỉnh màu vàng).</li><li>Bạn và máy lần lượt đẩy quân cờ sang một <b>đỉnh kề</b>. <b>Không được quay lại</b> đỉnh đã đi qua (đỉnh xám).</li><li>Ai đến lượt mà không còn đỉnh nào để đi thì <b>thua</b>.</li><li>Ván nào bạn cũng có cách thắng. Hãy tìm quy luật ghép cặp!</li><li class="mut">Trò chơi "Geography" trên đồ thị, một bài toán kinh điển của lý thuyết trò chơi tổ hợp.</li></ul>',start});
+</script></body></html>

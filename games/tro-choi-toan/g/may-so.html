@@ -1,0 +1,40 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.mrow{display:flex;align-items:center;justify-content:center;gap:.5em;font-weight:900}
+.io{width:4em;height:2.1em;border-radius:.5em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center}
+.io>span{font-size:1.35em}
+.io.o{background:var(--ok2);border-color:var(--ok)}
+.io.q{border-color:var(--pri);background:var(--pri2);box-shadow:0 0 0 .1em var(--pri)}
+.io.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:none}.io.no{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:none}
+.mc2{font-size:1.5em}
+.rule{font-size:1.05em;font-weight:700;text-align:center;min-height:2.6em;display:flex;align-items:center;justify-content:center;gap:.6em;flex-wrap:wrap}
+.pad .key{min-width:0}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=6;const mn=v=>String(v).replace('-','−');
+const R=[[
+ ()=>{const a=rnd(2,12);return[x=>x+a,'cộng '+a,1]},()=>{const a=rnd(2,9);return[x=>x-a,'trừ '+a,a+1]},()=>{const a=rnd(2,9);return[x=>x*a,'nhân '+a,1]}
+],[
+ ()=>{const a=rnd(2,5),b=rnd(1,9);return[x=>a*x+b,`y = ${a}x + ${b}`,1]},()=>{const a=rnd(2,6),b=rnd(1,a);return[x=>a*x-b,`y = ${a}x − ${b}`,1]},
+ ()=>{const a=rnd(1,5),b=rnd(2,4);return[x=>(x+a)*b,`y = (x + ${a}) × ${b}`,1]},()=>{const a=rnd(11,25);return[x=>a-x,`y = ${a} − x`,1]}
+],[
+ ()=>[x=>x*x,'y = x²',1],()=>{const b=rnd(1,9);return[x=>x*x+b,`y = x² + ${b}`,1]},()=>{const b=rnd(1,5);return[x=>x*x-b,`y = x² − ${b}`,1]},
+ ()=>[x=>x*(x+1),'y = x(x + 1)',1],()=>{const a=rnd(2,4),b=rnd(1,9);return[x=>-a*x+b,`y = −${a}x + ${b}`,1]},()=>[x=>2*x*x,'y = 2x²',1],
+ ()=>{const a=rnd(2,3),b=rnd(10,25);return[x=>a*x-b,`y = ${a}x − ${b}`,1]},()=>[x=>x*x-x,'y = x² − x',1]
+]];
+J.init({id:'may-so',title:'Cỗ máy bí ẩn',icon:'⚙️',
+help:'<ul><li>Cỗ máy biến mỗi số đưa vào thành một số khác theo <b>một quy tắc bí mật</b>.</li><li>Xem các ví dụ, đoán quy tắc, rồi điền số mà máy sẽ cho ra ở dòng cuối.</li><li>Mức Khó có bình phương và số âm (dùng phím −).</li><li>Mỗi ván 6 câu: đúng cả 6 được 3 sao.</li></ul>',start});
+function start(lv,B){
+  J.units(20,25);let round=0,score=0;const gens=shuffle(R[lv]);
+  function play(){B.innerHTML='';const[f,rule,lo]=gens[round%gens.length]();const xs=shuffle([...Array(9).keys()].map(i=>i+lo)).slice(0,lv==0?4:5),q=xs.pop(),ans=f(q);let s='',done=false;
+    J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Đúng: '+score);
+    const qb=h('div',{class:'io q'},h('span',null,'?')),info=h('div',{class:'rule mut'},'Máy sẽ cho ra số nào?');
+    const row=(x,o)=>h('div',{class:'mrow'},h('div',{class:'io'},h('span',null,x)),h('span',{class:'mc2'},'→ ⚙️ →'),o);
+    function key(c){if(done){if(c=='✔')next();return}if(c=='✔')return check();if(c=='⌫')s=s.slice(0,-1);else if(c=='-'){s=s.startsWith('-')?s.slice(1):'-'+s}else if(s.replace('-','').length<3)s=s+c;qb.firstChild.textContent=mn(s)||'?'}
+    function check(){if(!s||s=='-')return;done=true;const ok=+s==ans;if(ok){score++;J.sfx('ok')}else J.sfx('bad');qb.classList.remove('q');qb.classList.add(ok?'ok':'no');qb.firstChild.textContent=mn(ans);
+      info.className='rule';info.innerHTML='';info.append(h('span',{html:(ok?'✅ Đúng! ':'❌ Đáp án: <b>'+mn(ans)+'</b>. ')+'Quy tắc: <b>'+rule+'</b>'}),h('button',{class:'btn',onclick:next},round<ROUNDS-1?'Câu tiếp ▶':'Xem kết quả'));J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Đúng: '+score)}
+    function next(){round++;if(round<ROUNDS)return play();score<2?J.lose({msg:'Bạn đúng '+score+'/'+ROUNDS+' câu. Thử lại nhé!'}):J.win({stars:score==6?3:score>=4?2:1,msg:'Bạn đúng '+score+'/'+ROUNDS+' câu.'})}
+    const pad=J.numpad(key,lv==2?'1234567890-⌫✔':'1234567890⌫✔');if(lv==2)pad.style.gridTemplateColumns='repeat(7,1fr)';
+    B.append(h('div',{class:'mrow mut',style:{gap:'4.6em',fontSize:'.95em'}},h('span',null,'Vào (x)'),h('span',null,'Ra (y)')),...xs.map(x=>row(x,h('div',{class:'io o'},h('span',null,mn(f(x)))))),row(q,qb),info,h('div',{style:{width:'18em'}},pad))}
+  play();
+}
+</script></body></html>

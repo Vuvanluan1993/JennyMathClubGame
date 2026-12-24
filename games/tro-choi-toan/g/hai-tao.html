@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.orch{display:grid;grid-template-columns:repeat(8,2.3em);grid-auto-rows:2.3em;gap:.08em;touch-action:none;position:relative;padding:.2em;background:#DFF5D8;border-radius:.6em}
+.ap{border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7b6b,#d92f2f);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;position:relative}
+.ap>span{font-size:1.15em}.ap:before{content:"";position:absolute;top:-.12em;left:50%;width:.5em;height:.3em;background:#3e8e41;border-radius:0 80% 0 80%}
+.ap.sel{background:radial-gradient(circle at 35% 30%,#ffe07a,#f2a900);color:var(--ink)}.ap.gone{visibility:hidden}
+.box{position:absolute;border:.14em solid var(--pri);background:rgba(91,79,224,.15);pointer-events:none;border-radius:.3em}
+.box.ok{border-color:var(--ok);background:rgba(34,165,101,.25)}
+.sm{font-size:1.05em;font-weight:900;min-height:1.5em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const C=8,R=10;
+function start(lv,B){
+  const T=[10,12,15][lv];J.units(20,28.6);let score=0,over=false,run=false,a0=null;const v=[...Array(R*C)].map(()=>rnd(1,9)),cells=[];
+  const grid=h('div',{class:'orch'}),box=h('div',{class:'box',style:{display:'none'}}),sm=h('div',{class:'sm mut'},'Kéo để khoanh các quả có tổng '+T);
+  v.forEach((x,i)=>{const e=h('div',{class:'ap'},h('span',null,x));cells.push(e);grid.append(e)});grid.append(box);
+  const at=e=>{const r=grid.getBoundingClientRect(),u=r.width/(C*2.38+.32);const c=Math.floor(((e.clientX-r.left)/u-.2)/2.38),rr=Math.floor(((e.clientY-r.top)/u-.2)/2.38);return[Math.max(0,Math.min(R-1,rr)),Math.max(0,Math.min(C-1,c))]};
+  let selIdx=[];
+  function upd(b){const[r0,c0]=a0,[r1,c1]=b,ra=Math.min(r0,r1),rb=Math.max(r0,r1),ca=Math.min(c0,c1),cb=Math.max(c0,c1);selIdx=[];let s=0;
+    cells.forEach((e,i)=>{const r=i/C|0,c=i%C,inn=r>=ra&&r<=rb&&c>=ca&&c<=cb&&v[i]>0;e.classList.toggle('sel',inn);if(inn){selIdx.push(i);s+=v[i]}});
+    box.style.cssText=`display:block;left:${.2+ca*2.38-.06}em;top:${.2+ra*2.38-.06}em;width:${(cb-ca+1)*2.38+.04}em;height:${(rb-ra+1)*2.38+.04}em`;box.classList.toggle('ok',s==T);sm.className='sm';sm.textContent='Tổng: '+s+(s==T?' ✅':'');return s}
+  grid.addEventListener('pointerdown',e=>{if(over)return;if(!run){run=true;J.countdown(100,end)}a0=at(e);upd(a0);grid.setPointerCapture(e.pointerId)});
+  grid.addEventListener('pointermove',e=>{if(a0)upd(at(e))});
+  const up=e=>{if(!a0)return;const s=upd(at(e));a0=null;box.style.display='none';cells.forEach(c=>c.classList.remove('sel'));
+    if(s==T){selIdx.forEach(i=>{v[i]=0;cells[i].classList.add('gone')});score+=selIdx.length;J.sfx('ok');J.float(grid,'+'+selIdx.length,(selIdx[0]%C)*2.38+1.3,(selIdx[0]/C|0)*2.38+1)}sm.className='sm mut';sm.textContent='Kéo để khoanh các quả có tổng '+T;J.stat('🍎 '+score)};
+  grid.addEventListener('pointerup',up);grid.addEventListener('pointercancel',up);
+  function end(){over=true;const hi=J.LS.get('jmg:hi:hai-tao:'+lv,0);if(score>hi)J.LS.set('jmg:hi:hai-tao:'+lv,score);const m='Bạn hái được <b>'+score+' quả táo</b>.'+(score>hi?'<br>🏅 Kỷ lục mới!':'<br>Kỷ lục: '+hi)+'<br><span class="mut">18 quả: 1 sao · 30 quả: 2 sao · 42 quả: 3 sao</span>';
+    score>=18?J.win({title:'Hết giờ! ⏰',stars:score>=42?3:score>=30?2:1,msg:m}):J.lose({title:'Hết giờ! ⏰',msg:m})}
+  B.append(h('div',{class:'tip',html:'Khoanh một khung chữ nhật có <b>tổng đúng bằng '+T+'</b> để hái táo. 100 giây!'}),grid,sm);J.stat('🍎 0');
+}
+J.init({id:'hai-tao',title:'Hái táo',icon:'🍎',levels:['Tổng 10','Tổng 12','Tổng 15'],
+help:'<ul><li>Vườn có 80 quả táo, mỗi quả ghi một số từ 1 đến 9.</li><li><b>Kéo ngón tay (hoặc chuột)</b> để vẽ một khung chữ nhật. Nếu tổng các quả trong khung <b>đúng bằng số yêu cầu</b> thì bạn hái được hết các quả đó.</li><li>Khung có thể chứa cả chỗ trống đã hái.</li><li>Bạn có 100 giây, tính từ lúc chạm vào vườn. Hái càng nhiều càng tốt!</li></ul>',start});
+</script></body></html>

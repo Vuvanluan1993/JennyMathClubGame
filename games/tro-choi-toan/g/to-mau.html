@@ -1,0 +1,34 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.mp{display:grid;width:17em;height:17em;border:.2em solid var(--ink);border-radius:.3em;background:var(--ink)}
+.rc{background:#fff;border:.02em solid rgba(0,0,0,.08)}
+.rc.cf{background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.35) 0 .18em,transparent .18em .5em)}
+.pal{display:flex;gap:.8em}
+.pc{width:3em;height:3em;border-radius:50%;border:.2em solid #fff;box-shadow:0 0 0 .12em var(--line)}
+.pc.sel{box-shadow:0 0 0 .22em var(--ink);transform:scale(1.1)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const COL=['#E5484D','#3A9CE8','#FFC83D','#22A565'];
+J.init({id:'to-mau',title:'Tô màu bản đồ',icon:'🎨',levels:['5×5','6×6','7×7'],
+help:'<ul><li>Tô màu tất cả các vùng của bản đồ.</li><li>Hai vùng <b>chung cạnh</b> phải <b>khác màu</b> (chỉ chạm nhau ở góc thì được cùng màu).</li><li>Bạn chỉ có đúng số màu ít nhất cần dùng, nên phải tính toán!</li><li>Chọn màu rồi bấm vào vùng để tô. Bấm lại cùng màu để xóa. Vùng bị gạch chéo là đang tô sai.</li></ul>',start});
+function mk(n,lo,hi){const N=n*n,rg=Array(N).fill(-1);let cnt=0;const nb=c=>{const r=c/n|0,q=c%n,o=[];if(r)o.push(c-n);if(r<n-1)o.push(c+n);if(q)o.push(c-1);if(q<n-1)o.push(c+1);return o};
+  for(const s of shuffle([...Array(N).keys()])){if(rg[s]>=0)continue;const cells=[s],want=rnd(lo,hi);rg[s]=cnt;while(cells.length<want){const f=cells.flatMap(nb).filter(x=>rg[x]<0);if(!f.length)break;const x=J.pick(f);rg[x]=cnt;cells.push(x)}
+    if(cells.length<2){const o=nb(s).map(x=>rg[x]).filter(v=>v>=0&&v!=cnt);if(o.length){rg[s]=J.pick(o);continue}}cnt++}
+  const ids=[...new Set(rg)],reg=rg.map(v=>ids.indexOf(v)),R=ids.length,adj=[...Array(R)].map(()=>new Set());
+  for(let c=0;c<N;c++)for(const x of nb(c))if(reg[x]!=reg[c])adj[reg[c]].add(reg[x]);
+  const can=k=>{const col=Array(R).fill(-1);return(function f(i){if(i==R)return true;for(let c=0;c<Math.min(k,i+1);c++){if([...adj[i]].some(j=>col[j]==c))continue;col[i]=c;if(f(i+1))return true}col[i]=-1;return false})(0)};
+  let k=1;while(!can(k))k++;return{reg,R,adj,k}}
+function start(lv,B){
+  J.units(20,23.5);const n=lv+5;let M;for(let t=0;t<400;t++){M=mk(n,lv==2?2:3,5);if(M.k==(lv==2&&t<300?4:3))break}
+  const col=Array(M.R).fill(-1);let cur=0,bad=0,over=false;const cells=[];
+  const grid=h('div',{class:'mp',style:{gridTemplateColumns:`repeat(${n},1fr)`}});
+  for(let i=0;i<n*n;i++){const r=i/n|0,c=i%n,id=M.reg[i],T='.13em solid #2B2540';const e=h('button',{class:'rc',onclick:()=>paint(id)});
+    if(r&&M.reg[i-n]!=id)e.style.borderTop=T;if(r<n-1&&M.reg[i+n]!=id)e.style.borderBottom=T;if(c&&M.reg[i-1]!=id)e.style.borderLeft=T;if(c<n-1&&M.reg[i+1]!=id)e.style.borderRight=T;cells.push(e);grid.append(e)}
+  const conf=i=>col[i]>=0&&[...M.adj[i]].some(j=>col[j]==col[i]);
+  function draw(){cells.forEach((e,i)=>{const id=M.reg[i];e.style.backgroundColor=col[id]<0?'#fff':COL[col[id]];e.classList.toggle('cf',conf(id))});
+    pcs.forEach((p,i)=>p.classList.toggle('sel',i==cur));J.stat('Đã tô '+col.filter(c=>c>=0).length+'/'+M.R+' vùng')}
+  function paint(id){if(over)return;col[id]=col[id]==cur?-1:cur;J.sfx('click');if(conf(id)){bad++;J.sfx('bad')}draw();
+    if(col.every((c,i)=>c>=0&&!conf(i))){over=true;setTimeout(()=>J.win({stars:bad==0?3:bad<=3?2:1,msg:'Bạn tô xong bản đồ '+M.R+' vùng chỉ với '+M.k+' màu'+(bad?', có '+bad+' lần tô trùng màu.':' mà không lần nào tô trùng!')}),400)}}
+  const pcs=COL.slice(0,M.k).map((c,i)=>h('button',{class:'pc',style:{background:c},onclick:()=>{cur=i;draw()}}));
+  B.append(h('div',{class:'tip',html:'Hai vùng chung cạnh phải khác màu. Chỉ có <b>'+M.k+' màu</b>!'}),grid,h('div',{class:'pal'},pcs));draw();J.startTimer();
+}
+</script></body></html>

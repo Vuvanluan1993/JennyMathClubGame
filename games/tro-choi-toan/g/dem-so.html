@@ -1,0 +1,13 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.bx2{width:17.5em;min-height:6em;background:#fff;border:.12em solid var(--line);border-radius:1em;padding:.4em;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.1em .25em}
+.bx2 span{font-size:1.9em;line-height:1.15}.bx2 b{font-size:2em;margin:0 .2em}.bx2 .x{opacity:.3;filter:grayscale(1)}
+.opt{min-width:7em}.opt>span{font-size:1.7em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const EM=['🍎','🐟','⭐','🌸','🐞','🍓','🎈','🐥','🍪','⚽'];
+const opts=(ans,lo,hi)=>{const s=new Set([ans]);for(const d of shuffle([-2,-1,1,2,3,-3])){if(s.size>=4)break;const v=ans+d;if(v>=lo&&v<=hi)s.add(v)}return shuffle([...s]).map(String)};
+function make(lv){const e=J.pick(EM),sp=n=>[...Array(n)].map(()=>h('span',{style:{transform:`rotate(${rnd(-15,15)}deg)`}},e));
+  if(lv<2){const n=lv?rnd(8,20):rnd(2,10);return{view:h('div',{class:'bx2'},sp(n)),hint:'Có tất cả bao nhiêu '+e+' ?',opts:opts(n,1,20),ans:String(n)}}
+  if(rnd(0,1)){const a=rnd(2,9),b=rnd(1,9);return{view:h('div',{class:'bx2'},sp(a),h('b',null,'+'),sp(b)),hint:'Gộp lại được tất cả bao nhiêu?',opts:opts(a+b,1,20),ans:String(a+b),why:a+' + '+b+' = '+(a+b)}}
+  const a=rnd(5,14),b=rnd(1,a-1),v=sp(a);v.slice(a-b).forEach(x=>x.classList.add('x'));return{view:h('div',{class:'bx2'},v),hint:'Có '+a+' '+e+', lấy đi '+b+' (hình mờ). Còn lại bao nhiêu?',opts:opts(a-b,0,20),ans:String(a-b),why:a+' − '+b+' = '+(a-b)}}
+J.init({id:'dem-so',title:'Đếm và tính',icon:'🍎',levels:['Đến 10','Đến 20','Cộng trừ'],
+help:'<ul><li>Đếm số hình trong khung rồi bấm vào số đúng.</li><li>Mức 3: cộng hai nhóm hình, hoặc bớt đi các hình mờ rồi đếm số còn lại.</li><li>Bạn có 3 ❤️ cho 8 câu.</li></ul>',start:(lv,B)=>{J.units(20,22);J.quiz({B,rounds:8,make:()=>make(lv)})}});
+</script></body></html>

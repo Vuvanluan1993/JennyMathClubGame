@@ -1,0 +1,42 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.sg{display:grid;background:var(--ink);border:.2em solid var(--ink);border-radius:.4em;width:18em;height:18em}
+.s{background:#fff;border:.03em solid #cfc6b4;display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--pri)}
+.s>b{font-size:var(--fs)}
+.s.g{color:var(--ink);background:#F6F1E6}
+.s.same{background:#DCD8FF}
+.s.dup>b{color:var(--bad)}
+.s.hint{background:var(--ok2)}
+.pad .key{min-width:0}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+J.init({id:'sudoku',title:'Sudoku',icon:'🧩',levels:['4×4','6×6','9×9'],
+help:'<ul><li>Điền số sao cho <b>mỗi hàng, mỗi cột và mỗi khung viền đậm</b> đều có đủ các số từ 1 đến N, không lặp lại.</li><li>Bấm chọn ô, rồi bấm số. Số bị trùng sẽ hiện màu đỏ.</li><li>💡 điền giúp ô đang chọn (mất 1 sao).</li></ul>',start});
+function gen(n,br,bc,keep){const N=n*n,g=Array(N).fill(0),D=[...Array(n).keys()].map(i=>i+1);
+  const can=(g,i,v)=>{const r=i/n|0,c=i%n;for(let k=0;k<n;k++)if(g[r*n+k]==v||g[k*n+c]==v)return false;const r0=r-r%br,c0=c-c%bc;
+    for(let a=0;a<br;a++)for(let b=0;b<bc;b++)if(g[(r0+a)*n+c0+b]==v)return false;return true};
+  (function fill(i){if(i==N)return true;for(const v of shuffle(D))if(can(g,i,v)){g[i]=v;if(fill(i+1))return true;g[i]=0}return false})(0);
+  const sol=g.slice();
+  function count(g,limit){let best=-1,bl=99,opts;for(let i=0;i<N;i++)if(!g[i]){const o=D.filter(v=>can(g,i,v));if(o.length<bl){bl=o.length;best=i;opts=o;if(bl<=1)break}}
+    if(best<0)return 1;let c=0;for(const v of opts){g[best]=v;c+=count(g,limit-c);g[best]=0;if(c>=limit)break}return c}
+  let left=N;for(const i of shuffle([...Array(N).keys()])){if(left<=keep)break;const t=g[i];g[i]=0;if(count(g.slice(),2)!=1)g[i]=t;else left--}
+  return{puz:g,sol}}
+function start(lv,B){
+  J.units(19.5,25);const[n,br,bc,keep]=[[4,2,2,6],[6,2,3,14],[9,3,3,36]][lv],N=n*n;const P=gen(n,br,bc,keep);
+  const user=P.puz.slice(),els=[];let sel=user.indexOf(0),hints=0,over=false;
+  const grid=h('div',{class:'sg',style:{gridTemplateColumns:`repeat(${n},1fr)`}});grid.style.setProperty('--fs',(10.5/n)+'em');
+  for(let i=0;i<N;i++){const r=i/n|0,c=i%n,T='.14em solid #2B2540';const e=h('button',{class:'s'+(P.puz[i]?' g':''),onclick:()=>choose(i)},h('b'));
+    if(r&&r%br==0)e.style.borderTop=T;if(c&&c%bc==0)e.style.borderLeft=T;els.push(e);grid.append(e)}
+  function choose(i){sel=i;paint()}
+  function paint(){for(let i=0;i<N;i++){const e=els[i];e.firstChild.textContent=user[i]||'';const r=i/n|0,c=i%n;let d=false;
+      if(user[i]&&!P.puz[i])for(let j=0;j<N;j++){if(j==i||user[j]!=user[i])continue;const r2=j/n|0,c2=j%n;if(r2==r||c2==c||((r2/br|0)==(r/br|0)&&(c2/bc|0)==(c/bc|0)))d=true}
+      e.classList.toggle('dup',d);e.classList.toggle('cellsel',i==sel);e.classList.toggle('same',i!=sel&&user[sel]>0&&user[i]==user[sel])}
+    J.stat('Còn '+user.filter(v=>!v).length+' ô');
+    if(!over&&user.every((v,i)=>v==P.sol[i])){over=true;J.win({stars:3-hints,msg:'Bạn giải xong Sudoku '+n+'×'+n+(hints?' với '+hints+' lần gợi ý.':' không cần gợi ý!')})}
+    else if(!over&&user.every(v=>v))J.toast('Có ô chưa đúng, hãy xem lại','bad')}
+  function key(k){if(over||sel<0||P.puz[sel])return;if(k=='💡'){hints++;user[sel]=P.sol[sel];els[sel].classList.add('hint');return paint()}
+    user[sel]=k=='⌫'?0:+k;els[sel].classList.remove('hint');paint()}
+  const pad=J.numpad(key,[...Array(n).keys()].map(i=>i+1).join('')+'⌫💡');pad.style.gridTemplateColumns=`repeat(${n<9?n+2:6},1fr)`;
+  B.append(grid,h('div',{style:{width:'18em'}},pad));paint();J.startTimer();
+}
+</script></body></html>

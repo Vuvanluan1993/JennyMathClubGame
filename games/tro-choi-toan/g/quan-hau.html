@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.wb{display:grid;border:.16em solid var(--ink);width:17em;height:17em}.wc{background:#fff;border:.03em solid #C9C0AA;display:flex;align-items:center;justify-content:center}
+.wc.can{background:var(--pri2);cursor:pointer}.wc.goal{background:var(--sun)}.wc span{font-size:var(--fs);line-height:1}.wc.tr{background:var(--acc2)}
+.who{font-size:1.15em;font-weight:700;text-align:center;min-height:2.6em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const PHI=(1+Math.sqrt(5))/2;const cold=(a,b)=>{const x=Math.min(a,b),y=Math.max(a,b);return x==Math.floor((y-x)*PHI)};
+function start(lv,B){
+  const n=[7,9,12][lv],smart=[.5,.8,1][lv];J.units(19.5,23);let q;do q=[rnd(n>>1,n-1),rnd(n>>1,n-1)];while(cold(q[0],q[1])||q[0]==q[1]);let turn=1,over=false,trail=[];
+  const moves=([x,y])=>{const o=[];for(let k=1;k<=x;k++)o.push([x-k,y]);for(let k=1;k<=y;k++)o.push([x,y-k]);for(let k=1;k<=Math.min(x,y);k++)o.push([x-k,y-k]);return o};
+  const who=h('div',{class:'who'}),cells={},g=h('div',{class:'wb',style:{gridTemplateColumns:`repeat(${n},1fr)`}});g.style.setProperty('--fs',10.5/n+'em');
+  for(let y=n-1;y>=0;y--)for(let x=0;x<n;x++){const e=h('div',{class:'wc'+(x==0&&y==0?' goal':''),onclick:()=>{if(over||turn!=1||!moves(q).some(m=>m[0]==x&&m[1]==y))return;go([x,y],1)}},h('span'));cells[x+','+y]=e;g.append(e)}
+  function draw(){const mv=turn==1&&!over?moves(q):[];for(const k in cells){const[x,y]=k.split(',').map(Number),e=cells[k];e.firstChild.textContent=x==q[0]&&y==q[1]?'♛':x==0&&y==0?'★':'';e.classList.toggle('can',mv.some(m=>m[0]==x&&m[1]==y));e.classList.toggle('tr',trail.includes(k))}J.stat('Hậu ở cột '+(q[0]+1)+', hàng '+(q[1]+1))}
+  function go(m,p){trail.push(q.join());q=m;J.sfx('click');if(!q[0]&&!q[1]){over=true;draw();return setTimeout(()=>p==1?J.win({stars:3,msg:'Bạn đưa hậu về đích!<br><span class="mut">Bí mật: các ô "an toàn" để lại cho đối thủ là (1;2), (3;5), (4;7), (6;10)… liên quan tới tỉ số vàng.</span>'}):J.lose({title:'Máy về đích trước 🤖',msg:'Hãy thử tìm các ô mà từ đó <b>đi kiểu gì cũng thua</b>. Ô đầu tiên là ô cách đích 1 cột và 2 hàng.'}),500)}
+    turn=3-p;draw();if(turn==2){who.textContent='Máy đang nghĩ…';setTimeout(()=>{const mv=moves(q),good=mv.filter(m=>cold(m[0],m[1]));const m=good.length&&Math.random()<smart?J.pick(good):J.pick(mv.filter(m=>m[0]+m[1]>0&&Math.abs(m[0]-q[0])+Math.abs(m[1]-q[1])<=3).concat(mv.slice(0,1)));who.textContent='Máy đã đi. Đến lượt bạn!';go(m,2)},800)}}
+  who.innerHTML='Bạn đi trước. Hậu chỉ được đi <b>sang trái, xuống dưới, hoặc chéo xuống trái</b>.';B.append(h('div',{class:'tip',html:'Ai đưa quân hậu về ô <b>★</b> trước thì thắng'}),who,g);draw();
+}
+J.init({id:'quan-hau',title:'Hậu về đích',icon:'👑',levels:['7×7','9×9','12×12'],help:'<ul><li>Trên bàn có một quân hậu. Bạn và máy <b>cùng điều khiển quân hậu đó</b>, lần lượt mỗi người một nước.</li><li>Hậu chỉ được đi <b>sang trái</b>, <b>xuống dưới</b>, hoặc <b>chéo xuống bên trái</b>, bao nhiêu ô tùy ý.</li><li>Ai đưa được hậu vào ô ★ ở góc dưới bên trái thì thắng.</li><li>Các ô xanh nhạt là những ô bạn đi được. Luôn có cách thắng cho người đi trước ở ván này!</li></ul>',start});
+</script></body></html>

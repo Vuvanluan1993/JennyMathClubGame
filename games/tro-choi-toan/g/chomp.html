@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.cho{display:grid;gap:.18em;background:#5a3a1e;padding:.3em;border-radius:.6em}
+.cq{width:var(--cs);height:var(--cs);border-radius:.25em;background:linear-gradient(145deg,#9a6233,#6b3f1c);box-shadow:inset 0 0 0 .12em rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}
+.cq.gone{visibility:hidden}.cq.p{background:linear-gradient(145deg,#7bc86c,#3e8e41)}.cq>span{font-size:calc(var(--cs)*.55)}
+.who{font-size:1.2em;font-weight:900;text-align:center;min-height:2.6em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+function start(lv,B){
+  const[R,C]=[[3,4],[4,5],[4,7]][lv],smart=[.55,.85,.93][lv];J.units(20,22.5);let st=Array(R).fill(C),turn=1,over=false;const memo={};
+  const moves=s=>{const o=[];for(let r=0;r<R;r++)for(let c=0;c<s[r];c++)if(r||c)o.push([r,c]);return o};const app=(s,[r,c])=>s.map((v,i)=>i>=r?Math.min(v,c):v);
+  const win=s=>{const k=s.join();if(k in memo)return memo[k];const m=moves(s);return memo[k]=m.some(x=>!win(app(s,x)))};
+  const who=h('div',{class:'who'},'Bạn đi trước. Bấm một ô để bẻ!'),cells=[];const grid=h('div',{class:'cho',style:{gridTemplateColumns:`repeat(${C},1fr)`}});grid.style.setProperty('--cs',Math.min(3.4,18/C-.2)+'em');
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){const e=h('button',{class:'cq'+(r||c?'':' p'),onclick:()=>{if(over||turn!=1||c>=st[r])return;if(!r&&!c&&moves(st).length)return J.toast('Đừng ăn ô độc khi còn ô khác!');go([r,c],1)}},h('span',null,r||c?'':'☠️'));cells.push(e);grid.append(e)}
+  const draw=()=>cells.forEach((e,i)=>e.classList.toggle('gone',i%C>=st[i/C|0]));
+  function go(m,p){J.sfx('click');if(!m[0]&&!m[1]){over=true;st=Array(R).fill(0);draw();return setTimeout(()=>p==2?J.win({stars:3,msg:'Máy phải ăn ô độc ☠️. Bạn thắng!'}):J.lose({title:'Bạn ăn phải ô độc ☠️',msg:'Mẹo: với thanh hình chữ L có hai nhánh bằng nhau, ai đi sau sẽ thắng. Hãy thử tạo ra hình đó cho máy!'}),600)}
+    st=app(st,m);draw();turn=3-p;const mv=moves(st);
+    if(turn==2){who.textContent='🤖 Máy đang nghĩ…';setTimeout(()=>{if(!mv.length)return go([0,0],2);const good=mv.filter(x=>!win(app(st,x)));const m2=good.length&&Math.random()<smart?J.pick(good):J.pick(mv);who.textContent='Máy đã bẻ. Đến lượt bạn!';go(m2,2)},800)}
+    else if(!mv.length){who.textContent='Chỉ còn ô độc… bạn phải ăn nó 😵';}}
+  B.append(h('div',{class:'tip',html:'Bấm một ô: ô đó và mọi ô <b>bên phải, bên dưới</b> nó bị bẻ đi. Ai phải ăn ô ☠️ thì thua.'}),who,grid);draw();
+}
+J.init({id:'chomp',title:'Bẻ sô-cô-la',icon:'🍫',levels:['3×4','4×5','4×7'],
+help:'<ul><li>Thanh sô-cô-la có một ô <b>độc ☠️</b> ở góc trên bên trái.</li><li>Bạn và máy lần lượt bẻ: bấm một ô, thì ô đó cùng tất cả các ô nằm <b>bên phải và bên dưới</b> nó sẽ bị lấy đi.</li><li>Ai phải ăn ô độc thì <b>thua</b>.</li><li>Người đi trước luôn có cách thắng. Bạn tìm ra không?</li></ul>',start});
+</script></body></html>

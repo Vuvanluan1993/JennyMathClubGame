@@ -1,0 +1,19 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.who{font-size:1.1em;font-weight:700;text-align:center;min-height:2.6em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script src="../assets/dothi.js"></script><script>
+const {h}=J;
+function start(lv,B){
+  J.units(20,28);let D,cyc=lv!=1;
+  if(lv==0){const o=[[0,0],[160,0],[160,160],[0,160]],i=[[50,50],[110,50],[110,110],[50,110]];D={nodes:o.concat(i),edges:[],w:160,h:160};for(let k=0;k<4;k++)D.edges.push([k,(k+1)%4],[k+4,(k+1)%4+4],[k,k+4])}
+  else if(lv==1){const o=J.ring(5,85,90,90),i=J.ring(5,38,90,90);D={nodes:o.concat(i),edges:[],w:180,h:180};for(let k=0;k<5;k++)D.edges.push([k,(k+1)%5],[k,k+5],[k+5,(k+2)%5+5])}
+  else{const a=J.ring(5,92,95,95),b=J.ring(10,62,95,95),c=J.ring(5,30,95,95,-54);D={nodes:a.concat(b,c),edges:[],w:190,h:190};for(let k=0;k<5;k++)D.edges.push([k,(k+1)%5],[k,5+2*k],[15+k,15+(k+1)%5],[5+2*k+1,15+k]);for(let k=0;k<10;k++)D.edges.push([5+k,5+(k+1)%10])}
+  const G=J.graph(D),N=D.nodes.length;let path=[],fails=0,over=false;const who=h('div',{class:'who'});
+  function draw(){const cur=path[path.length-1],can=path.length&&!over?G.adj[cur].filter(u=>!path.includes(u)||(cyc&&path.length==N&&u==path[0])):[];
+    G.draw({edge:(i,a,b)=>path.some((p,j)=>j&&((p==a&&path[j-1]==b)||(p==b&&path[j-1]==a)))||(over&&cyc&&((a==path[0]&&b==cur)||(b==path[0]&&a==cur)))?{c:'#E8553A',w:5.5}:{},node:i=>i==cur?{fill:'#F5C93A',r:11}:i==path[0]?{fill:'#3F9B57',label:'1',tc:'#fff',r:10}:path.includes(i)?{fill:'#F3B3A6'}:{ring:can.includes(i)?'#2F5DA8':0}});
+    J.stat('Đã qua '+path.length+'/'+N+' thành phố');if(over)return;who.innerHTML=!path.length?'Bấm một thành phố để xuất phát':path.length==N?(cyc?'Giờ hãy quay về thành phố xuất phát (số 1)':''):can.length?'Bấm thành phố kề tiếp theo':'😵 Bị kẹt! Bấm Lùi hoặc Làm lại'}
+  G.onNode(v=>{if(over)return;if(!path.length){path=[v];J.sfx('click');return draw()}const cur=path[path.length-1];if(!G.adj[cur].includes(v))return J.toast('Hai thành phố này không có đường nối','bad');
+    if(cyc&&path.length==N&&v==path[0])return fin();if(path.includes(v))return J.toast('Thành phố này đã đi qua','bad');path.push(v);J.sfx('click');if(!cyc&&path.length==N)return fin();draw()});
+  const fin=()=>{over=true;J.sfx('ok');draw();setTimeout(()=>J.win({stars:fails==0?3:fails<=3?2:1,msg:'Bạn đã đi qua cả '+N+' thành phố, mỗi nơi đúng một lần'+(cyc?' rồi về điểm xuất phát':'')+(fails?' (sau '+fails+' lần lùi hoặc làm lại).':'!')}),500)};
+  B.append(h('div',{class:'tip',html:'Đi qua <b>mọi thành phố, mỗi nơi đúng một lần</b>'+(cyc?', rồi <b>trở về</b> nơi xuất phát':'')}),G.svg,who,h('div',{class:'row'},h('button',{class:'btn alt',onclick:()=>{if(over||path.length<1)return;path.pop();fails++;draw()}},'↶ Lùi'),h('button',{class:'btn acc',onclick:()=>{if(over||!path.length)return;path=[];fails++;draw()}},'↺ Làm lại')));draw();
+}
+J.init({id:'hamilton',title:'Vòng quanh thế giới',icon:'🌍',levels:['8','10','20'],help:'<ul><li>Mỗi đỉnh là một thành phố, mỗi cạnh là một con đường.</li><li>Hãy tìm một hành trình <b>đi qua tất cả các thành phố, mỗi thành phố đúng một lần</b>.</li><li>Mức 1 và 3: phải <b>quay về</b> đúng thành phố xuất phát (chu trình Hamilton). Mức 2 (đồ thị Petersen): chỉ cần đi hết, không cần quay về, vì đồ thị này không có chu trình như vậy!</li><li>Bấm một đỉnh để xuất phát, rồi bấm lần lượt các đỉnh kề.</li><li class="mut">Trò chơi "Icosian" do nhà toán học Hamilton nghĩ ra năm 1857.</li></ul>',start});
+</script></body></html>

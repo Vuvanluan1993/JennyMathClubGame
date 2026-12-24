@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.eq{display:flex;align-items:center;justify-content:center;gap:.22em;font-weight:900}
+.eq .n{font-size:1.5em;white-space:nowrap}
+.sl{width:1.7em;height:1.7em;border-radius:.4em;background:#fff;border:.1em dashed var(--pri);display:flex;align-items:center;justify-content:center}
+.sl>span{font-size:1.3em;color:var(--pri)}
+.sl.sel{border-style:solid;background:var(--pri2);box-shadow:0 0 0 .1em var(--pri)}
+.opb{width:3.6em;height:3em;border-radius:.7em;background:var(--acc);box-shadow:0 .2em 0 #b85a1e}
+.opb>span{font-size:2em;font-weight:900;color:#fff}
+.out{font-size:1.2em;font-weight:800;min-height:1.5em;text-align:center}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const ROUNDS=6;
+J.init({id:'dien-dau',title:'Điền dấu phép tính',icon:'➕',
+help:'<ul><li>Điền dấu <b>+ − × ÷</b> vào các ô trống để phép tính đúng.</li><li>Nhớ thứ tự thực hiện: <b>nhân chia trước, cộng trừ sau</b>.</li><li>Bấm vào ô trống rồi bấm dấu. Muốn đổi, bấm lại vào ô đó.</li><li>Mỗi ván 6 câu. Càng ít lần thử sai càng nhiều sao.</li></ul>',start});
+function ev(nums,ops){const n=[nums[0]],o=[];for(let i=0;i<ops.length;i++){const b=nums[i+1];if(ops[i]=='×')n[n.length-1]*=b;else if(ops[i]=='÷'){if(n[n.length-1]%b)return null;n[n.length-1]/=b}else{o.push(ops[i]);n.push(b)}}
+  let r=n[0];o.forEach((p,i)=>r=p=='+'?r+n[i+1]:r-n[i+1]);return r}
+function start(lv,B){
+  J.units(20,20);let round=0,err=0;const OPS=[['+','−'],['+','−','×'],['+','−','×','÷']][lv];
+  function gen(){for(;;){const k=lv==0?3:lv==1?4:rnd(4,5),nums=[...Array(k)].map(()=>rnd(1,lv==0?15:9)),ops=[...Array(k-1)].map(()=>J.pick(OPS));
+    if(lv==1&&!ops.includes('×'))continue;if(lv==2&&!ops.includes('÷')&&ops.filter(o=>o=='×').length<1)continue;if(lv==2&&ops.includes('÷')&&nums.includes(1))continue;
+    const t=ev(nums,ops);if(t==null||t<0||t>150)continue;return{nums,t}}}
+  function play(){B.innerHTML='';const Q=gen(),k=Q.nums.length,ops=Array(k-1).fill('');let sel=0,done=false;J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Sai: '+err);
+    const row=h('div',{class:'eq',style:{fontSize:[0,0,0,1.6,1.25,1.02][k]+'em'}}),out=h('div',{class:'out mut'},'Chọn dấu cho từng ô');
+    function draw(){row.innerHTML='';Q.nums.forEach((n,i)=>{row.append(h('span',{class:'n'},n));if(i<k-1)row.append(h('button',{class:'sl'+(i==sel?' sel':''),onclick:()=>{if(done)return;sel=i;draw()}},h('span',null,ops[i])))});row.append(h('span',{class:'n'},'= '+Q.t))}
+    function put(o){if(done)return;ops[sel]=o;J.sfx('click');const e=ops.indexOf('');if(e>=0){sel=e;draw();out.className='out mut';out.textContent='Chọn dấu cho từng ô';return}
+      draw();const v=ev(Q.nums,ops);if(v===Q.t){done=true;J.sfx('ok');out.className='out';out.innerHTML='✅ Chính xác!';round++;
+        return setTimeout(()=>round<ROUNDS?play():J.win({stars:err<=1?3:err<=4?2:1,msg:'Bạn điền xong '+ROUNDS+' câu với '+err+' lần thử sai.'}),900)}
+      err++;J.sfx('bad');out.className='out';out.innerHTML='❌ '+(v==null?'Có phép chia không hết':'Kết quả của bạn là '+v+', cần '+Q.t);J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Sai: '+err)}
+    B.append(h('div',{class:'tip mut'},'Nhân chia trước, cộng trừ sau'),row,out,h('div',{class:'row'},OPS.map(o=>h('button',{class:'opb',onclick:()=>put(o)},h('span',null,o)))));draw()}
+  play();
+}
+</script></body></html>

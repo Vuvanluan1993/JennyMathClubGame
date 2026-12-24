@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.side{width:19.5em;height:9.3em;border-radius:.8em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;padding:.3em}
+.side.a{background:#DCEBFF}.side.b{background:#FFE1E1;transform:rotate(180deg)}
+.side .q{font-size:2em;font-weight:900}.side .os{display:flex;gap:.5em}.side button{width:5.2em;height:2.8em;border-radius:.6em;background:#fff;border:.12em solid var(--line);box-shadow:0 .18em 0 var(--line)}
+.side button>span{font-size:1.5em;font-weight:900}.side.lock{opacity:.45}.side .nm{font-weight:900;font-size:.9em}
+.rope{width:19.5em;height:3.2em;position:relative;background:#fff;border-radius:.6em;border:.1em solid var(--line)}
+.rope:before{content:"";position:absolute;top:50%;left:.5em;right:.5em;height:.25em;margin-top:-.12em;background:#b08d57;border-radius:.2em}
+.rope .mid{position:absolute;left:50%;top:0;bottom:0;width:.12em;background:var(--mut)}
+.rope .flag{position:absolute;top:50%;font-size:2em;transform:translate(-50%,-50%);transition:left .25s}
+.rope .gl{position:absolute;top:.15em;font-size:.8em;font-weight:900}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const mn=v=>String(v).replace('-','−'),WIN=5;
+function ask(lv){let a,b,t,ans;if(lv==0){a=rnd(3,30);b=rnd(2,20);[t,ans]=rnd(0,1)?[a+' + '+b,a+b]:[(a+b)+' − '+b,a]}else if(lv==1){a=rnd(2,9);b=rnd(2,12);[t,ans]=rnd(0,1)?[a+' × '+b,a*b]:[a*b+' : '+a,b]}
+  else{a=rnd(-12,12)||5;b=rnd(-12,12)||-3;[t,ans]=rnd(0,1)?[mn(a)+' + ('+mn(b)+')',a+b]:[mn(a)+' − ('+mn(b)+')',a-b]}
+  const s=new Set([ans]);for(const d of shuffle([-10,-2,-1,1,2,10,lv==2?-2*ans||4:3])){if(s.size>=3)break;s.add(ans+d)}return{t,ans,o:shuffle([...s])}}
+function start(lv,B){
+  J.units(20,24);let pos=0,over=false,human=false,aiT=3.5;const flag=h('div',{class:'flag',style:{left:'50%'}},'🚩');
+  const rope=h('div',{class:'rope'},h('div',{class:'mid'}),h('div',{class:'gl',style:{left:'.4em',color:'#E5484D'}},'ĐỎ thắng'),h('div',{class:'gl',style:{right:'.4em',color:'#3E63DD'}},'XANH thắng'),flag);
+  const sides={};
+  function mk(k){const el=h('div',{class:'side '+k}),S={el,Q:null,lock:false};sides[k]=S;
+    S.next=()=>{S.Q=ask(lv);S.lock=false;el.classList.remove('lock');el.innerHTML='';el.append(h('div',{class:'nm'},k=='a'?'🔵 ĐỘI XANH (bạn)':human?'🔴 ĐỘI ĐỎ':'🔴 ĐỘI ĐỎ: máy đang chơi. Chạm vào đây để 2 người đấu!'),h('div',{class:'q'},S.Q.t+' = ?'),h('div',{class:'os'},S.Q.o.map(o=>h('button',{onclick:()=>{if(k=='b'&&!human){human=true;return S.next()}ans(k,o==S.Q.ans)}},h('span',null,mn(o))))))};
+    el.addEventListener('pointerdown',()=>{if(k=='b'&&!human){human=true;S.next()}});return el}
+  function ans(k,ok){const S=sides[k];if(over||S.lock)return;const d=(k=='a'?1:-1)*(ok?1:-1);pos+=d;J.sfx(ok?'ok':'bad');flag.style.left=(50+pos*9)+'%';J.stat('Cờ: '+(pos>0?'Xanh +'+pos:pos<0?'Đỏ +'+-pos:'ở giữa'));
+    if(Math.abs(pos)>=WIN){over=true;const blue=pos>0;return setTimeout(()=>blue||human?J.win({title:blue?'🔵 Đội Xanh thắng!':'🔴 Đội Đỏ thắng!',stars:human?3:3,msg:'Kéo co thật hay! Chơi ván nữa nhé?'}):J.lose({title:'Máy thắng 🤖',msg:'Trả lời nhanh và chắc hơn để kéo cờ về phía mình. Nhớ: trả lời sai thì cờ bị kéo ngược lại!'}),500)}
+    if(ok)S.next();else{S.lock=true;S.el.classList.add('lock');setTimeout(()=>{if(!over)S.next()},1200)}}
+  B.append(mk('b'),rope,mk('a'));sides.a.next();sides.b.next();J.stat('Cờ: ở giữa');
+  J.loop(dt=>{if(over||human)return;aiT-=dt;if(aiT<=0){aiT=[3.6,3.2,3.4][lv]*(0.7+Math.random()*.7);ans('b',Math.random()<.85)}});
+}
+J.init({id:'keo-co',title:'Kéo co',icon:'🪢',levels:['Cộng trừ','Nhân chia','Số nguyên'],
+help:'<ul><li>Hai đội kéo co bằng cách tính nhẩm. <b>Trả lời đúng</b>: cờ được kéo về phía mình 1 bước. <b>Trả lời sai</b>: cờ bị kéo ngược lại và bạn bị khóa 1 giây.</li><li>Kéo cờ về phía mình 5 bước là thắng.</li><li><b>Chơi 2 người:</b> đặt máy nằm giữa hai bạn, bạn thứ hai chạm vào khung đỏ ở phía trên (khung đỏ được xoay ngược lại).</li><li>Chơi 1 người: đấu với máy.</li></ul>',start});
+</script></body></html>

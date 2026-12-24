@@ -1,0 +1,28 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thành tích – Jenny Math Games</title><link rel="stylesheet" href="assets/common.css">
+<style>
+html,body{overflow:auto;height:auto}body{display:block;height:auto;user-select:text;-webkit-user-select:text}
+#top{background:var(--pri);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0}
+#top h1{font-size:20px;flex:1}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.nm{display:flex;gap:8px;align-items:center;font-weight:800;margin-bottom:12px;flex-wrap:wrap}
+.nm input{font:inherit;font-weight:800;padding:6px 10px;border:2px solid var(--line);border-radius:10px;flex:1;min-width:140px}
+.sumr{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.sumr div{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:800}.sumr b{display:block;font-size:22px;color:var(--pri)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}td:first-child,th:first-child{text-align:left;font-weight:700}
+th{background:var(--pri2);color:var(--pri)}tr.k td{background:#FFF1DC;font-weight:900;text-align:left}
+.s0{color:#ccc}.acts{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+@media print{#top,.acts{display:none}body{background:#fff}}
+</style></head><body>
+<header id="top"><a class="hb" href="index.html">🏠</a><h1>📊 Bảng thành tích</h1></header>
+<div class="wrap"><div class="nm">Tên học sinh: <input id="nm" placeholder="Nhập tên của em"></div><div class="sumr" id="sum"></div><table id="tb"></table>
+<div class="acts"><button class="btn" onclick="print()">🖨️ In bảng này</button><button class="btn alt" id="rs">Xóa hết thành tích</button></div>
+<p class="mut" style="font-size:13px">Thành tích được lưu trên chính máy và trình duyệt này. Mỗi trò có 3 mức, mỗi mức tối đa 3 sao.</p></div>
+<script src="assets/games.js"></script><script>
+const best=id=>{try{return JSON.parse(localStorage.getItem('jmg:best:'+id))||{}}catch(e){return{}}};const KN={ar:'Game hành động',so:'Tính toán',sh:'Số học – Phân số',hh:'Hình học – Đại số',lg:'Logic – Chiến thuật'};
+const nm=document.getElementById('nm');try{nm.value=localStorage.getItem('jmg:name')||''}catch(e){}nm.oninput=()=>{try{localStorage.setItem('jmg:name',nm.value)}catch(e){}};
+function draw(){let tot=0,played=0,full=0,h='<tr><th>Trò chơi</th><th>Mức 1</th><th>Mức 2</th><th>Mức 3</th><th>Tổng</th></tr>';const st=n=>n?'⭐'.repeat(n):'<span class="s0">–</span>';
+  for(const k in KN){let ks=0,rows='';GAMES.filter(g=>g.k==k).forEach(g=>{const b=best(g.id),s=(b[0]||0)+(b[1]||0)+(b[2]||0);ks+=s;if(s)played++;if(s==9)full++;rows+=`<tr><td><a href="g/${g.id}.html" style="color:inherit;text-decoration:none">${g.icon} ${g.title}</a></td><td>${st(b[0])}</td><td>${st(b[1])}</td><td>${st(b[2])}</td><td><b>${s}</b>/9</td></tr>`});tot+=ks;h+=`<tr class="k"><td colspan="5">${KN[k]} · ${ks} sao</td></tr>`+rows}
+  document.getElementById('tb').innerHTML=h;document.getElementById('sum').innerHTML=`<div><b>⭐ ${tot}</b>trên ${GAMES.length*9} sao</div><div><b>${played}/${GAMES.length}</b>trò đã chơi</div><div><b>${full}</b>trò đạt 9 sao</div>`}
+document.getElementById('rs').onclick=()=>{if(!confirm('Xóa toàn bộ số sao đã đạt trên máy này?'))return;try{Object.keys(localStorage).filter(k=>k.startsWith('jmg:')).forEach(k=>localStorage.removeItem(k))}catch(e){}nm.value='';draw()};draw();
+</script><script src="assets/tay.js"></script></body></html>

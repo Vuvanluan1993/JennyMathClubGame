@@ -1,0 +1,40 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.fld{width:19.5em;height:9em;background:linear-gradient(#bfe3ff 60%,#8fd18a 60%);display:flex;justify-content:space-between;align-items:flex-end;padding:.5em 1.2em 1em}
+.ch{display:flex;flex-direction:column;align-items:center;gap:.2em;width:7em;font-weight:900}.ch .em{font-size:3.6em;line-height:1}.ch .hpb{width:100%}.ch small{font-size:.85em}
+.ch.hit .em{animation:shake .3s}.mon .em{transform:scaleX(-1)}
+.cards{display:flex;gap:.4em}.cd{width:6em;height:4.6em;border-radius:.7em;background:#fff;border:.12em solid var(--line);box-shadow:0 .2em 0 var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.15}
+.cd i{font-style:normal;font-size:1.7em}.cd small{color:var(--mut);font-size:.75em}
+.q{font-size:1.9em;font-weight:900;text-align:center}.tb{width:17em;height:.5em;background:#ddd;border-radius:.3em;overflow:hidden}.tb i{display:block;height:100%;background:var(--acc)}
+.opt{min-width:8em;min-height:2.5em}.say{font-size:1.1em;font-weight:800;text-align:center;min-height:1.4em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const mn=v=>String(v).replace('-','−');
+const MON=[['🦇','Dơi đêm',45,10],['🐺','Sói xám',65,13],['🐊','Cá sấu',85,16],['🐲','Rồng lửa',120,20]];
+function ask(lv,d){let a,b,t,ans;
+  if(lv==0){if(d==0){a=rnd(3,20);b=rnd(2,9);return rnd(0,1)?[a+' + '+b,a+b]:[(a+b)+' − '+b,a]}if(d==1){a=rnd(2,9);b=rnd(2,9);return[a+' × '+b,a*b]}a=rnd(12,60);b=rnd(11,39);const c=rnd(2,9);return rnd(0,1)?[a+' + '+b+' − '+c,a+b-c]:[a+' + '+c+' × '+rnd(2,2)*1,a+c*2]}
+  if(lv==1){if(d==0){a=rnd(3,9);b=rnd(3,9);return rnd(0,1)?[a+' × '+b,a*b]:[a*b+' : '+a,b]}if(d==1){a=rnd(2,9);b=rnd(11,25);return[a+' × '+b,a*b]}const p=J.pick([10,20,25,50]),n=rnd(2,12)*20;return[p+'% của '+n,n*p/100]}
+  if(d==0){a=rnd(-9,9)||-4;b=rnd(-9,9)||7;return[mn(a)+' + ('+mn(b)+')',a+b]}if(d==1){a=rnd(-9,-2);b=rnd(2,9)*(rnd(0,1)?1:-1);return['('+mn(a)+') × '+(b<0?'('+mn(b)+')':b),a*b]}
+  const x=rnd(-9,9)||3;a=rnd(2,6);b=rnd(1,12);return[a+'x + '+b+' = '+mn(a*x+b)+' → x = ?',x]}
+function start(lv,B){
+  J.units(20,26.5);let hp=100,mi=0,mhp=MON[0][2],potion=1,over=false,phase='pick',tm=0,tmax=1,onTime=null;
+  const me=h('div',{class:'ch'},h('div',{class:'em'},'🧙'),h('div',{class:'hpb'},h('i')),h('small')),mo=h('div',{class:'ch mon'},h('div',{class:'em'}),h('div',{class:'hpb'},h('i',{style:{background:'var(--bad)'}})),h('small'));
+  const fld=h('div',{class:'arena fld'},me,mo),say=h('div',{class:'say'}),area=h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',gap:'.5em',minHeight:'10.5em',justifyContent:'center'}});
+  function draw(){const M=MON[mi];me.children[1].firstChild.style.width=Math.max(0,hp)+'%';me.children[2].textContent='Bạn: '+Math.max(0,hp)+' HP';mo.firstChild.textContent=M[0];mo.children[1].firstChild.style.width=Math.max(0,mhp/M[2]*100)+'%';mo.children[2].textContent=M[1]+': '+Math.max(0,mhp)+' HP';J.stat('Quái '+(mi+1)+'/'+MON.length+' · 🧪×'+potion)}
+  const bump=(el,txt,col)=>{el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),350);J.float(fld,txt,el==me?4.5:15,3,col)};
+  function pick(){phase='pick';area.innerHTML='';say.textContent='Chọn chiêu tấn công!';
+    area.append(h('div',{class:'cards'},[['⚔️','Chém',12,0],['🔥','Cầu lửa',22,1],['⚡','Sấm sét',36,2]].map(([e,n,d,k])=>h('button',{class:'cd',onclick:()=>question(k,d,n)},h('i',null,e),n,h('small',null,d+' sát thương · '+['dễ','vừa','khó'][k])))),
+      potion?h('button',{class:'btn ok',style:{fontSize:'.95em'},onclick:()=>{potion--;hp=Math.min(100,hp+40);J.sfx('ok');bump(me,'+40','#22A565');draw();setTimeout(defend,600)}},'🧪 Uống thuốc (+40 HP)'):null)}
+  function question(k,dmg,name,def){phase='q';const[t,ans]=ask(lv,def?0:k);const set=new Set([ans]);for(const d of shuffle([-10,-2,-1,1,2,10,ans?-2*ans:5])){if(set.size>=4)break;set.add(ans+d)}
+    tmax=tm=def?6:[9,11,14][k];const bar=h('i');area.innerHTML='';say.innerHTML=def?'🛡️ <b>'+MON[mi][1]+'</b> lao tới! Tính đúng để đỡ đòn!':'Tính đúng để tung chiêu <b>'+name+'</b>!';
+    const done=ok=>{if(phase!='q')return;phase='wait';onTime=null;const fast=tm>tmax*.6;
+      if(def){const d=ok?Math.round(MON[mi][3]*.25):MON[mi][3];hp-=d;bump(me,'−'+d,ok?'#F2A900':'#E5484D');J.sfx(ok?'click':'bad');say.textContent=ok?'Bạn đỡ được phần lớn đòn đánh!':'Bạn trúng đòn!';draw();if(hp<=0){over=true;return setTimeout(()=>J.lose({msg:'Bạn bị '+MON[mi][1]+' hạ gục ở trận '+(mi+1)+'/'+MON.length+'.'}),700)}return setTimeout(pick,900)}
+      if(ok){const d=Math.round(dmg*(fast?1.5:1));mhp-=d;bump(mo,'−'+d+(fast?' 💥':''),'#E5484D');J.sfx('ok');say.textContent=fast?'Chí mạng! Tính nhanh nên sát thương × 1,5':'Trúng đòn!'}else{J.sfx('bad');say.innerHTML='Trượt rồi! Đáp án: <b>'+mn(ans)+'</b>'}draw();
+      if(mhp<=0){mi++;if(mi>=MON.length){over=true;return setTimeout(()=>J.win({stars:hp>=60?3:hp>=30?2:1,msg:'Bạn đã hạ cả '+MON.length+' quái vật, còn '+hp+' HP!'}),700)}mhp=MON[mi][2];hp=Math.min(100,hp+15);return setTimeout(()=>{say.textContent='Quái mới xuất hiện! Bạn hồi 15 HP.';draw();setTimeout(pick,900)},800)}
+      setTimeout(defend,ok?900:1500)};
+    onTime=()=>done(false);
+    area.append(h('div',{class:'q'},t),h('div',{class:'tb'},bar),h('div',{class:'opts'},shuffle([...set]).map(o=>h('button',{class:'opt',onclick:()=>done(o==ans)},h('span',null,mn(o))))));area._bar=bar}
+  const defend=()=>question(0,0,'',true);
+  B.append(fld,say,area);draw();pick();
+  J.loop(dt=>{if(over||phase!='q')return;tm-=dt;if(area._bar)area._bar.style.width=Math.max(0,tm/tmax*100)+'%';if(tm<=0&&onTime)onTime()});
+}
+J.init({id:'quai-vat',title:'Đấu trường quái vật',icon:'🐲',
+help:'<ul><li>Bạn là pháp sư 🧙, phải hạ lần lượt <b>4 quái vật</b>.</li><li>Mỗi lượt, chọn một chiêu: chiêu mạnh thì phép tính khó hơn. <b>Tính đúng mới trúng đòn</b>. Tính thật nhanh sẽ được <b>chí mạng × 1,5</b>.</li><li>Sau đó quái vật đánh lại: tính đúng để <b>đỡ đòn</b> (chỉ mất ít máu).</li><li>Bạn có 1 bình thuốc 🧪 hồi 40 HP. Dùng đúng lúc nhé!</li><li>Còn càng nhiều HP khi thắng thì càng nhiều sao.</li></ul>',start});
+</script></body></html>

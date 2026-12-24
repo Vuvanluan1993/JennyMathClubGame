@@ -1,0 +1,32 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.pit{width:18em;height:18em;background:#1f3b2c;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(12,1fr)}
+.sg{background:#7bd86c;border-radius:.3em;margin:.04em}.sg.hd{background:#ffe07a}
+.fd{background:#fff;border-radius:50%;margin:.03em;display:flex;align-items:center;justify-content:center;font-weight:900}.fd>span{font-size:.72em}
+.rule{font-size:1.25em;font-weight:900;text-align:center}.rule b{color:var(--pri)}
+.dp{display:grid;grid-template-columns:repeat(3,2.9em);grid-template-rows:repeat(2,2.2em);gap:.25em}.dp button{border-radius:.5em;background:#fff;border:.1em solid var(--line);box-shadow:0 .15em 0 var(--line);font-size:1.2em;font-weight:900}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const N=12,GOAL=12;
+const mul=k=>({t:'bội của '+k,f:n=>n%k==0}),RULES=[[mul(2),mul(5),mul(10),{t:'số lẻ',f:n=>n%2==1},mul(3)],[mul(3),mul(4),mul(6),mul(7),mul(8),mul(9)],[{t:'số nguyên tố',f:J.isPrime},{t:'số chính phương',f:n=>Number.isInteger(Math.sqrt(n))},{t:'ước của 60',f:n=>60%n==0},{t:'ước của 72',f:n=>72%n==0},{t:'số chia hết cho 6',f:n=>n%6==0}]];
+function start(lv,B){
+  J.units(20,26.5);let snake=[[6,4],[6,3],[6,2]],dir=[0,1],nd=dir,life=3,eaten=0,over=false,acc=0,foods=[],rule,rules=shuffle(RULES[lv]),ri=0;const tick=[.26,.22,.2][lv],max=lv==2?80:lv?90:60;
+  const pit=h('div',{class:'arena pit'}),rt=h('div',{class:'rule'});
+  const free=()=>{for(;;){const p=[rnd(0,N-1),rnd(0,N-1)];if(!snake.some(s=>s[0]==p[0]&&s[1]==p[1])&&!foods.some(f=>f.p[0]==p[0]&&f.p[1]==p[1])&&Math.abs(p[0]-snake[0][0])+Math.abs(p[1]-snake[0][1])>2)return p}};
+  const num=good=>{for(let t=0;t<200;t++){const n=rnd(1,max);if(rule.f(n)==good&&!foods.some(f=>f.n==n))return n}return good?rule.f(2)?2:3:1};
+  function fill(){while(foods.length<5){const need=foods.filter(f=>rule.f(f.n)).length<2;foods.push({p:free(),n:num(need)})}}
+  function setRule(){rule=rules[ri++%rules.length];rt.innerHTML='Rắn chỉ ăn <b>'+rule.t+'</b>';foods=[];fill()}
+  const st=()=>J.stat('🐍 '+eaten+'/'+GOAL+' · '+J.hearts(life));
+  function draw(){pit.innerHTML='';snake.forEach((s,i)=>pit.append(h('div',{class:'sg'+(i?'':' hd'),style:{gridRow:s[0]+1,gridColumn:s[1]+1}})));foods.forEach(f=>pit.append(h('div',{class:'fd',style:{gridRow:f.p[0]+1,gridColumn:f.p[1]+1}},h('span',null,f.n))))}
+  function hurt(msg){life--;J.sfx('bad');J.toast(msg,'bad');st();pit.classList.add('shake');setTimeout(()=>pit.classList.remove('shake'),300);if(life<=0){over=true;setTimeout(()=>J.lose({msg:'Rắn đã hết ❤️. Bạn ăn được '+eaten+'/'+GOAL+' số đúng.'}),400)}}
+  function step(){dir=nd;const hd=[(snake[0][0]+dir[0]+N)%N,(snake[0][1]+dir[1]+N)%N];
+    if(snake.slice(0,-1).some(s=>s[0]==hd[0]&&s[1]==hd[1])){hurt('Rắn tự cắn mình!');snake=snake.slice(0,3);return}
+    snake.unshift(hd);const fi=foods.findIndex(f=>f.p[0]==hd[0]&&f.p[1]==hd[1]);
+    if(fi<0)snake.pop();else{const f=foods.splice(fi,1)[0];if(rule.f(f.n)){eaten++;J.sfx('ok');st();if(eaten>=GOAL){over=true;return setTimeout(()=>J.win({stars:life,msg:'Rắn đã ăn đủ '+GOAL+' số, còn '+life+' ❤️.'}),300)}if(eaten%4==0)setRule();else fill()}
+      else{snake.pop();if(snake.length>3)snake.pop();hurt(f.n+' không phải '+rule.t);fill()}}}
+  const turn=d=>{const m={U:[-1,0],D:[1,0],L:[0,-1],R:[0,1]}[d];if(m[0]!=-dir[0]||m[1]!=-dir[1])nd=m};
+  J._kb=e=>{const d={ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[e.key];if(d){turn(d);e.preventDefault()}};J.swipe(pit,turn);
+  const ab=(t,d,s)=>h('button',{style:s,onclick:()=>turn(d)},t);
+  B.append(rt,pit,h('div',{class:'dp'},ab('↑','U',{gridColumn:2}),ab('←','L',{gridColumn:1,gridRow:2}),ab('↓','D',{gridColumn:2,gridRow:2}),ab('→','R',{gridColumn:3,gridRow:2})));setRule();st();draw();
+  J.loop(dt=>{if(over)return;acc+=dt;if(acc>=tick){acc=0;step();if(!over||life>0)draw()}});
+}
+J.init({id:'ran-so',title:'Rắn săn số',icon:'🐍',
+help:'<ul><li>Điều khiển rắn bằng cách <b>vuốt</b> trên sân, bấm nút mũi tên, hoặc phím mũi tên.</li><li>Rắn chỉ được ăn các số <b>đúng luật</b> ghi ở trên (ví dụ: bội của 3). Ăn đúng thì rắn dài ra.</li><li>Ăn nhầm số sai hoặc tự cắn mình: mất 1 ❤️.</li><li>Cứ ăn được 4 số thì luật đổi. Ăn đủ 12 số là thắng.</li><li>Rắn đi xuyên qua tường sang phía bên kia.</li></ul>',start});
+</script></body></html>

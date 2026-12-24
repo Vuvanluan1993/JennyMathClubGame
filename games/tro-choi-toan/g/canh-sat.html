@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.who{font-size:1.1em;font-weight:700;text-align:center;min-height:2.7em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script src="../assets/dothi.js"></script><script>
+const {h,rnd}=J;
+function start(lv,B){
+  J.units(20,24);let D,K,MAX;if(lv==0){D=J.grid(4,4,46,1);K=1;MAX=12}else if(lv==1){D=J.grid(4,5,42);K=2;MAX=14}else{const o=J.ring(5,80,85,85),i=J.ring(5,36,85,85);D={nodes:o.concat(i),edges:[],w:170,h:170};for(let k=0;k<5;k++)D.edges.push([k,(k+1)%5],[k,k+5],[k+5,(k+2)%5+5]);K=3;MAX=10}
+  const G=J.graph(D),N=D.nodes.length;let cops=lv==0?[5]:lv==1?[0,19]:[0,2,8],turn=0,act=0,over=false;const dm=()=>{const ds=cops.map(c=>G.dist(c));return D.nodes.map((_,v)=>Math.min(...ds.map(d=>d[v])))};
+  let m=dm(),rob=m.indexOf(Math.max(...m));const who=h('div',{class:'who'});
+  function draw(){const can=over?[]:[cops[act],...G.adj[cops[act]]];G.draw({node:i=>{const ci=cops.indexOf(i);if(ci>=0)return{fill:'#2F5DA8',label:'C'+(K>1?ci+1:''),tc:'#fff',r:11,fs:10,ring:ci==act&&!over?'#F5C93A':0};if(i==rob)return{fill:'#E8553A',label:'T',tc:'#fff',r:11};return{fill:can.includes(i)?'#FFF1B8':'#fff'}}});
+    J.stat('Lượt '+Math.min(turn+1,MAX)+'/'+MAX);if(!over)who.innerHTML=K>1?'Di chuyển cảnh sát <b>C'+(act+1)+'</b> (bấm đỉnh kề, hoặc bấm chính nó để đứng yên)':'Bấm đỉnh kề để đuổi theo tên trộm <b style="color:var(--acc)">T</b>'}
+  G.onNode(v=>{if(over)return;const c=cops[act];if(v!=c&&!G.adj[c].includes(v))return J.toast('Chỉ đi được sang đỉnh kề','bad');cops[act]=v;J.sfx('click');
+    if(v==rob){over=true;draw();who.textContent='Bắt được rồi!';return setTimeout(()=>J.win({stars:turn<MAX*.5?3:turn<MAX*.75?2:1,msg:'Cảnh sát bắt được tên trộm sau '+(turn+1)+' lượt.'}),500)}
+    act++;if(act<K)return draw();act=0;const d=dm(),opt=[rob,...G.adj[rob]].filter(x=>!cops.includes(x));let best=rob,bs=-1e9;for(const x of opt){const sc=(d[x]<=1?-100:0)+d[x]*10+G.adj[x].filter(y=>d[y]>=2).length*3+Math.random();if(sc>bs){bs=sc;best=x}}rob=best;turn++;
+    if(turn>=MAX){over=true;draw();return setTimeout(()=>J.lose({title:'Tên trộm đã trốn thoát 🏃',msg:['Mẹo: đừng chạy thẳng theo sau. Hãy dồn tên trộm vào góc.','Mẹo: hai cảnh sát nên kẹp từ hai phía, thu hẹp dần vùng tên trộm chạy được.','Mẹo: ba cảnh sát đứng sao cho mọi đỉnh kề của tên trộm đều bị canh.'][lv]}),500)}draw()});
+  B.append(h('div',{class:'tip',html:K+' cảnh sát (xanh) phải bắt tên trộm (đỏ) trong '+MAX+' lượt'}),G.svg,who);draw();
+}
+J.init({id:'canh-sat',title:'Cảnh sát bắt trộm',icon:'🚓',levels:['1 CS','2 CS','3 CS'],help:'<ul><li>Cảnh sát và tên trộm đứng trên các <b>đỉnh</b> của đồ thị. Mỗi lượt, mỗi bên đi sang một <b>đỉnh kề</b> (hoặc đứng yên).</li><li>Bạn điều khiển cảnh sát và đi trước. Máy điều khiển tên trộm.</li><li>Cảnh sát bước vào đỉnh tên trộm đang đứng là <b>bắt được</b>.</li><li>Mỗi đồ thị cần một số cảnh sát tối thiểu mới chắc chắn bắt được, gọi là <b>"số cảnh sát"</b> của đồ thị. Lưới ô vuông cần 2, đồ thị Petersen (mức 3) cần 3.</li><li class="mut">Theo sách <i>The Game of Cops and Robbers on Graphs</i> (Bonato, Nowakowski).</li></ul>',start});
+</script></body></html>

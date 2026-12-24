@@ -1,0 +1,56 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Bài tập – Jenny Math Games</title><link rel="stylesheet" href="assets/common.css">
+<style>
+body{user-select:text;-webkit-user-select:text}
+#hd{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none}
+#hd h1{font-family:Georgia,"Times New Roman",serif;font-size:20px;flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hd .n{font-weight:700;font-size:14px;color:var(--mut);min-width:36px;text-align:right}
+#pg{height:4px;background:var(--line);flex:none}#pg i{display:block;height:100%;background:var(--ink);transition:width .3s}
+#main{flex:1;min-height:0;overflow:auto;display:flex;justify-content:center}
+#q{width:100%;max-width:620px;padding:22px 18px 16px;display:flex;flex-direction:column;gap:16px}
+.lb{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.de{font-family:Georgia,"Times New Roman",serif;font-size:23px;line-height:1.4}
+.de img{max-width:100%;display:block;margin:12px auto 0}
+.de sup,.gi sup,.o sup{font-size:.62em}.rt{border-top:.08em solid currentColor}
+.os{display:flex;flex-direction:column;gap:10px}
+.o{display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:10px;padding:13px 16px;font-size:19px;font-weight:600;text-align:left;width:100%;background:#fff}
+.o i{font-style:normal;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.o.sel{border-color:var(--ink);background:#F4F4F4}.o.sel i{background:var(--ink);color:#fff}
+.o.ok{border-color:var(--ok);background:var(--ok2)}.o.ok i{background:var(--ok);border-color:var(--ok);color:#fff}
+.o.no{border-color:var(--bad);background:var(--bad2)}.o.no i{background:var(--bad);border-color:var(--bad);color:#fff}
+.inp{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600}
+.inp input{font:inherit;font-size:26px;font-weight:700;width:170px;padding:10px 14px;border:1.5px solid var(--ink);border-radius:10px;text-align:center;outline:none}
+.inp input.ok{border-color:var(--ok);background:var(--ok2)}.inp input.no{border-color:var(--bad);background:var(--bad2)}
+.gi{border-left:4px solid var(--line);padding:4px 0 4px 14px;font-size:17px;line-height:1.5}
+.gi.ok{border-color:var(--ok)}.gi.no{border-color:var(--bad)}.gi b.h{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px}
+#ft{flex:none;border-top:1px solid var(--line);padding:10px 14px;display:flex;justify-content:center;gap:10px;font-size:17px}
+#ft .btn{min-width:130px}
+.end{align-items:center;text-align:center}.end .big{font-family:Georgia,serif;font-size:64px;line-height:1}.end h2{font-family:Georgia,serif;font-size:28px}
+.rv{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.rv span{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+</style></head><body>
+<header id="hd"><a class="hb" href="index.html">←</a><h1 id="tt">Bài tập</h1><span class="n" id="nn"></span></header><div id="pg"><i></i></div>
+<main id="main"><div id="q"></div></main><footer id="ft"></footer>
+<script>
+const id=(new URLSearchParams(location.search).get('de')||'mau').replace(/[^\w-]/g,'');const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=s=>esc(s).replace(/\{([^{}\/]+)\/([^{}\/]+)\}/g,'<span class="fr"><i>$1</i><i>$2</i></span>').replace(/\^\{([^}]+)\}/g,'<sup>$1</sup>').replace(/\^(-?\w+)/g,'<sup>$1</sup>').replace(/sqrt\(([^)]+)\)/g,'√<span class="rt">$1</span>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+const val=s=>{s=String(s).trim().replace(/\s/g,'').replace(',','.').replace('−','-');const m=s.match(/^(-?[\d.]+)\/([\d.]+)$/);return m?m[1]/m[2]:s===''?NaN:+s};
+const el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+const sc=document.createElement('script');sc.src='de/'+id+'.js';sc.onload=start;sc.onerror=()=>{$('#q').innerHTML='<div class="de">Không tìm thấy bộ câu hỏi “'+esc(id)+'”.</div>'};document.head.append(sc);
+function start(){const D=window.DE,N=D.cau.length,res=Array(N).fill(null);let i=0;$('#tt').textContent=D.ten;document.title=D.ten+' – Jenny Math Games';
+  function show(){const c=D.cau[i],q=$('#q'),ft=$('#ft');q.className='';q.innerHTML='';ft.innerHTML='';$('#nn').textContent=(i+1)+'/'+N;$('#pg i').style.width=(i/N*100)+'%';let pick=null,done=false,inp;
+    q.append(el('div','lb','Câu '+(i+1)+(D.lop?' · '+esc(D.lop):'')),el('div','de',fmt(c.de)+(c.hinh?'<img src="'+esc(c.hinh)+'" alt="">':'')));
+    const chk=el('button','btn','Kiểm tra');chk.disabled=true;
+    if(c.loai=='tn'){const os=el('div','os');c.chon.forEach((t,k)=>{const b=el('button','o','<i>'+'ABCDEF'[k]+'</i><span>'+fmt(t)+'</span>');b.onclick=()=>{if(done)return;pick=k;[...os.children].forEach((x,j)=>x.classList.toggle('sel',j==k));chk.disabled=false};os.append(b)});q.append(os)}
+    else{const w=el('div','inp','Đáp số: ');inp=el('input');inp.inputMode='decimal';inp.autocomplete='off';inp.oninput=()=>chk.disabled=!inp.value.trim();inp.onkeydown=e=>{if(e.key=='Enter'&&!chk.disabled)chk.click()};w.append(inp);if(c.don_vi)w.append(el('span','',esc(c.don_vi)));q.append(w);setTimeout(()=>inp.focus(),50)}
+    const hint=el('button','btn alt','Gợi ý');hint.onclick=()=>{hint.remove();q.append(el('div','gi','<b class="h">Gợi ý</b>'+fmt(c.goi_y)))};
+    chk.onclick=()=>{if(done){i++;return i<N?show():end()}done=true;let ok,right;
+      if(c.loai=='tn'){ok=pick==c.dung;right='ABCDEF'[c.dung];const os=q.querySelector('.os').children;os[c.dung].classList.add('ok');if(!ok)os[pick].classList.add('no')}
+      else{const ds=[].concat(c.dap);ok=ds.some(d=>Math.abs(val(inp.value)-val(d))<1e-9);right=ds[0];inp.readOnly=true;inp.classList.add(ok?'ok':'no')}
+      res[i]=ok;hint.remove();q.append(el('div','gi '+(ok?'ok':'no'),'<b class="h" style="color:var(--'+(ok?'ok':'bad')+')">'+(ok?'Chính xác':'Chưa đúng · Đáp án: '+fmt(right))+'</b>'+(c.giai?fmt(c.giai):'')));chk.textContent=i<N-1?'Câu tiếp':'Xem kết quả';chk.disabled=false;$('#main').scrollTop=1e5};
+    if(c.goi_y)ft.append(hint);ft.append(chk)}
+  function end(){const ok=res.filter(x=>x).length,q=$('#q'),ft=$('#ft');$('#pg i').style.width='100%';$('#nn').textContent='';try{localStorage.setItem('jmg:de:'+id,JSON.stringify({dung:ok,tong:N}))}catch(e){}
+    q.className='end';q.innerHTML='';q.append(el('div','lb','Kết quả'),el('div','big',ok+'/'+N),el('h2','',ok==N?'Hoàn hảo!':ok>=N*.7?'Làm tốt lắm!':'Cố gắng thêm nhé!'));
+    const rv=el('div','rv');res.forEach((r,k)=>{const s=el('span','',k+1);s.style.background=r?'var(--ok)':'var(--bad)';rv.append(s)});q.append(rv);if(D.nguon)q.append(el('div','lb',esc(D.nguon)));
+    ft.innerHTML='';const a=el('button','btn alt','Làm lại');a.onclick=()=>{res.fill(null);i=0;show()};const b=el('a','btn','Trang chủ');b.href='index.html';b.style.textDecoration='none';ft.append(a,b)}
+  show()}
+</script><script src="assets/tay.js"></script></body></html>

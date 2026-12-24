@@ -1,0 +1,17 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.hx{position:relative;width:19em;height:16.8em}.hc{position:absolute;width:1.86em;height:1.86em;border-radius:50%;background:#CDE7B8;border:.1em solid var(--ink)}.hc.b{background:var(--ink)}.hc.cat{background:var(--sun)}.hc span{font-size:1.15em;line-height:1}
+.who{font-size:1.1em;font-weight:700;text-align:center;min-height:1.5em}</style></head><body><script src="../assets/common.js"></script><script src="../assets/dothi.js"></script><script>
+const {h,rnd,shuffle}=J;const N=9;
+function start(lv,B){
+  J.units(20,23);const blk=Array(N*N).fill(0);let cat=40,turns=0,over=false;shuffle([...Array(N*N).keys()].filter(i=>i!=40)).slice(0,[13,9,6][lv]).forEach(i=>blk[i]=1);
+  const nb=i=>{const r=i/N|0,c=i%N,o=r%2?[[0,-1],[0,1],[-1,0],[-1,1],[1,0],[1,1]]:[[0,-1],[0,1],[-1,-1],[-1,0],[1,-1],[1,0]];return o.map(([a,b])=>[r+a,c+b]).filter(([a,b])=>a>=0&&a<N&&b>=0&&b<N).map(([a,b])=>a*N+b)};
+  const edge=i=>{const r=i/N|0,c=i%N;return!r||!c||r==N-1||c==N-1};const who=h('div',{class:'who'},'Bấm một ô xanh để chặn đường con mèo'),bd=h('div',{class:'hx'});
+  const cells=[...Array(N*N)].map((_,i)=>{const r=i/N|0,c=i%N,e=h('button',{class:'hc',style:{left:(c*2.02+(r%2?1.01:0))+'em',top:r*1.84+'em'},onclick:()=>tap(i)},h('span'));bd.append(e);return e});
+  const draw=()=>{cells.forEach((e,i)=>{e.classList.toggle('b',!!blk[i]);e.classList.toggle('cat',i==cat);e.firstChild.textContent=i==cat?'🐱':''});J.stat('Đã chặn '+turns+' ô')};
+  function tap(i){if(over||blk[i]||i==cat)return;blk[i]=1;turns++;J.sfx('click');const d=Array(N*N).fill(99),q=[];for(let k=0;k<N*N;k++)if(edge(k)&&!blk[k]){d[k]=0;q.push(k)}while(q.length){const u=q.shift();for(const v of nb(u))if(!blk[v]&&d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}}
+    const fr=nb(cat).filter(v=>!blk[v]);if(!fr.length){over=true;draw();return setTimeout(()=>J.win({stars:turns<=[10,14,18][lv]?3:turns<=[16,20,26][lv]?2:1,msg:'Bạn đã nhốt được mèo sau '+turns+' lần chặn!'}),400)}
+    const mn=Math.min(...fr.map(v=>d[v]));cat=J.pick(fr.filter(v=>d[v]==mn));draw();if(edge(cat)){over=true;who.textContent='Mèo ra tới mép rồi!';return setTimeout(()=>J.lose({title:'Mèo chạy mất 🐱',msg:'Mẹo: đừng chặn sát mèo. Hãy xây "hàng rào" ở xa, cách mèo 2–3 ô, phía mèo đang hướng tới.'}),500)}if(mn>=99)who.textContent='Mèo hết đường ra! Khép vòng vây nào'}
+  B.append(h('div',{class:'tip',html:'Chặn hết lối để <b>nhốt con mèo</b>. Mèo ra tới mép sân là thoát!'}),bd,who);draw();
+}
+J.init({id:'bat-meo',title:'Nhốt mèo',icon:'🐱',levels:['Dễ','Vừa','Khó'],help:'<ul><li>Con mèo đứng giữa sân. Mỗi lượt bạn <b>chặn một ô</b> (bấm vào ô xanh), rồi mèo <b>bước sang một ô kề</b>.</li><li>Mèo rất khôn: nó luôn đi theo <b>đường ngắn nhất</b> ra mép sân.</li><li>Mèo ra tới mép sân là thoát, bạn thua. Bạn thắng khi mèo bị vây kín, không còn ô nào để bước.</li><li>Đây là bài toán đuổi bắt trên đồ thị: mỗi ô là một đỉnh, hai ô kề nhau là một cạnh.</li><li class="mut">Dựa trên "bài toán Thiên thần và Ác quỷ" của Conway trong sách <i>Winning Ways</i>.</li></ul>',start});
+</script></body></html>

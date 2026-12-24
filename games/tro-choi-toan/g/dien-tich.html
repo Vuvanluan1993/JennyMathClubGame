@@ -1,0 +1,42 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+svg.ar{width:15.5em;height:15.5em;background:#fff;border-radius:.5em;border:.1em solid var(--line)}
+.ins{display:flex;flex-direction:column;gap:.35em;font-size:1.15em;font-weight:800}
+.ins>div{display:flex;align-items:center;gap:.4em;justify-content:center}
+.bx{min-width:3em;height:1.7em;padding:0 .3em;border:.1em solid var(--line);border-radius:.3em;background:#fff;display:inline-flex;align-items:center;justify-content:center}
+.bx.bad{background:var(--bad2);border-color:var(--bad)}.bx.good{background:var(--ok2);border-color:var(--ok)}
+.pad .key{min-width:0}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=4,G=8;
+J.init({id:'dien-tich',title:'Chu vi – Diện tích',icon:'📐',levels:['Chữ nhật','Ghép','Tam giác'],
+help:'<ul><li>Mỗi ô vuông nhỏ có cạnh dài <b>1 đơn vị</b>.</li><li>Mức 1–2: tính <b>diện tích</b> (số ô vuông) và <b>chu vi</b> (độ dài đường viền) của hình tô màu.</li><li>Mức 3: tính diện tích tam giác, hình thang có đỉnh nằm trên lưới. Đáp số có thể là số thập phân, ví dụ 7,5.</li><li>Điền số rồi bấm ✔. Mỗi ván 4 hình.</li></ul>',start});
+function poly(n){for(;;){const s=new Set([27]);while(s.size<n){const c=J.pick([...s]),r=c/G|0,q=c%G,[a,b]=J.pick([[r-1,q],[r+1,q],[r,q-1],[r,q+1]]);if(a>=1&&a<G-1&&b>=1&&b<G-1)s.add(a*G+b)}
+  const seen=new Set([0]),st=[0];while(st.length){const c=st.pop(),r=c/G|0,q=c%G;for(const[a,b]of[[r-1,q],[r+1,q],[r,q-1],[r,q+1]]){const k=a*G+b;if(a>=0&&a<G&&b>=0&&b<G&&!s.has(k)&&!seen.has(k)){seen.add(k);st.push(k)}}}
+  if(seen.size+s.size==G*G)return s}}
+function start(lv,B){
+  J.units(20,26.5);let round=0,err=0;
+  function play(){B.innerHTML='';let svgIn='',S,P=null;
+    for(let i=0;i<=G;i++)svgIn+=`<line x1="${i}" y1="0" x2="${i}" y2="${G}" stroke="#D9CFBA" stroke-width=".03"/><line x1="0" y1="${i}" x2="${G}" y2="${i}" stroke="#D9CFBA" stroke-width=".03"/>`;
+    if(lv<2){let cells;if(lv==0){const w=rnd(2,7),hh=rnd(2,6),x0=rnd(0,G-w),y0=rnd(0,G-hh);cells=new Set();for(let r=y0;r<y0+hh;r++)for(let c=x0;c<x0+w;c++)cells.add(r*G+c)}else cells=poly(rnd(6,13));
+      S=cells.size;P=0;for(const c of cells){const r=c/G|0,q=c%G;svgIn+=`<rect x="${q}" y="${r}" width="1" height="1" fill="#C9C4FF"/>`;
+        [[r-1,q,q,r,q+1,r],[r+1,q,q,r+1,q+1,r+1],[r,q-1,q,r,q,r+1],[r,q+1,q+1,r,q+1,r+1]].forEach(([a,b,x1,y1,x2,y2])=>{if(a<0||a>=G||b<0||b>=G||!cells.has(a*G+b)){P++;svgIn+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#5B4FE0" stroke-width=".12" stroke-linecap="round"/>`}})}
+      for(const c of cells){const r=c/G|0,q=c%G;if(cells.has(c+1)&&q<G-1)svgIn+=`<line x1="${q+1}" y1="${r}" x2="${q+1}" y2="${r+1}" stroke="#fff" stroke-width=".04"/>`;if(cells.has(c+G))svgIn+=`<line x1="${q}" y1="${r+1}" x2="${q+1}" y2="${r+1}" stroke="#fff" stroke-width=".04"/>`}}
+    else{let pts;for(;;){const t=rnd(0,3),y0=rnd(4,8),y1=rnd(0,y0-2);
+        if(t<2){const x1=rnd(0,5),x2=rnd(x1+2,8);pts=[[x1,y0],[x2,y0],[rnd(0,8),y1]]}
+        else if(t==2){const x1=rnd(0,4),x2=rnd(x1+3,8),x4=rnd(0,6),x3=rnd(x4+1,8);if(x3-x4==x2-x1)continue;pts=[[x1,y0],[x2,y0],[x3,y1],[x4,y1]]}
+        else pts=[[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)],[rnd(0,8),rnd(0,8)]];
+        let a=0;pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];a+=p[0]*q[1]-q[0]*p[1]});S=Math.abs(a)/2;if(S>=4)break}
+      svgIn+=`<path d="M${pts.map(p=>p.join(' ')).join('L')}Z" fill="#C9C4FF" fill-opacity=".8" stroke="#5B4FE0" stroke-width=".12" stroke-linejoin="round"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".16" fill="#5B4FE0"/>`).join('')}
+    const want=P==null?[S]:[S,P],user=want.map(()=>''),bx=[];let sel=0;J.stat('Hình '+(round+1)+'/'+ROUNDS);
+    const mk=(i,l,u)=>{const b=h('span',{class:'bx',onclick:()=>choose(i)});bx.push(b);return h('div',null,l,b,u)};
+    const ins=h('div',{class:'ins'},mk(0,'Diện tích =','ô vuông'),P==null?null:mk(1,'Chu vi =','đơn vị'));
+    function choose(i){sel=i;bx.forEach((b,k)=>b.classList.toggle('cellsel',k==i))}
+    function key(c){if(c=='✔')return check();let s=user[sel];if(c=='⌫')s=s.slice(0,-1);else if(c==','){if(lv==2&&s&&!s.includes(','))s+=','}else if(s.length<4)s=(s+c).replace(/^0+(?=\d)/,'');user[sel]=s;bx[sel].textContent=s;bx[sel].classList.remove('bad')}
+    function check(){if(user.some(s=>!s))return J.toast('Hãy điền đủ các ô');let ok=true;user.forEach((s,i)=>{const g=Math.abs(parseFloat(s.replace(',','.'))-want[i])<1e-9;bx[i].classList.toggle('bad',!g);bx[i].classList.toggle('good',g);if(!g)ok=false});
+      if(!ok){err++;J.sfx('bad');return J.toast('Chưa đúng, đếm lại nhé','bad')}J.sfx('ok');round++;
+      if(round<ROUNDS){J.toast('Đúng rồi!','ok');setTimeout(play,800)}else J.win({stars:err==0?3:err<=2?2:1,msg:'Bạn tính xong '+ROUNDS+' hình'+(err?' với '+err+' lần sai.':' mà không sai lần nào!')})}
+    const pad=J.numpad(key,lv==2?'1234567890,⌫✔':'1234567890⌫✔');if(lv==2)pad.style.gridTemplateColumns='repeat(7,1fr)';
+    B.append(h('div',{html:`<svg class="ar" viewBox="-.4 -.4 ${G+.8} ${G+.8}">${svgIn}</svg>`}),ins,h('div',{style:{width:'18em'}},pad));choose(0)}
+  play();J.startTimer();
+}
+</script></body></html>

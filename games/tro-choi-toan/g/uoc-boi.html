@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.jg{display:grid;gap:.25em}
+.jn{width:var(--cs);height:var(--cs);border-radius:.4em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;opacity:.55}
+.jn>span{font-size:calc(var(--cs)*.42)}
+.jn.can{opacity:1;border-color:var(--pri);box-shadow:0 .14em 0 var(--pri);background:var(--pri2)}
+.jn.me{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}.jn.ai{background:var(--bad);border-color:var(--bad);color:#fff;opacity:1}
+.jn.last{outline:.2em solid var(--sun)}
+.who{font-size:1.2em;font-weight:900;text-align:center;min-height:2.6em;line-height:1.3}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+function start(lv,B){
+  const N=[20,30,40][lv],cols=[5,6,8][lv],depth=[9,7,6][lv],smart=[.6,.85,1][lv];J.units(20,23);
+  const own=Array(N+1).fill(0);let last=0,turn=1,over=false;
+  const legal=(l)=>{const o=[];for(let n=1;n<=N;n++)if(!own[n]&&(l==0?n%2==0:(n%l==0||l%n==0)))o.push(n);return o};
+  function nega(l,d){const mv=legal(l);if(!mv.length)return-1;if(!d)return 0;let bs=-2;for(const m of mv){own[m]=3;const s=-nega(m,d-1);own[m]=0;if(s>bs)bs=s;if(bs==1)break}return bs}
+  const who=h('div',{class:'who'},'Bạn đi trước: chọn một SỐ CHẴN bất kỳ');
+  const cells=[];const grid=h('div',{class:'jg',style:{gridTemplateColumns:`repeat(${cols},1fr)`}});grid.style.setProperty('--cs',(18.5/cols-.25)+'em');
+  for(let n=1;n<=N;n++){const e=h('button',{class:'jn',onclick:()=>{if(over||turn!=1)return;if(!legal(last).includes(n))return J.toast(own[n]?'Số này chọn rồi':last?'Phải chọn ước hoặc bội của '+last:'Nước đầu phải là số chẵn','bad');put(n,1)}},h('span',null,n));cells[n]=e;grid.append(e)}
+  function draw(){const lg=legal(last);for(let n=1;n<=N;n++){const e=cells[n];e.classList.toggle('me',own[n]==1);e.classList.toggle('ai',own[n]==2);e.classList.toggle('can',turn==1&&!over&&lg.includes(n));e.classList.toggle('last',n==last)}J.stat('Số vừa chọn: '+(last||'–'))}
+  function put(n,p){own[n]=p;last=n;J.sfx('click');turn=3-p;const lg=legal(n);
+    if(!lg.length){over=true;draw();who.textContent=p==1?'Máy hết nước đi. Bạn thắng!':'Bạn hết nước đi. Máy thắng!';
+      return setTimeout(()=>p==1?J.win({stars:3,msg:'Sau số '+n+', máy không còn ước hay bội nào để chọn.'}):J.lose({title:'Máy thắng 🤖',msg:'Sau số '+n+', bạn không còn ước hay bội nào để chọn.<br>Mẹo: các số nguyên tố lớn (lớn hơn '+(N/2|0)+') chỉ có ước là 1. Hãy tìm cách ép máy phải chọn số 1!'}),900)}
+    draw();if(turn==2){who.textContent='🤖 Máy đang nghĩ…';setTimeout(()=>{let pick=J.pick(lg);if(Math.random()<smart){const good=[],ok=[];for(const m of lg){own[m]=3;const s=-nega(m,depth);own[m]=0;if(s==1)good.push(m);else if(s==0)ok.push(m)}pick=good.length?J.pick(good):ok.length?J.pick(ok):pick}
+      who.innerHTML='Máy chọn <b>'+pick+'</b>. Bạn hãy chọn ước hoặc bội của '+pick+'.';put(pick,2)},700)}}
+  B.append(h('div',{class:'tip',html:'Chọn <b>ước</b> hoặc <b>bội</b> của số vừa được chọn. Ai hết số để chọn thì thua.'}),who,grid);draw();
+}
+J.init({id:'uoc-boi',title:'Đấu trí ước – bội',icon:'⚔️',levels:['1–20','1–30','1–40'],
+help:'<ul><li>Bạn và máy lần lượt chọn số trên bảng. Mỗi số chỉ được chọn một lần.</li><li>Nước đầu tiên của bạn phải là một <b>số chẵn</b>.</li><li>Từ đó, mỗi người phải chọn một <b>ước</b> hoặc một <b>bội</b> của số mà người kia vừa chọn.</li><li>Ai đến lượt mà <b>không còn số nào để chọn thì thua</b>.</li><li>Các ô viền tím là những số bạn được phép chọn.</li></ul>',start});
+</script></body></html>

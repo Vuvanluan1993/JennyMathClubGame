@@ -1,0 +1,28 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.pegs{display:flex;gap:.4em;align-items:flex-end}
+.peg{width:6.3em;height:9.5em;position:relative;display:flex;flex-direction:column-reverse;align-items:center;cursor:pointer;border-bottom:.4em solid var(--ink);border-radius:.2em}
+.peg:before{content:"";position:absolute;bottom:0;left:50%;width:.4em;margin-left:-.2em;height:8em;background:var(--ink);border-radius:.2em .2em 0 0}
+.peg.goal{border-bottom-color:var(--ok)}
+.dk{height:1.35em;border-radius:.6em;position:relative;z-index:1;margin-bottom:.06em;transition:transform .15s;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:.9em}
+.dk.up{transform:translateY(-1.6em)}
+.lbl{display:flex;gap:.4em}.lbl span{width:6.3em;text-align:center;font-weight:800;color:var(--mut)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h}=J;const COL=['#E5484D','#FF8A3D','#FFC83D','#22A565','#5B4FE0','#B14FE0'];
+J.init({id:'thap-ha-noi',title:'Tháp Hà Nội',icon:'🗼',levels:['3 đĩa','4 đĩa','5 đĩa'],
+help:'<ul><li>Chuyển cả chồng đĩa từ cọc <b>A</b> sang cọc <b>C</b>.</li><li>Mỗi lần chỉ chuyển 1 đĩa trên cùng: bấm cọc để nhấc đĩa, bấm cọc khác để đặt.</li><li><b>Không được đặt đĩa lớn lên đĩa nhỏ.</b></li><li>Số bước ít nhất với n đĩa là 2ⁿ − 1.</li></ul>',start});
+function start(lv,B){
+  J.units(20,15,20,17);const n=lv+3,opt=2**n-1;const P=[[],[],[]];for(let i=n;i>=1;i--)P[0].push(i);let hold=-1,moves=0,over=false;
+  const pegs=[0,1,2].map(i=>h('div',{class:'peg'+(i==2?' goal':''),onclick:()=>tap(i)}));
+  function draw(){pegs.forEach((p,i)=>{p.innerHTML='';P[i].forEach((d,k)=>p.append(h('div',{class:'dk'+(i==hold&&k==P[i].length-1?' up':''),style:{width:(1.6+d*.85)+'em',background:COL[d-1]}},d)))});
+    J.stat('Số bước: '+moves+' · Ít nhất: '+opt)}
+  function tap(i){if(over)return;
+    if(hold<0){if(!P[i].length)return;hold=i;J.sfx('click');return draw()}
+    if(hold==i){hold=-1;return draw()}
+    const d=P[hold][P[hold].length-1],t=P[i][P[i].length-1];
+    if(t&&t<d){J.sfx('bad');pegs[i].classList.add('shake');setTimeout(()=>pegs[i].classList.remove('shake'),400);return J.toast('Không được đặt đĩa lớn lên đĩa nhỏ','bad')}
+    P[i].push(P[hold].pop());hold=-1;moves++;J.sfx('click');draw();
+    if(P[2].length==n){over=true;setTimeout(()=>J.win({stars:moves==opt?3:moves<=opt*1.5?2:1,msg:'Bạn chuyển xong '+n+' đĩa sau '+moves+' bước.<br><span class="mut">Ít nhất: '+opt+' bước</span>'}),400)}}
+  B.append(h('div',{class:'tip'},'Chuyển cả chồng đĩa sang cọc C'),h('div',{class:'pegs'},pegs),h('div',{class:'lbl'},['A','B','C 🏁'].map(t=>h('span',null,t))));draw();
+}
+</script></body></html>

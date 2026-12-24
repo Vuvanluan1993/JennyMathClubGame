@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.mf{display:grid;gap:.1em;background:#8a8a99;padding:.12em;border-radius:.3em}
+.mc{background:#c9c6d6;border-radius:.15em;display:flex;align-items:center;justify-content:center;font-weight:900;box-shadow:inset .08em .08em 0 #eee,inset -.08em -.08em 0 #99a}
+.mc>span{font-size:calc(var(--cs)*.55)}.mc.o{background:#f1eee6;box-shadow:none}.mc.x{background:var(--bad)}
+.n1{color:#3E63DD}.n2{color:#22A565}.n3{color:#E5484D}.n4{color:#5B4FE0}.n5{color:#AD7F58}.n6{color:#0FA3B1}.n7,.n8{color:#2B2540}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+function start(lv,B){
+  const[R,C,M]=[[7,6,6],[9,8,12],[11,9,20]][lv],N=R*C;J.units(20,26);const cs=Math.min(18.8/C,19.5/R)-.1;let mine=null,open=Array(N).fill(0),flag=Array(N).fill(0),mode=0,over=false,left=N-M;
+  const nb=i=>{const r=i/C|0,c=i%C,o=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){if(!a&&!b)continue;const rr=r+a,cc=c+b;if(rr>=0&&rr<R&&cc>=0&&cc<C)o.push(rr*C+cc)}return o};
+  const cells=[...Array(N)].map((_,i)=>{const e=h('button',{class:'mc',onclick:()=>tap(i)},h('span'));e.oncontextmenu=ev=>{ev.preventDefault();fl(i)};return e});
+  const grid=h('div',{class:'mf',style:{gridTemplateColumns:`repeat(${C},${cs}em)`,gridAutoRows:cs+'em'}},cells);grid.style.setProperty('--cs',cs+'em');
+  const mb=h('button',{class:'btn',style:{fontSize:'1.1em'},onclick:()=>{mode=1-mode;mb.textContent=mode?'🚩 Đang cắm cờ':'⛏️ Đang mở ô';mb.className='btn'+(mode?' acc':'')}},'⛏️ Đang mở ô');
+  const st=()=>J.stat('💣 '+(M-flag.filter(x=>x).length)+' · còn '+left+' ô');
+  function fl(i){if(over||open[i])return;flag[i]^=1;cells[i].firstChild.textContent=flag[i]?'🚩':'';st()}
+  function rev(i){if(open[i]||flag[i])return;open[i]=1;left--;const k=nb(i).filter(j=>mine[j]).length,e=cells[i];e.classList.add('o');if(k){e.firstChild.textContent=k;e.firstChild.className='n'+k}else nb(i).forEach(rev)}
+  function tap(i){if(over)return;if(mode)return fl(i);if(flag[i])return;
+    if(open[i]){const ns=nb(i),k=ns.filter(j=>mine[j]).length;if(k&&ns.filter(j=>flag[j]).length==k)ns.forEach(j=>{if(!open[j]&&!flag[j])tap(j)});return}
+    if(!mine){mine=Array(N).fill(0);const safe=new Set([i,...nb(i)]);let m=0;while(m<M){const j=rnd(0,N-1);if(!mine[j]&&!safe.has(j)){mine[j]=1;m++}}J.startTimer()}
+    if(mine[i]){over=true;cells.forEach((e,j)=>{if(mine[j]){e.firstChild.textContent='💣';e.classList.add('o')}});cells[i].classList.add('x');return setTimeout(()=>J.lose({title:'Bùm! 💥',msg:'Bạn đào trúng mìn. Mỗi con số cho biết có bao nhiêu quả mìn ở 8 ô xung quanh nó.'}),700)}
+    rev(i);J.sfx('click');st();if(left==0&&!over){over=true;const t=J.time,lim=[40,120,260][lv];J.win({stars:t<=lim?3:t<=lim*2?2:1,msg:'Bạn gỡ hết bãi mìn trong '+t+' giây.<br><span class="mut">Dưới '+lim+' giây: 3 sao</span>'})}}
+  B.append(h('div',{class:'tip'},'Mở hết các ô không có mìn'),grid,mb);st();
+}
+J.init({id:'do-min',title:'Dò mìn',icon:'💣',levels:['6 mìn','12 mìn','20 mìn'],
+help:'<ul><li>Dưới các ô có giấu mìn. Mở hết các ô <b>không có mìn</b> là thắng. Mở trúng mìn là thua.</li><li>Mỗi con số cho biết <b>có bao nhiêu quả mìn trong 8 ô xung quanh</b> ô đó. Hãy suy luận!</li><li>Bấm nút bên dưới để đổi giữa <b>mở ô</b> và <b>cắm cờ</b> (đánh dấu ô chắc chắn có mìn). Trên máy tính có thể bấm chuột phải để cắm cờ.</li><li>Bấm vào một số đã đủ cờ xung quanh để mở nhanh các ô còn lại.</li></ul>',start});
+</script></body></html>

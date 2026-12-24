@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>svg.bc{width:18em;height:11em;background:#fff;border-radius:.6em;border:.1em solid var(--line)}
+.qt{font-size:1.15em;font-weight:800;text-align:center;line-height:1.3;width:17em}
+.dl{display:flex;flex-wrap:wrap;gap:.35em;justify-content:center;width:18em}.dl span{width:2.1em;height:2.1em;border-radius:.4em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const DAYS=['T2','T3','T4','T5','T6','T7'];const SETS=[['🍦','Số que kem bán được'],['📖','Số trang sách đã đọc'],['⚽','Số bàn thắng'],['🥤','Số cốc trà bán được'],['🚲','Số ki-lô-mét đạp xe']];
+function chart(v){const mx=Math.max(...v),top=Math.ceil(mx/5)*5||5,n=v.length,W=180,H=110,x0=22,y0=92,pw=(W-x0-6)/n,ph=y0-10;let s='';
+  for(let t=0;t<=top;t+=top>20?10:top>10?5:(top>5?2:1)){const y=y0-t/top*ph;s+=`<line x1="${x0}" y1="${y}" x2="${W-4}" y2="${y}" stroke="#E2D8C3" stroke-width=".6"/><text x="${x0-3}" y="${y+2.5}" font-size="7" text-anchor="end" fill="#7A7390" font-weight="700">${t}</text>`}
+  v.forEach((x,i)=>{const bh=x/top*ph;s+=`<rect x="${x0+i*pw+pw*.18}" y="${y0-bh}" width="${pw*.64}" height="${bh}" rx="1.5" fill="${['#5B4FE0','#FF8A3D','#22A565','#E5484D','#3A9CE8','#B14FE0'][i]}"/><text x="${x0+i*pw+pw/2}" y="${y0+9}" font-size="7.5" text-anchor="middle" font-weight="800">${DAYS[i]}</text>`});
+  return`<svg class="bc" viewBox="0 0 ${W} ${H}">${s}<line x1="${x0}" y1="${y0}" x2="${W-4}" y2="${y0}" stroke="#2B2540" stroke-width="1"/></svg>`}
+function make(lv){
+  if(lv<2){const n=5,[em,ttl]=J.pick(SETS);let v;for(;;){v=[...Array(n)].map(()=>lv?rnd(2,20):rnd(1,10));const s=v.reduce((a,b)=>a+b);if(new Set(v).size>=4&&v.filter(x=>x==Math.max(...v)).length==1&&v.filter(x=>x==Math.min(...v)).length==1&&(lv==0||s%n==0))break}
+    const s=v.reduce((a,b)=>a+b),i=rnd(0,n-1),mx=Math.max(...v),mn=Math.min(...v);const day=k=>'thứ '+(k+2);
+    const qs=[[`${day(i)} được bao nhiêu?`,v[i],`Cột ${DAYS[i]} cao tới vạch ${v[i]}.`],[`Cả ${n} ngày được tất cả bao nhiêu?`,s,v.join(' + ')+' = '+s],[`Ngày nhiều nhất hơn ngày ít nhất bao nhiêu?`,mx-mn,`${mx} − ${mn} = ${mx-mn}`]];
+    if(lv)qs.push([`Trung bình mỗi ngày được bao nhiêu?`,s/n,`(${v.join(' + ')}) : ${n} = ${s} : ${n} = ${s/n}`],[`Trung bình mỗi ngày được bao nhiêu?`,s/n,`Tổng ${s} chia cho ${n} ngày = ${s/n}`]);
+    const[q,ans,why]=J.pick(lv?qs.slice(1):qs);return{view:[h('div',{class:'tip'},em+' '+ttl),chart(v),h('div',{class:'qt'},q)],ans,why}}
+  const n=J.pick([7,9]);let v,mode;for(;;){v=[...Array(n)].map(()=>rnd(1,12));const c={};v.forEach(x=>c[x]=(c[x]||0)+1);const mxc=Math.max(...Object.values(c));const ms=Object.keys(c).filter(k=>c[k]==mxc);if(mxc>=2&&ms.length==1&&v.reduce((a,b)=>a+b)%n==0){mode=+ms[0];break}}
+  const sorted=v.slice().sort((a,b)=>a-b),s=v.reduce((a,b)=>a+b);
+  const[q,ans,why]=J.pick([['Tìm <b>trung vị</b> (số đứng giữa khi xếp theo thứ tự).',sorted[(n-1)/2],'Xếp tăng dần: '+sorted.join(', ')+'. Số đứng giữa là '+sorted[(n-1)/2]+'.'],['Tìm <b>mốt</b> (giá trị xuất hiện nhiều lần nhất).',mode,'Số '+mode+' xuất hiện nhiều lần nhất.'],['Tìm <b>số trung bình cộng</b>.',s/n,`Tổng ${s} chia cho ${n} số = ${s/n}`],['Tìm <b>khoảng biến thiên</b> (lớn nhất trừ nhỏ nhất).',sorted[n-1]-sorted[0],`${sorted[n-1]} − ${sorted[0]} = ${sorted[n-1]-sorted[0]}`]]);
+  return{view:[h('div',{class:'tip'},'📋 Điểm kiểm tra của '+n+' bạn'),h('div',{class:'dl'},v.map(x=>h('span',null,x))),h('div',{class:'qt',html:q})],ans,why}}
+J.init({id:'thong-ke',title:'Biểu đồ – Thống kê',icon:'📊',levels:['Biểu đồ','Trung bình','Trung vị'],
+help:'<ul><li>Mức 1: đọc biểu đồ cột và trả lời câu hỏi.</li><li>Mức 2: tính tổng và <b>số trung bình cộng</b> (tổng chia cho số ngày).</li><li>Mức 3: tìm <b>trung vị</b>, <b>mốt</b>, trung bình cộng, khoảng biến thiên của một dãy số liệu.</li><li>Nhập đáp số rồi bấm ✔. Bạn có 3 ❤️ cho 6 câu.</li></ul>',start:(lv,B)=>{J.units(20,lv==2?24:27.5);J.quiz({B,rounds:6,make:()=>make(lv)})}});
+</script></body></html>

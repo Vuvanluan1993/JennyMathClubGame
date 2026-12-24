@@ -1,0 +1,36 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.calc{display:grid;gap:.2em;font-weight:900}
+.d{width:2.2em;height:2.6em;display:flex;align-items:center;justify-content:center}
+.d>span{font-size:2em}
+.d.hid{background:#fff;border:.1em solid var(--pri);border-radius:.4em;cursor:pointer;color:var(--pri)}
+.d.bad{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
+.hr{grid-column:1/-1;height:.2em;background:var(--ink);border-radius:.1em}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=4;
+function gen(lv){for(;;){let a,b,c,op;
+  if(lv==2&&rnd(0,1)){op='×';a=rnd(23,499);b=rnd(3,9);c=a*b}else{const lo=lv==0?12:120,hi=lv==0?89:899;op=rnd(0,1)?'+':'−';a=rnd(lo,hi);b=rnd(lo/2|0,hi);if(op=='−'){if(a<b)[a,b]=[b,a];c=a-b}else c=a+b}
+  const S=[String(a),String(b),String(c)],pos=[];S.forEach((s,r)=>[...s].forEach((_,i)=>pos.push([r,i])));const k=[2,rnd(3,4),op=='×'?3:5][lv],hid=shuffle(pos).slice(0,k);
+  if(new Set(hid.map(p=>p[0])).size<2)continue;let cnt=0;const T=S.map(s=>[...s]);
+  (function rec(i){if(cnt>1)return;if(i==k){const[x,y,z]=T.map(t=>+t.join(''));if(op=='+'?x+y==z:op=='−'?x-y==z:x*y==z)cnt++;return}const[r,q]=hid[i];for(let d=q==0&&S[r].length>1?1:0;d<=9;d++){T[r][q]=String(d);rec(i+1)}})(0);
+  if(cnt==1)return{S,op,hid}}}
+function start(lv,B){
+  J.units(20,24);let round=0,err=0;
+  function play(){B.innerHTML='';const Q=gen(lv),W=Math.max(...Q.S.map(s=>s.length))+1;const blanks=[];let sel=0,lock=false;J.stat('Câu '+(round+1)+'/'+ROUNDS);
+    const grid=h('div',{class:'calc',style:{gridTemplateColumns:`repeat(${W},auto)`}});
+    Q.S.forEach((s,r)=>{if(r==2)grid.append(h('div',{class:'hr'}));for(let c=0;c<W;c++){const i=c-(W-s.length);
+      if(c==0&&r==1){grid.append(h('div',{class:'d'},h('span',null,Q.op)));continue}if(i<0){grid.append(h('div',{class:'d'}));continue}
+      const hd=Q.hid.some(p=>p[0]==r&&p[1]==i);const e=h('div',{class:'d'+(hd?' hid':'')},h('span',null,hd?'':s[i]));if(hd){const b={e,r,i,v:''};blanks.push(b);e.onclick=()=>choose(blanks.indexOf(b))}grid.append(e)}});
+    function choose(k){sel=k;blanks.forEach((b,j)=>b.e.classList.toggle('cellsel',j==k))}
+    function key(c){if(lock)return;const b=blanks[sel];b.v=c=='⌫'?'':c;b.e.firstChild.textContent=b.v;blanks.forEach(x=>x.e.classList.remove('bad'));
+      if(c!='⌫'){const nx=blanks.findIndex(x=>!x.v);if(nx>=0)choose(nx)}
+      if(blanks.every(x=>x.v)){const T=Q.S.map(s=>[...s]);blanks.forEach(x=>T[x.r][x.i]=x.v);const[x,y,z]=T.map(t=>+t.join(''));const ok=Q.op=='+'?x+y==z:Q.op=='−'?x-y==z:x*y==z;
+        if(ok&&blanks.every(x=>!(x.i==0&&x.v=='0'&&Q.S[x.r].length>1))){lock=true;J.sfx('ok');round++;if(round<ROUNDS){J.toast('Đúng rồi!','ok');return setTimeout(play,900)}
+          return J.win({stars:err==0?3:err<=2?2:1,msg:'Bạn điền xong '+ROUNDS+' phép tính'+(err?' với '+err+' lần sai.':' mà không sai lần nào!')})}
+        err++;J.sfx('bad');J.toast('Phép tính chưa đúng, thử lại nhé','bad');blanks.forEach(x=>x.e.classList.add('bad'))}}
+    B.append(h('div',{class:'tip'},'Điền chữ số vào ô trống để phép tính đúng'),grid,h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫')));choose(0)}
+  play();J.startTimer();
+}
+J.init({id:'o-trong',title:'Chữ số bị ẩn',icon:'🕵️',
+help:'<ul><li>Một số chữ số trong phép tính đã bị che mất.</li><li>Bấm vào ô trống rồi bấm chữ số để điền, sao cho <b>phép tính đúng</b>.</li><li>Mẹo: bắt đầu từ hàng đơn vị, nhớ để ý phép tính <b>có nhớ</b>.</li><li>Mỗi ván 4 phép tính. Càng ít lần sai càng nhiều sao.</li></ul>',start});
+</script></body></html>

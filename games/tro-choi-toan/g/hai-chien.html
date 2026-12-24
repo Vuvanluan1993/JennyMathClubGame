@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.sea{display:grid;gap:.08em;background:#0e3a5c;padding:.15em;border-radius:.4em}
+.w{background:#3A9CE8;border-radius:.15em;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.w.ax{background:#2b7fc4}.w.m{background:#cfe8fb}.w.m:after{content:"•";color:#3A9CE8}.w.h{background:#E5484D}.w.h:after{content:"✸"}.w.s{background:#7a1f2b}.w.s:after{content:"✖"}
+.w.own{background:#6b7a86}.lb{font-weight:800;color:var(--mut);display:flex;align-items:center;justify-content:center}.lb>span{font-size:.62em}
+.wrap{display:flex;gap:.6em;align-items:center;width:19.5em}.log{flex:1;font-weight:800;font-size:.95em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const mn=v=>String(v).replace('-','−');
+function place(n,ships){for(;;){const g=Array(n*n).fill(0);let ok=true;ships.forEach((len,si)=>{for(let t=0;t<200;t++){const hz=rnd(0,1),r=rnd(0,n-(hz?1:len)),c=rnd(0,n-(hz?len:1));const cs=[...Array(len)].map((_,i)=>(r+(hz?0:i))*n+c+(hz?i:0));if(cs.every(i=>!g[i])){cs.forEach(i=>g[i]=si+1);return}}ok=false});if(ok)return g}}
+function start(lv,B){
+  const n=[7,7,9][lv],H=(n-1)/2,ships=[[3,2,2],[3,3,2,2],[4,3,3,2,2]][lv];J.units(20,lv==2?28:27);const E=place(n,ships),M=place(n,ships),es=Array(n*n).fill(0),ms=Array(n*n).fill(0);let turn=1,over=false,hunt=[];
+  const xy=i=>'('+mn(i%n-H)+'; '+mn(H-(i/n|0))+')';const log=h('div',{class:'log'},'Bấm một ô trên biển địch để bắn!');
+  function board(cs,big,click){const g=h('div',{class:'sea',style:{gridTemplateColumns:`repeat(${n+1},${cs}em)`,gridAutoRows:cs+'em'}}),cells=[];
+    for(let r=0;r<=n;r++)for(let c=0;c<=n;c++){if(r==n||c==0){g.append(h('div',{class:'lb',style:{color:'#fff',fontSize:big?'1em':'.6em'}},h('span',null,r==n?(c?mn(c-1-H):''):mn(H-r))));continue}const i=r*n+c-1;const e=h('div',{class:'w'+((c-1==H||r==H)?' ax':''),onclick:click?()=>click(i):null});cells[i]=e;g.append(e)}return{g,cells}}
+  const eb=board(Math.min(1.75,16.5/(n+1)),1,i=>{if(over||turn!=1||es[i])return;shoot(E,es,eb.cells,i,1)}),mb=board(5.4/(n+1),0);M.forEach((v,i)=>{if(v)mb.cells[i].classList.add('own')});
+  const sunk=(G,S,id)=>G.every((v,i)=>v!=id||S[i]);
+  function shoot(G,S,cells,i,p){S[i]=1;const hit=G[i]>0;let txt=(p==1?'Bạn':'Máy')+' bắn '+xy(i)+': '+(hit?'TRÚNG!':'trượt.');
+    if(hit){cells[i].classList.add('h');if(sunk(G,S,G[i])){G.forEach((v,k)=>{if(v==G[i]){cells[k].classList.remove('h');cells[k].classList.add('s')}});txt+=' Chìm một tàu!';if(p==2)hunt=[]}J.sfx('ok')}else{cells[i].classList.add('m');J.sfx('click')}
+    log.innerHTML=txt;const left=G.filter((v,k)=>v&&!S[k]).length;J.stat('Tàu địch còn '+E.filter((v,k)=>v&&!es[k]).length+' ô · Tàu bạn còn '+M.filter((v,k)=>v&&!ms[k]).length+' ô');
+    if(!left){over=true;const shots=es.filter(x=>x).length;return setTimeout(()=>p==1?J.win({stars:shots<=n*n*.55?3:shots<=n*n*.75?2:1,msg:'Bạn bắn chìm cả hạm đội địch sau '+shots+' phát.'}):J.lose({title:'Hạm đội của bạn đã chìm 🌊',msg:'Mẹo: khi bắn trúng, hãy bắn tiếp các ô ngay bên cạnh để tìm hướng của con tàu.'}),700)}
+    if(hit&&p==1)return;if(hit&&p==2){const r=i/n|0,c=i%n;[[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([a,b])=>{if(a>=0&&a<n&&b>=0&&b<n&&!ms[a*n+b])hunt.push(a*n+b)});return setTimeout(ai,900)}
+    turn=3-p;if(turn==2)setTimeout(ai,900)}
+  function ai(){if(over)return;hunt=hunt.filter(i=>!ms[i]);let i;if(hunt.length)i=hunt.splice(rnd(0,hunt.length-1),1)[0];else{const f=ms.map((v,k)=>v?-1:k).filter(k=>k>=0&&((k/n|0)+k%n)%2==0);const f2=ms.map((v,k)=>v?-1:k).filter(k=>k>=0);i=J.pick(f.length?f:f2)}shoot(M,ms,mb.cells,i,2)}
+  B.append(h('div',{class:'tip'},'🎯 Biển của địch (trục ngang là x, trục dọc là y)'),eb.g,h('div',{class:'wrap'},h('div',null,h('div',{class:'tip',style:{fontSize:'.8em'}},'Hạm đội của bạn'),mb.g),log));J.stat('Hạm đội: '+ships.join(', ')+' ô');
+}
+J.init({id:'hai-chien',title:'Hải chiến tọa độ',icon:'🚢',levels:['3 tàu','4 tàu','5 tàu'],
+help:'<ul><li>Bạn và máy mỗi bên giấu một hạm đội trên biển. Hai bên <b>lần lượt bắn</b>, ai bắn chìm hết tàu của đối phương trước thì thắng.</li><li>Bấm một ô trên <b>biển của địch</b> để bắn. Đỏ là trúng, chấm trắng là trượt. Bắn trúng được bắn tiếp.</li><li>Mỗi ô có <b>tọa độ (x; y)</b>: x đọc ở hàng số phía dưới, y đọc ở cột số bên trái. Máy sẽ đọc tọa độ mỗi phát bắn.</li><li>Tàu nằm ngang hoặc dọc. Bắn càng ít phát càng nhiều sao.</li></ul>',start});
+</script></body></html>

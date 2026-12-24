@@ -1,0 +1,26 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>svg.db{width:16.5em;height:16.5em}.rem{font-size:2.2em;font-weight:900;line-height:1}.rem small{font-size:.45em;color:var(--mut);display:block;text-align:center}
+.thr{font-size:1.05em;font-weight:800;min-height:1.4em;text-align:center}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const SEC=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
+function start(lv,B){
+  const START=[101,201,301][lv],TURNS=[8,10,12][lv];J.units(20,27);let rem=START,turn=1,dart=0,turnStart=START,phase=0,ang=0,rad=0,dir=1,over=false,fixA=0,marks=[];
+  const svg=h('div'),remE=h('div',{class:'rem'}),thr=h('div',{class:'thr mut'},'Bấm NÉM để dừng kim chọn ô số'),btn=h('button',{class:'btn acc',style:{fontSize:'1.5em'},onclick:tap},'🎯 NÉM');
+  let base='';for(let i=0;i<20;i++){const a0=(i*18-9-90)*Math.PI/180,a1=(i*18+9-90)*Math.PI/180;const seg=(r0,r1,col)=>`<path d="M${r0*Math.cos(a0)} ${r0*Math.sin(a0)}L${r1*Math.cos(a0)} ${r1*Math.sin(a0)}A${r1} ${r1} 0 0 1 ${r1*Math.cos(a1)} ${r1*Math.sin(a1)}L${r0*Math.cos(a1)} ${r0*Math.sin(a1)}A${r0} ${r0} 0 0 0 ${r0*Math.cos(a0)} ${r0*Math.sin(a0)}" fill="${col}" stroke="#888" stroke-width=".4"/>`;
+    const d=i%2?'#F4E9D0':'#2B2540',c=i%2?'#22A565':'#E5484D';base+=seg(16,50,d)+seg(50,58,c)+seg(58,85,d)+seg(85,95,c);const am=(i*18-90)*Math.PI/180;base+=`<text x="${106*Math.cos(am)}" y="${106*Math.sin(am)+4}" font-size="11" font-weight="800" text-anchor="middle" fill="#2B2540">${SEC[i]}</text>`}
+  base+='<circle r="16" fill="#22A565" stroke="#888" stroke-width=".4"/><circle r="8" fill="#E5484D" stroke="#888" stroke-width=".4"/>';
+  function draw(){const a=(phase==0?ang:fixA)*Math.PI/180,x=Math.sin(a),y=-Math.cos(a);let s=base+`<line x1="0" y1="0" x2="${98*x}" y2="${98*y}" stroke="#FFC83D" stroke-width="2.2" stroke-linecap="round"/>`;
+    if(phase==1)s+=`<circle cx="${rad*x}" cy="${rad*y}" r="5" fill="#FFC83D" stroke="#2B2540" stroke-width="1.5"/>`;marks.forEach(m=>s+=`<circle cx="${m[0]}" cy="${m[1]}" r="3.2" fill="#fff" stroke="#000" stroke-width="1.2"/>`);
+    svg.innerHTML=`<svg class="db" viewBox="-118 -118 236 236">${s}</svg>`;remE.innerHTML=rem+'<small>còn lại · lượt '+Math.min(turn,TURNS)+'/'+TURNS+' · tiêu '+(dart+1)+'/3</small>'}
+  function tap(){if(over)return;J.sfx('click');if(phase==0){fixA=ang+rnd(-3,3);phase=1;rad=0;dir=1;thr.textContent='Bấm NÉM lần nữa để chọn vòng (đôi, ba, hồng tâm)';return}
+    const r=rad+rnd(-2,2),i=Math.round((((fixA%360)+360)%360)/18)%20,n=SEC[i];let pts,name;if(r<8){pts=50;name='Hồng tâm'}else if(r<16){pts=25;name='Vòng xanh'}else if(r>95){pts=0;name='Trượt'}else if(r>=85){pts=2*n;name='Đôi '+n}else if(r>=50&&r<58){pts=3*n;name='Ba '+n}else{pts=n;name='Ô '+n}
+    const a=fixA*Math.PI/180;marks.push([r*Math.sin(a),-r*Math.cos(a)]);phase=0;dart++;let msg=name+' = '+pts+' điểm. '+rem+' − '+pts+' = '+(rem-pts);
+    if(rem-pts<0){msg='💥 Quá tay! '+rem+' − '+pts+' nhỏ hơn 0. Lượt này bị hủy, quay về '+turnStart+'.';rem=turnStart;dart=3;J.sfx('bad')}else{rem-=pts;if(pts)J.sfx('ok')}
+    thr.className='thr';thr.textContent=msg;
+    if(rem==0){over=true;draw();return setTimeout(()=>J.win({stars:turn<=TURNS*.5?3:turn<=TURNS*.75?2:1,msg:'Bạn về đúng 0 sau '+turn+' lượt ném!'}),500)}
+    if(dart>=3){dart=0;turn++;turnStart=rem;marks=[];if(turn>TURNS){over=true;draw();return setTimeout(()=>J.lose({msg:'Hết '+TURNS+' lượt, bạn còn '+rem+' điểm. Hãy tính trước: cần ném vào ô nào để về đúng 0?'}),500)}}draw()}
+  B.append(remE,svg,thr,btn);draw();J._kb=e=>{if(e.key==' '||e.key=='Enter'){tap();e.preventDefault()}};
+  J.loop(dt=>{if(over)return;if(phase==0)ang=(ang+[150,170,190][lv]*dt)%360;else{rad+=dir*[95,110,125][lv]*dt;if(rad>104){rad=104;dir=-1}if(rad<0){rad=0;dir=1}}draw()});
+}
+J.init({id:'phi-tieu',title:'Phi tiêu',icon:'🎯',levels:['101','201','301'],
+help:'<ul><li>Bạn bắt đầu với 101 (hoặc 201, 301) điểm. Mỗi mũi tiêu trúng bao nhiêu thì <b>trừ đi bấy nhiêu</b>. Phải về <b>đúng 0</b>.</li><li>Ném tiêu bằng 2 lần bấm: lần 1 dừng <b>kim vàng</b> để chọn ô số, lần 2 dừng <b>chấm vàng</b> để chọn vòng.</li><li>Vòng ngoài cùng: <b>gấp đôi</b>. Vòng giữa: <b>gấp ba</b>. Hồng tâm đỏ: 50. Vòng xanh quanh tâm: 25.</li><li>Mỗi lượt 3 mũi tiêu. Nếu trừ quá 0 thì cả lượt bị hủy.</li><li>Hãy tính: còn 36 thì cần "đôi 18"; còn 57 thì cần "ba 19"…</li></ul>',start});
+</script></body></html>

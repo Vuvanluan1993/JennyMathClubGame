@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.gr{display:grid;grid-template-columns:repeat(5,1fr);gap:.35em}
+.nc{width:3.3em;height:3.1em;border-radius:.5em;background:#fff;border:.1em solid var(--line);box-shadow:0 .15em 0 var(--line)}
+.nc>span{font-size:1.4em;font-weight:800}
+.nc.ok{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:none}
+.nc.no{background:var(--bad2);border-color:var(--bad);color:var(--bad);box-shadow:none}
+.rule{font-size:1.35em;font-weight:900;text-align:center;line-height:1.2}
+.rule b{color:var(--pri)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=5;
+const mul=(k,max)=>({t:`bội của <b>${k}</b>`,f:n=>n%k==0,max});
+const div=N=>({t:`ước của <b>${N}</b>`,f:n=>N%n==0,max:N});
+const RULES=[
+ [mul(2,40),mul(3,40),mul(4,50),mul(5,60),mul(10,120),{t:'<b>số chẵn</b>',f:n=>n%2==0,max:60},{t:'<b>số lẻ</b>',f:n=>n%2==1,max:60},{t:'số <b>lớn hơn 50</b>',f:n=>n>50,max:99}],
+ [mul(6,90),mul(7,100),mul(8,120),mul(9,130),div(24),div(36),div(48),div(60),{t:'số <b>chia hết cho cả 2 và 3</b>',f:n=>n%6==0,max:80},{t:'số <b>chia hết cho 5 nhưng không chia hết cho 2</b>',f:n=>n%5==0&&n%2,max:150},{t:'số <b>chia hết cho 9</b>',f:n=>n%9==0,max:400,min:100}],
+ [{t:'<b>số nguyên tố</b>',f:J.isPrime,max:60},{t:'<b>số nguyên tố</b>',f:J.isPrime,max:120,min:40},{t:'<b>số chính phương</b>',f:n=>Number.isInteger(Math.sqrt(n)),max:200},{t:'<b>hợp số</b>',f:n=>n>1&&!J.isPrime(n),max:40},
+  {t:'<b>ước chung</b> của 36 và 48',f:n=>36%n==0&&48%n==0,max:48},{t:'<b>bội chung</b> của 4 và 6',f:n=>n%12==0,max:150},{t:'số <b>chia hết cho 3</b>',f:n=>n%3==0,max:999,min:100},{t:'<b>ước của 120</b>',f:n=>120%n==0,max:120},{t:'số <b>nguyên tố cùng nhau với 12</b>',f:n=>J.gcd(n,12)==1,max:60}]];
+J.init({id:'san-so',title:'Săn bội – ước',icon:'🎯',
+help:'<ul><li>Đọc yêu cầu ở trên, rồi bấm vào <b>tất cả</b> các số đúng yêu cầu.</li><li>Bấm sai mất 1 ❤️. Bạn có 3 ❤️ cho cả 5 vòng.</li><li>Số sao = số ❤️ còn lại.</li></ul>',start});
+function start(lv,B){
+  J.units(19.5,23);let round=0,life=3;const rules=shuffle(RULES[lv]).slice(0,ROUNDS);
+  const st=left=>J.stat('Vòng '+(round+1)+'/'+ROUNDS+' · '+'❤️'.repeat(life)+'🤍'.repeat(3-life));
+  function play(){B.innerHTML='';const R=rules[round];const all=[];for(let i=R.min||1;i<=R.max;i++)all.push(i);
+    const T=shuffle(all.filter(R.f)),N=shuffle(all.filter(n=>!R.f(n)));const k=Math.min(T.length,rnd(6,10),25);let left=k;
+    const nums=shuffle(T.slice(0,k).concat(N.slice(0,25-k)));const info=h('div',{class:'tip mut'});
+    const upd=()=>{info.textContent='Còn '+left+' số cần tìm';st()};
+    const grid=h('div',{class:'gr'},nums.map(n=>{const e=h('button',{class:'nc'},h('span',null,n));
+      e.onclick=()=>{if(e.dataset.d||life<=0)return;e.dataset.d=1;
+        if(R.f(n)){e.classList.add('ok');J.sfx('ok');left--;upd();
+          if(!left){round++;if(round<ROUNDS)setTimeout(play,700);else J.win({stars:life,msg:'Bạn qua cả '+ROUNDS+' vòng, còn '+life+' ❤️.'})}}
+        else{e.classList.add('no','shake');J.sfx('bad');life--;upd();J.toast(n+' không phải '+R.t.replace(/<[^>]+>/g,''),'bad');
+          if(!life)setTimeout(()=>J.lose({msg:'Bạn đã hết ❤️ ở vòng '+(round+1)+'.<br>Yêu cầu: '+R.t}),600)}};
+      return e}));
+    B.append(h('div',{class:'rule',html:'Chọn tất cả '+R.t}),grid,info);upd()}
+  play();
+}
+</script></body></html>

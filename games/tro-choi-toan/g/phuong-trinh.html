@@ -1,0 +1,47 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.lines{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:9.6em;gap:.1em;overflow:hidden}
+.ln{font-size:1.25em;font-weight:800;color:var(--mut);white-space:nowrap;text-align:center}.ln i{margin:0 .04em}.ln small{margin-left:.6em}
+.ln:last-child{font-size:2em;color:var(--ink)}
+.ln small{font-size:.55em;color:var(--acc);font-weight:700}
+.opr{display:flex;gap:.4em;align-items:center}
+.ob{width:2.6em;height:2.2em;border-radius:.5em;background:var(--acc2);border:.1em solid var(--acc)}
+.ob>span{font-size:1.5em;font-weight:900;color:var(--acc)}
+.ob.sel{background:var(--acc)}.ob.sel>span{color:#fff}
+.pv{font-size:1.1em;font-weight:800;min-height:1.4em;text-align:center}
+.pad .key{min-width:0}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const ROUNDS=3;
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=J.gcd(n,d)||1;return{n:n/g,d:d/g}},add=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),mul=(a,b)=>F(a.n*b.n,a.d*b.d),inv=a=>F(a.d,a.n);
+const num=f=>f.d==1?String(Math.abs(f.n)):J.frac(Math.abs(f.n),f.d);
+const side=([p,q])=>{if(!p.n)return(q.n<0?'−':'')+num(q);let s=(p.n<0?'−':'')+(p.d==1&&Math.abs(p.n)==1?'':num(p))+'<i>x</i>';if(q.n)s+=(q.n>0?' + ':' − ')+num(q);return s};
+const NAME={'+':'Cộng','−':'Trừ','×':'Nhân','÷':'Chia'};
+function start(lv,B){
+  J.units(20,26);let round=0,extra=0;const par=[1,2,3][lv];
+  function gen(){const x=lv==0?rnd(1,12):rnd(-9,9)||4;
+    if(lv==0){const a=rnd(2,9),t=rnd(0,2);return t==0?[[F(1),F(a)],[F(0),F(x+a)]]:t==1?[[F(1),F(-a)],[F(0),F(x-a)]]:[[F(a),F(0)],[F(0),F(a*x)]]}
+    const a=(rnd(2,6))*(lv&&rnd(0,3)==0?-1:1),b=rnd(-9,9)||5;if(lv==1)return[[F(a),F(b)],[F(0),F(a*x+b)]];
+    let c;do c=rnd(-4,5);while(c==a||c==0||Math.abs(a-c)==1);return[[F(a),F(b)],[F(c),F(a*x+b-c*x)]]}
+  function play(){B.innerHTML='';let[L,R]=gen(),hist=[],op=null,val='',isX=false,neg=false,steps=0,done=false;J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Số bước: 0');
+    const lines=h('div',{class:'lines'}),pv=h('div',{class:'pv mut'}),opr=h('div',{class:'opr'});
+    const eq=(l,r)=>side(l)+' = '+side(r);
+    function draw(){lines.innerHTML='';hist.slice(-4).forEach(t=>lines.append(h('div',{class:'ln',html:t})));lines.append(h('div',{class:'ln',html:eq(L,R)}));
+      opr.innerHTML='';for(const o in NAME)opr.append(h('button',{class:'ob'+(o==op?' sel':''),onclick:()=>{if(done)return;op=o;J.sfx('click');draw()}},h('span',null,o)));
+      pv.className='pv'+(op?'':' mut');pv.innerHTML=op?NAME[op]+' hai vế '+(op=='+'||op=='×'?'với ':op=='−'?'cho ':'cho ')+'<b style="color:var(--pri)">'+(neg?'(−':'')+(val||(isX?'':'…'))+(isX?'<i>x</i>':'')+(neg?')':'')+'</b>':'Chọn phép tính, rồi nhập số';
+      J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Số bước: '+steps)}
+    function key(c){if(done)return;if(c=='✔')return apply();if(c=='⌫'){if(val)val=val.slice(0,-1);else if(isX)isX=false;else neg=false}else if(c=='x')isX=!isX;else if(c=='±')neg=!neg;else if(val.length<3)val=(val+c).replace(/^0+(?=\d)/,'');draw()}
+    function apply(){if(!op)return J.toast('Hãy chọn phép tính + − × ÷');if(!val&&!isX)return J.toast('Hãy nhập số');const k=F((val?+val:1)*(neg?-1:1));
+      if((op=='×'||op=='÷')&&isX)return J.toast('Chỉ nhân, chia với một số','bad');if((op=='×'||op=='÷')&&!k.n)return J.toast('Không nhân, chia với 0','bad');
+      const f=([p,q])=>op=='+'||op=='−'?(()=>{const s=op=='+'?k:F(-k.n,k.d);return isX?[add(p,s),q]:[p,add(q,s)]})():(()=>{const m=op=='×'?k:inv(k);return[mul(p,m),mul(q,m)]})();
+      hist.push(eq(L,R)+' <small>'+op+' '+(neg?'(−':'')+val+(isX?'x':'')+(neg?')':'')+'</small>');L=f(L);R=f(R);steps++;op=null;val='';isX=false;neg=false;J.sfx('click');draw();
+      const solved=(a,b)=>a[0].n==1&&a[0].d==1&&!a[1].n&&!b[0].n;
+      if(solved(L,R)||solved(R,L)){done=true;J.sfx('ok');extra+=Math.max(0,steps-par);pv.className='pv';pv.innerHTML='✅ Tìm được <i>x</i> sau '+steps+' bước!';round++;
+        setTimeout(()=>round<ROUNDS?play():J.win({stars:extra==0?3:extra<=3?2:1,msg:'Bạn giải xong '+ROUNDS+' phương trình'+(extra?', thừa '+extra+' bước so với cách ngắn nhất.':' bằng số bước ít nhất!')}),1500)}}
+    const pad=J.numpad(key,'1234567890x±⌫✔');pad.style.gridTemplateColumns='repeat(7,1fr)';
+    B.append(h('div',{class:'tip mut'},'Biến đổi hai vế để còn lại x = …'),lines,opr,pv,h('div',{style:{width:'18em'}},pad),
+      h('button',{class:'btn alt',style:{fontSize:'.95em'},onclick:()=>{if(done)return;play()}},'↺ Đổi phương trình khác'));draw()}
+  play();
+}
+J.init({id:'phuong-trinh',title:'Giải phương trình',icon:'🟰',
+help:'<ul><li>Mục tiêu: biến đổi để phương trình thành dạng <b><i>x</i> = một số</b>.</li><li>Mỗi bước: chọn phép tính (+ − × ÷), nhập số, rồi bấm ✔. Phép tính được làm <b>ở cả hai vế</b>, như giữ cho cân thăng bằng.</li><li>Phím <b>±</b>: đổi dấu số đang nhập (ví dụ chia cho −3).</li><li>Phím <b>x</b>: để cộng/trừ một bội của <i>x</i>, ví dụ trừ 2<i>x</i> ở cả hai vế.</li><li>Giải bằng càng ít bước càng nhiều sao. Mỗi ván 3 phương trình.</li></ul>',start});
+</script></body></html>

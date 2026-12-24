@@ -1,0 +1,30 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.nums{display:grid;grid-template-columns:repeat(9,1fr);gap:.25em}
+.nb{width:1.95em;height:2.5em;border-radius:.45em;background:#fff;border:.1em solid var(--line);box-shadow:0 .15em 0 var(--line)}
+.nb>span{font-size:1.4em;font-weight:900}
+.nb.me{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:none}.nb.ai{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:none}
+.nb.w{outline:.18em solid var(--sun)}
+.hand{width:17.5em;background:#fff;border-radius:.8em;border:.12em solid var(--line);padding:.5em .8em;font-weight:800;font-size:1.1em;min-height:3.6em}
+.hand b{font-size:1.4em}
+.who{font-size:1.25em;font-weight:900;text-align:center;min-height:2.6em;line-height:1.3}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const MS=[2,7,6,9,5,1,4,3,8],LN=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const cellOf=n=>MS.indexOf(n);const winL=(b,p)=>LN.find(l=>l.every(i=>b[i]==p));
+function best(b,p){let bs=-2,bm=[];for(let i=0;i<9;i++){if(b[i])continue;b[i]=p;const s=winL(b,p)?1:b.every(x=>x)?0:-best(b,3-p)[0];b[i]=0;if(s>bs){bs=s;bm=[i]}else if(s==bs)bm.push(i)}return[bs,bm]}
+function start(lv,B){
+  J.units(20,22);const b=Array(9).fill(0);let turn=1,over=false;const smart=[.35,.75,1][lv];
+  const who=h('div',{class:'who'},'Bạn đi trước. Hãy chọn một số!'),hm=h('div',{class:'hand'}),ha=h('div',{class:'hand'});
+  const btn=[1,2,3,4,5,6,7,8,9].map(n=>h('button',{class:'nb',onclick:()=>{if(over||turn!=1||b[cellOf(n)])return;put(cellOf(n),1)}},h('span',null,n)));
+  function draw(){btn.forEach((e,i)=>{const v=b[cellOf(i+1)];e.classList.toggle('me',v==1);e.classList.toggle('ai',v==2)});
+    const list=p=>MS.filter((n,i)=>b[i]==p).sort((x,y)=>x-y);const f=(p,l)=>l+': <b style="color:var(--'+(p==1?'ok':'bad')+')">'+(list(p).join('  ')||'–')+'</b>';hm.innerHTML=f(1,'🙂 Số của bạn');ha.innerHTML=f(2,'🤖 Số của máy')}
+  function put(i,p){b[i]=p;J.sfx('click');draw();const w=winL(b,p);
+    if(w||b.every(x=>x)){over=true;if(w)w.forEach(i=>btn[MS[i]-1].classList.add('w'));const tri=w?w.map(i=>MS[i]).sort((x,y)=>x-y).join(' + ')+' = 15':'';const sec='<br><br><span class="mut">Bí mật: xếp 9 số vào ô vuông kỳ diệu 3×3 (tổng mỗi hàng 15) thì trò này chính là cờ ca-rô!</span>';
+      who.textContent=w?(p==1?'Bạn thắng: '+tri:'Máy thắng: '+tri):'Hòa!';
+      return setTimeout(()=>w&&p==1?J.win({stars:3,msg:'Bạn có '+tri+sec}):!w?J.win({title:'Hòa! 🤝',stars:lv==2?2:1,msg:'Không ai có ba số tổng bằng 15.'+sec}):J.lose({title:'Máy thắng 🤖',msg:'Máy có '+tri+'.<br>Mẹo: để ý chặn khi máy đã có hai số gần đủ 15.'}),900)}
+    turn=3-p;if(turn==2){who.textContent='🤖 Máy đang nghĩ…';setTimeout(()=>{const free=b.map((v,i)=>v?-1:i).filter(i=>i>=0);const m=Math.random()<smart?J.pick(best(b,2)[1]):J.pick(free);who.textContent='Máy chọn số '+MS[m]+'. Đến lượt bạn!';put(m,2)},800)}}
+  B.append(h('div',{class:'tip',html:'Ai có <b>3 số có tổng bằng 15</b> trước thì thắng'}),who,h('div',{class:'nums'},btn),hm,ha);draw();
+}
+J.init({id:'tong-15',title:'Tổng 15',icon:'🎯',levels:['Máy dễ','Máy vừa','Máy khó'],
+help:'<ul><li>Có 9 thẻ số từ 1 đến 9. Bạn và máy lần lượt chọn, mỗi lượt 1 thẻ. Thẻ đã chọn không chọn lại được.</li><li>Ai có trước <b>3 thẻ có tổng đúng bằng 15</b> thì thắng (được có nhiều hơn 3 thẻ, chỉ cần 3 thẻ trong số đó có tổng 15).</li><li>Ví dụ: 2 + 5 + 8 = 15, 1 + 6 + 8 = 15.</li><li>Nhớ chặn máy khi máy sắp đủ 15!</li></ul>',start});
+</script></body></html>

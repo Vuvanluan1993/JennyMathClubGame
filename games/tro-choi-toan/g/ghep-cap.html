@@ -1,0 +1,34 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:.4em}
+.cd{width:4.3em;height:4.3em;border-radius:.6em;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 .2em 0 rgba(0,0,0,.18);transition:transform .2s}
+.cd>span{font-size:1.45em;font-weight:800}
+.cd.up{background:#fff;color:var(--ink);border:.12em solid var(--pri);transform:rotateY(360deg)}
+.cd.done{background:var(--ok2);border:.12em solid var(--ok);color:var(--ink);box-shadow:none}
+.pie{width:2.3em;height:2.3em;display:block}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+const P1=[[1,2],[1,3],[2,3],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,6],[5,6],[1,8],[3,8],[5,8],[7,8]];
+const P2=[[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,8],[3,8],[5,8],[7,8],[1,10],[3,10],[7,10],[9,10],[1,20],[3,20],[1,25]];
+J.init({id:'ghep-cap',title:'Ghép cặp phân số',icon:'🃏',levels:['Hình','Phân số','Thập phân'],
+help:'<ul><li>Lật 2 thẻ mỗi lượt. Hai thẻ <b>có giá trị bằng nhau</b> thì ghép thành cặp.</li><li>Mức 1: hình tô màu ↔ phân số. Mức 2: hai phân số bằng nhau. Mức 3: phân số ↔ số thập phân hoặc phần trăm.</li><li>Ghép hết 8 cặp với càng ít lượt càng nhiều sao.</li></ul>',start});
+function pie(n,d){let s='<svg class="pie" viewBox="-52 -52 104 104">';for(let i=0;i<d;i++){const a=2*Math.PI*i/d-Math.PI/2,b=2*Math.PI*(i+1)/d-Math.PI/2;
+  s+=`<path d="M0 0L${48*Math.cos(a)} ${48*Math.sin(a)}A48 48 0 0 1 ${48*Math.cos(b)} ${48*Math.sin(b)}Z" fill="${i<n?'#FF8A3D':'#fff'}" stroke="#2B2540" stroke-width="3" stroke-linejoin="round"/>`}return s+'</svg>'}
+const vn=x=>String(Math.round(x*10000)/10000).replace('.',',');
+function start(lv,B){
+  J.units(19.5,21);
+  const fr=shuffle(lv==2?P2:P1).slice(0,8);const cards=[];
+  fr.forEach(([n,d],id)=>{let a=J.frac(n,d),b;
+    if(lv==0)b=pie(n,d);else if(lv==1){const k=rnd(2,5);b=J.frac(n*k,d*k)}else b=rnd(0,1)?vn(n/d):vn(n/d*100)+'%';
+    cards.push({id,html:a},{id,html:b})});
+  let open=[],tries=0,done=0,lock=false;
+  const grid=h('div',{class:'cards'},shuffle(cards).map(c=>{const e=h('button',{class:'cd'},h('span',null,'?'));c.e=e;
+    e.onclick=()=>{if(lock||c.up)return;c.up=true;e.classList.add('up');e.firstChild.innerHTML=c.html;J.sfx('click');open.push(c);
+      if(open.length<2)return;tries++;J.stat('Số lượt: '+tries);const[a,b]=open;open=[];
+      if(a.id==b.id){J.sfx('ok');a.e.classList.add('done');b.e.classList.add('done');done++;
+        if(done==8)setTimeout(()=>J.win({stars:tries<=13?3:tries<=19?2:1,msg:'Bạn ghép hết 8 cặp sau '+tries+' lượt.<br><span class="mut">≤ 13 lượt: 3 sao · ≤ 19 lượt: 2 sao</span>'}),500)}
+      else{lock=true;setTimeout(()=>{for(const x of[a,b]){x.up=false;x.e.classList.remove('up');x.e.firstChild.textContent='?'}lock=false},1000)}};
+    return e}));
+  B.append(grid);J.stat('Số lượt: 0');
+}
+</script></body></html>

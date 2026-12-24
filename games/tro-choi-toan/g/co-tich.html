@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.pb{display:grid;grid-template-columns:repeat(6,2.9em);grid-auto-rows:2.9em;gap:.2em}
+.pc{border-radius:.4em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;opacity:.6}
+.pc>span{font-size:1.15em}.pc.can{opacity:1;border-color:var(--pri);background:var(--pri2);box-shadow:0 .14em 0 var(--pri)}
+.pc.me{background:var(--ok);border-color:var(--ok);color:#fff;opacity:1}.pc.ai{background:var(--bad);border-color:var(--bad);color:#fff;opacity:1}.pc.w{outline:.2em solid var(--sun)}
+.fs{display:flex;gap:.25em}.fs span{width:1.85em;height:2.1em;border-radius:.4em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.05em}
+.fs span.on{background:var(--sun);border-color:#b98a00}.who{font-size:1.1em;font-weight:900;text-align:center;min-height:2.6em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const PR=[1,2,3,4,5,6,7,8,9,10,12,14,15,16,18,20,21,24,25,27,28,30,32,35,36,40,42,45,48,49,54,56,63,64,72,81];
+const LINES=[];for(let r=0;r<6;r++)for(let c=0;c<6;c++)for(const[dr,dc]of[[0,1],[1,0],[1,1],[1,-1]]){const l=[];for(let k=0;k<4;k++){const rr=r+dr*k,cc=c+dc*k;if(rr<0||rr>5||cc<0||cc>5)break;l.push(rr*6+cc)}if(l.length==4)LINES.push(l)}
+function start(lv,B){
+  J.units(20,27.8);const own=Array(36).fill(0);let f=[rnd(2,9),rnd(2,9)],turn=1,over=false;
+  const moves=()=>{const o=[];for(let k=0;k<2;k++)for(let x=1;x<=9;x++){if(x==f[k])continue;const nf=k?[f[0],x]:[x,f[1]],i=PR.indexOf(nf[0]*nf[1]);if(i>=0&&!own[i]&&!o.some(m=>m.i==i))o.push({i,nf})}return o};
+  const won=p=>LINES.find(l=>l.every(i=>own[i]==p));
+  const who=h('div',{class:'who'}),cells=PR.map((v,i)=>h('button',{class:'pc',onclick:()=>{if(over||turn!=1)return;const m=moves().find(m=>m.i==i);if(!m)return J.toast(own[i]?'Ô này có chủ rồi':'Không tạo được '+v+' khi chỉ đổi một thừa số','bad');play(m,1)}},h('span',null,v)));
+  const fs=h('div',{class:'fs'});
+  function draw(){const mv=turn==1&&!over?moves():[];cells.forEach((e,i)=>{e.classList.toggle('me',own[i]==1);e.classList.toggle('ai',own[i]==2);e.classList.toggle('can',mv.some(m=>m.i==i))});
+    fs.innerHTML='';for(let x=1;x<=9;x++)fs.append(h('span',{class:f.includes(x)?'on':''},x+(f[0]==x&&f[1]==x?'²':'')));J.stat('Hai thừa số: '+f[0]+' và '+f[1])}
+  function play(m,p){const old=f.slice();f=m.nf;own[m.i]=p;J.sfx('click');const w=won(p);who.innerHTML=(p==1?'Bạn':'Máy')+' đổi thành <b>'+f[0]+' × '+f[1]+' = '+PR[m.i]+'</b>'+(p==2?'. Đến lượt bạn!':'');
+    if(w){over=true;draw();w.forEach(i=>cells[i].classList.add('w'));return setTimeout(()=>p==1?J.win({stars:3,msg:'Bạn có 4 ô liên tiếp!'}):J.lose({title:'Máy thắng 🤖',msg:'Máy có 4 ô liên tiếp. Hãy để ý: sau nước của bạn, máy có thể tạo được những tích nào?'}),800)}
+    turn=3-p;draw();const mv=moves();if(!mv.length||own.every(x=>x)){over=true;return setTimeout(()=>J.win({title:'Hòa! 🤝',stars:1,msg:'Không còn nước đi.'}),600)}
+    if(turn==2){who.innerHTML+='<br>🤖 Máy đang nghĩ…';setTimeout(()=>ai(mv),900)}}
+  function val(i,p){let s=0;for(const l of LINES){if(!l.includes(i))continue;const a=l.filter(j=>own[j]==p).length,b=l.filter(j=>own[j]==3-p).length;if(!b)s+=(a+1)**2;if(!a&&b>=2)s+=b*b*1.5}return s}
+  function ai(mv){let best=null,bs=-1e9;for(const m of shuffle(mv)){let s=val(m.i,2);own[m.i]=2;if(won(2))s+=1e4;if(lv==2){const sf=f;f=m.nf;if(moves().some(x=>{own[x.i]=1;const w=won(1);own[x.i]=0;return w}))s-=500;f=sf}own[m.i]=0;if(lv==0)s=s*.3+Math.random()*12;if(s>bs){bs=s;best=m}}play(best,2)}
+  who.innerHTML='Bấm một ô viền tím để chiếm. Bạn chỉ được <b>đổi một trong hai thừa số</b>.';
+  B.append(h('div',{class:'tip',html:'Chiếm <b>4 ô liên tiếp</b> (ngang, dọc, chéo) để thắng'}),h('div',{class:'pb'},cells),fs,who);draw();
+}
+J.init({id:'co-tich',title:'Cờ tích số',icon:'♟️',levels:['Máy dễ','Máy vừa','Máy khó'],
+help:'<ul><li>Bảng gồm các <b>tích</b> của hai số từ 1 đến 9. Bên dưới là hai <b>thừa số</b> đang được chọn (ô vàng).</li><li>Đến lượt mình, bạn <b>đổi một trong hai thừa số</b> sang số khác, rồi chiếm ô có giá trị bằng tích mới. Chỉ cần bấm vào ô muốn chiếm (các ô viền tím là ô bạn tạo được).</li><li>Ai có <b>4 ô liên tiếp</b> trước thì thắng.</li><li>Nghĩ xa: nước của bạn để lại hai thừa số nào cho máy?</li></ul>',start});
+</script></body></html>

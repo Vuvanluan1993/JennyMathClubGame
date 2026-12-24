@@ -1,0 +1,35 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.road{width:18em;height:20em;flex:none;background:#3b3a52}
+.gate{position:absolute;height:2.4em;border-radius:.4em;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;border:.12em solid rgba(255,255,255,.7);transform:translateY(-50%)}
+.gate>span{font-size:1.35em;white-space:nowrap}.gate.g{background:rgba(58,156,232,.85)}.gate.b{background:rgba(229,72,77,.9)}.gate.boss{background:#7a1f2b;height:3.4em}
+.army{position:absolute;top:15.6em;width:3.6em;height:3.6em;margin-left:-1.8em;border-radius:50%;background:var(--sun);border:.18em solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;transition:left .12s;box-shadow:0 .2em .6em rgba(0,0,0,.4)}
+.army>span{font-size:1.4em}.lane{position:absolute;top:0;bottom:0;width:.1em;background:rgba(255,255,255,.25)}
+.ctl{display:flex;gap:1em}.ctl button{width:6em;height:2.6em;border-radius:.7em;background:var(--pri);color:#fff;font-size:1.3em;font-weight:900;box-shadow:0 .18em 0 rgba(0,0,0,.25)}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const mn=v=>String(v).replace('-','−');
+function mkOp(lv){const t=rnd(0,lv?5:4);if(t<2){const a=rnd(2,lv?15:9);return{t:'+ '+a,f:n=>n+a}}if(t==2){const a=rnd(2,lv?12:6);return{t:'− '+a,f:n=>n-a}}
+  if(t<5||lv<2){const k=lv&&rnd(0,2)==0?3:2;return{t:'× '+k,f:n=>n*k}}const a=rnd(2,4),b=rnd(2,5);return rnd(0,1)?{t:'+ '+a+' × '+b,f:n=>n+a*b}:{t:'× ('+(a+b)+' − '+b+')',f:n=>n*a}}
+function start(lv,B){
+  const L=lv==2?3:2,W=18;J.units(20,27);let N=lv==2?8:5,lane=0,over=false,row=0,best=N;const plan=[];
+  for(let i=0;i<10;i++){if(i==9){plan.push({boss:Math.max(5,Math.floor(best*.62))})}else if(i%3==2){const e=Math.max(1,Math.floor(best*rnd(25,45)/100));plan.push({enemy:e});best-=e}
+    else{let ops;do ops=[...Array(L)].map(()=>mkOp(lv));while(new Set(ops.map(o=>o.f(best))).size<L);plan.push({ops});best=Math.max(...ops.map(o=>o.f(best)))}}
+  const road=h('div',{class:'arena road'}),army=h('div',{class:'army'},h('span'));for(let i=1;i<L;i++)road.append(h('div',{class:'lane',style:{left:(W/L*i)+'em'}}));road.append(army);
+  let cur=null,y=0;const lx=i=>W/L*(i+.5);
+  const draw=()=>{army.style.left=lx(lane)+'em';army.firstChild.textContent=N;const sz=Math.min(5.2,3+Math.log10(Math.max(1,N))*1.1);army.style.width=army.style.height=sz+'em';army.style.marginLeft=-sz/2+'em';J.stat('Chặng '+Math.min(10,row+1)+'/10 · Quân: '+N)};
+  function next(){if(row>=plan.length)return;const p=plan[row];cur={p,els:[]};y=-1.5;
+    if(p.ops)p.ops.forEach((o,i)=>{const e=h('div',{class:'gate g',style:{left:(W/L*i+.25)+'em',width:(W/L-.5)+'em'}},h('span',null,o.t));road.append(e);cur.els.push(e)});
+    else{const e=h('div',{class:'gate '+(p.boss?'boss':'b'),style:{left:'.25em',width:(W-.5)+'em'}},h('span',null,p.boss?'👹 Trùm: '+p.boss:'👾 Địch: − '+p.enemy));road.append(e);cur.els.push(e)}}
+  const move=d=>{if(over)return;lane=Math.max(0,Math.min(L-1,lane+d));J.sfx('click');draw()};
+  J._kb=e=>{if(e.key=='ArrowLeft')move(-1);if(e.key=='ArrowRight')move(1)};J.swipe(road,d=>{if(d=='L')move(-1);if(d=='R')move(1)});
+  road.addEventListener('pointerdown',e=>{const r=road.getBoundingClientRect();const i=Math.floor((e.clientX-r.left)/r.width*L);if(i!=lane){lane=Math.max(0,Math.min(L-1,i));draw()}});
+  B.append(h('div',{class:'tip',html:'Chọn cổng để đội quân <b>đông nhất</b>, rồi đánh trùm!'}),road,h('div',{class:'ctl'},h('button',{onclick:()=>move(-1)},'◀'),h('button',{onclick:()=>move(1)},'▶')));draw();next();
+  J.loop(dt=>{if(over||!cur)return;y+=(3.6+row*.25)*dt;cur.els.forEach(e=>e.style.top=y+'em');
+    if(y>=15.2){const p=cur.p,old=N;cur.els.forEach(e=>e.remove());cur=null;
+      if(p.ops){N=p.ops[lane].f(N);J.sfx(N>old?'ok':'bad')}else if(p.enemy){N-=p.enemy;J.sfx('bad')}
+      J.float(road,(N>=old?'+':'−')+Math.abs(N-old),lx(lane),14.5,N>=old?'#7CFC9A':'#FF8A8A');draw();
+      if(p.boss){over=true;return setTimeout(()=>N>=p.boss?J.win({stars:N>=best*.9?3:N>=best*.7?2:1,msg:'Đội quân '+N+' người đã thắng trùm '+p.boss+'!<br><span class="mut">Chọn cổng tốt nhất thì được '+best+' quân.</span>'}):J.lose({title:'Trùm thắng 👹',msg:'Bạn chỉ có '+N+' quân, trùm mạnh '+p.boss+'.<br>Hãy so sánh kỹ các cổng: khi quân đông, × 2 lợi hơn + 9.'}),500)}
+      if(N<=0){over=true;return setTimeout(()=>J.lose({msg:'Đội quân đã hết người trước khi gặp trùm.'}),400)}
+      row++;next()}});
+}
+J.init({id:'doi-quan',title:'Đội quân số',icon:'🪖',levels:['2 cổng','Có × 3','3 cổng'],
+help:'<ul><li>Đội quân của bạn đang tiến lên. Các <b>cổng xanh</b> trôi xuống, mỗi cổng ghi một phép tính.</li><li>Di chuyển sang <b>trái/phải</b> (bấm nút, vuốt, hoặc bấm vào làn) để chui qua cổng có lợi nhất.</li><li>Cổng đỏ là quân địch: bạn bị trừ quân.</li><li>Cuối đường là <b>trùm</b>. Quân của bạn phải đông hơn trùm mới thắng.</li><li>Nghĩ nhanh: + 8 hay × 2 lợi hơn? Còn tùy bạn đang có bao nhiêu quân!</li></ul>',start});
+</script></body></html>

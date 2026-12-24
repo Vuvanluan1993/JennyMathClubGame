@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.ng{display:grid;gap:.06em}.cl{display:flex;align-items:center;justify-content:flex-end;gap:.28em;font-weight:700;color:var(--mut);padding-right:.25em}.cl.t{flex-direction:column;justify-content:flex-end;padding:0 0 .2em}
+.cl span{font-size:var(--cf);line-height:1}.cl.ok{color:var(--ok)}
+.nc{background:#fff;border:.07em solid var(--ink);display:flex;align-items:center;justify-content:center;color:var(--mut);font-weight:700}.nc.f{background:var(--ink)}.nc.x:after{content:"×";font-size:var(--cf)}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const runs=a=>{const r=[];let c=0;for(const v of a.concat(0)){if(v==1)c++;else if(c){r.push(c);c=0}}return r.length?r:[0]};
+function start(lv,B){
+  const n=[5,7,10][lv];J.units(20,23);let sol;do sol=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.58?1:0));while(sol.some(r=>!r.includes(1))||sol[0].map((_,c)=>sol.map(r=>r[c])).some(c=>!c.includes(1)));
+  const col=c=>sol.map(r=>r[c]),RC=sol.map(runs),CC=[...Array(n)].map((_,c)=>runs(col(c))),g=[...Array(n)].map(()=>Array(n).fill(0));let over=false;
+  const cw=n==10?4.6:3.4,cs=(19.2-cw)/n,grid=h('div',{class:'ng',style:{gridTemplateColumns:`${cw}em repeat(${n},${cs}em)`,gridTemplateRows:`${cw}em repeat(${n},${cs}em)`}});grid.style.setProperty('--cf',Math.min(1,cs*.62)+'em');
+  const rc=[],cc=[],cells=[];grid.append(h('div'));CC.forEach(c=>{const e=h('div',{class:'cl t'},c.map(x=>h('span',null,x)));cc.push(e);grid.append(e)});
+  for(let r=0;r<n;r++){const e=h('div',{class:'cl'},RC[r].map(x=>h('span',null,x)));rc.push(e);grid.append(e);for(let c=0;c<n;c++){const b=h('button',{class:'nc',onclick:()=>{if(over)return;g[r][c]=(g[r][c]+1)%3;J.sfx('click');draw()}});cells.push(b);grid.append(b)}}
+  function draw(){cells.forEach((b,i)=>{const v=g[i/n|0][i%n];b.classList.toggle('f',v==1);b.classList.toggle('x',v==2)});let all=true;
+    for(let i=0;i<n;i++){const a=String(runs(g[i].map(v=>v==1?1:0)))==String(RC[i]),b=String(runs(g.map(r=>r[i]==1?1:0)))==String(CC[i]);rc[i].classList.toggle('ok',a);cc[i].classList.toggle('ok',b);if(!a||!b)all=false}
+    if(all&&!over){over=true;const t=J.time,lim=[60,200,480][lv];J.win({stars:t<=lim?3:t<=lim*2?2:1,msg:'Bạn tô đúng bức hình '+n+'×'+n+' trong '+t+' giây.'})}}
+  B.append(h('div',{class:'tip'},'Bấm 1 lần: tô. Bấm 2 lần: đánh dấu ×'),grid);draw();J.startTimer();
+}
+J.init({id:'to-o',title:'Tô ô theo số',icon:'🖍️',levels:['5×5','7×7','10×10'],help:'<ul><li>Các số bên trái mỗi hàng và phía trên mỗi cột cho biết <b>độ dài các đoạn ô liền nhau cần tô</b>, theo đúng thứ tự.</li><li>Ví dụ "2 1": có một đoạn 2 ô, rồi cách ít nhất 1 ô trống, rồi một đoạn 1 ô.</li><li>Bấm ô một lần để tô, lần nữa để đánh dấu × (chắc chắn trống), lần nữa để xóa.</li><li>Số chuyển màu xanh khi hàng hoặc cột đó đã khớp.</li></ul>',start});
+</script></body></html>

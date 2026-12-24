@@ -1,0 +1,42 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+svg.ag{width:14em;height:12.5em}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:.5em}
+.cb{width:8.8em;height:2.8em;border-radius:.7em;background:#fff;border:.12em solid var(--line);box-shadow:0 .2em 0 var(--line)}
+.cb>span{font-size:1.2em;font-weight:800}
+.cb.ok{background:var(--ok);border-color:var(--ok);color:#fff}.cb.no{background:var(--bad);border-color:var(--bad);color:#fff}
+.ansr{font-size:1.4em;font-weight:900;display:flex;align-items:center;gap:.3em}
+.bx{min-width:3em;height:1.6em;border:.1em solid var(--pri);border-radius:.3em;background:var(--pri2);display:inline-flex;align-items:center;justify-content:center}
+.bx.ok{background:var(--ok);border-color:var(--ok);color:#fff}.bx.no{background:var(--bad);border-color:var(--bad);color:#fff}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=8,rad=d=>d*Math.PI/180;
+const P=(r,a)=>[r*Math.cos(rad(a)),-r*Math.sin(rad(a))];
+const ray=(a,r=42,x=0,y=0)=>{const[p,q]=P(r,a);return`<line x1="${x}" y1="${y}" x2="${x+p}" y2="${y+q}" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>`};
+const arc=(a0,a1,r,col='#5B4FE0')=>{const[x0,y0]=P(r,a0),[x1,y1]=P(r,a1);return`<path d="M${x0} ${y0}A${r} ${r} 0 ${a1-a0>180?1:0} 0 ${x1} ${y1}" fill="none" stroke="${col}" stroke-width="1.4"/>`};
+const lab=(a,r,t,col='#5B4FE0')=>{const[x,y]=P(r,a);return`<text x="${x}" y="${y+3}" font-size="8.5" font-weight="800" text-anchor="middle" fill="${col}">${t}</text>`};
+const wrap=s=>`<svg class="ag" viewBox="-50 -48 100 90">${s}</svg>`;
+function one(t,rot,sq){let s=ray(rot)+ray(rot+t);if(sq&&t==90){const[a,b]=P(8,rot),[c,d]=P(8,rot+90);s+=`<path d="M${a} ${b}L${a+c} ${b+d}L${c} ${d}" fill="none" stroke="#5B4FE0" stroke-width="1.4"/>`}else s+=arc(rot,rot+t,11);return wrap(`<g transform="translate(0 8)">${s}<circle r="1.8" fill="#2B2540"/></g>`)}
+function calc(){const t=rnd(0,2);
+  if(t==0){const a=rnd(6,29)*5;return{ans:180-a,q:'Hai góc kề bù. Tính góc <b>?</b>',svg:wrap(`<g transform="translate(0 12)"><line x1="-44" y1="0" x2="44" y2="0" stroke="#2B2540" stroke-width="1.6" stroke-linecap="round"/>${ray(a)}${arc(0,a,10)}${lab(a/2,19,a+'°')}${arc(a,180,13,'#E5484D')}${lab((a+180)/2,21,'?','#E5484D')}<circle r="1.8" fill="#2B2540"/></g>`)}}
+  if(t==1){const a=rnd(6,28)*5,opp=rnd(0,1);return{ans:opp?a:180-a,q:'Hai đường thẳng cắt nhau. Tính góc <b>?</b>',svg:wrap(`<g transform="translate(0 -3)">${ray(0)}${ray(180)}${ray(a)}${ray(a+180)}${arc(0,a,10)}${lab(a/2,19,a+'°')}${opp?arc(180,180+a,10,'#E5484D')+lab(180+a/2,19,'?','#E5484D'):arc(a,180,12,'#E5484D')+lab((a+180)/2,20,'?','#E5484D')}<circle r="1.8" fill="#2B2540"/></g>`)}}
+  let A,Bg,C;do{A=rnd(6,20)*5;Bg=rnd(6,20)*5;C=180-A-Bg}while(C<30);const b=70,hh=b*Math.sin(rad(A))*Math.sin(rad(Bg))/Math.sin(rad(C)),cx=hh/Math.tan(rad(A));const k=Math.min(1,62/hh,80/Math.max(b,cx,b-Math.min(0,cx)));
+  const pts=[[0,0],[b*k,0],[cx*k,-hh*k]],mx=(Math.min(...pts.map(p=>p[0]))+Math.max(...pts.map(p=>p[0])))/2,my=-hh*k/2;const g=pts.map(([x,y])=>[x-mx,y-my-3]);
+  const cen=[(g[0][0]+g[1][0]+g[2][0])/3,(g[0][1]+g[1][1]+g[2][1])/3];const L=(p,t,col)=>{const dx=cen[0]-p[0],dy=cen[1]-p[1],d=Math.hypot(dx,dy);return`<text x="${p[0]+dx/d*13}" y="${p[1]+dy/d*13+3}" font-size="8" font-weight="800" text-anchor="middle" fill="${col||'#5B4FE0'}">${t}</text>`};
+  const hide=rnd(0,2),vals=[A,Bg,C];return{ans:vals[hide],q:'Tính góc <b>?</b> của tam giác',svg:wrap(`<path d="M${g.map(p=>p.join(' ')).join('L')}Z" fill="#ECEAFF" stroke="#2B2540" stroke-width="1.6" stroke-linejoin="round"/>`+g.map((p,i)=>L(p,i==hide?'?':vals[i]+'°',i==hide?'#E5484D':0)).join(''))}}
+function start(lv,B){
+  J.units(20,lv==2?25:22);let round=0,life=3;const NAMES=['Góc nhọn','Góc vuông','Góc tù','Góc bẹt'];
+  const st=()=>J.stat('Câu '+(round+1)+'/'+ROUNDS+' · '+'❤️'.repeat(life)+'🤍'.repeat(3-life));
+  const after=ok=>{if(ok)J.sfx('ok');else{J.sfx('bad');life--}st();setTimeout(()=>{if(!life)return J.lose({msg:'Bạn đã hết ❤️ ở câu '+(round+1)+'.'});round++;round<ROUNDS?play():J.win({stars:life,msg:'Bạn trả lời xong '+ROUNDS+' câu, còn '+life+' ❤️.'})},ok?700:1800)};
+  function play(){B.innerHTML='';st();let lock=false;
+    if(lv<2){let t,opts,ans,q;if(lv==0){const k=J.pick([0,0,1,2,2,3]);t=[rnd(4,16)*5,90,rnd(20,34)*5,180][k];opts=NAMES;ans=NAMES[k];q='Đây là góc gì?'}
+      else{t=rnd(3,35)*5;const pos=rnd(0,3);let base=t-pos*25;while(base<5)base+=25;while(base+75>180)base-=25;opts=[0,1,2,3].map(i=>(base+i*25)+'°');ans=t+'°';q='Ước lượng: góc này khoảng bao nhiêu độ?'}
+      const bs=opts.map(o=>{const e=h('button',{class:'cb'},h('span',null,o));e.onclick=()=>{if(lock)return;lock=true;if(o==ans)e.classList.add('ok');else{e.classList.add('no');bs[opts.indexOf(ans)].classList.add('ok')}after(o==ans)};return e});
+      return B.append(h('div',{html:one(t,lv==0&&t!=180?rnd(0,3)*30-20:rnd(0,35)*10,lv==0)}),h('div',{class:'tip',style:{fontSize:'1.2em'}},q),h('div',{class:'ch'},bs))}
+    const Q=calc();let s='';const bx=h('span',{class:'bx'});
+    const key=c=>{if(lock)return;if(c=='✔'){if(!s)return;lock=true;const ok=+s==Q.ans;bx.classList.add(ok?'ok':'no');bx.textContent=Q.ans+'°';return after(ok)}s=c=='⌫'?s.slice(0,-1):s.length<3?s+c:s;bx.textContent=s?s+'°':''};
+    B.append(h('div',{html:Q.svg}),h('div',{class:'tip',style:{fontSize:'1.15em'},html:Q.q}),h('div',{class:'ansr'},'? = ',bx),h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫✔')))}
+  play();
+}
+J.init({id:'do-goc',title:'Góc và số đo',icon:'📏',levels:['Loại góc','Ước lượng','Tính góc'],
+help:'<ul><li><b>Loại góc:</b> nhọn (nhỏ hơn 90°), vuông (90°), tù (lớn hơn 90°), bẹt (180°).</li><li><b>Ước lượng:</b> chọn số đo gần đúng nhất của góc.</li><li><b>Tính góc:</b> dùng các tính chất: hai góc kề bù có tổng 180°, hai góc đối đỉnh bằng nhau, tổng ba góc của tam giác bằng 180°.</li><li>Bạn có 3 ❤️ cho 8 câu.</li></ul>',start});
+</script></body></html>

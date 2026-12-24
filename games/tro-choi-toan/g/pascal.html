@@ -1,0 +1,22 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.pr{display:flex;justify-content:center;gap:.12em;margin-bottom:.12em}.pc{width:var(--w);height:calc(var(--w)*.86);border:.09em solid var(--ink);border-radius:.3em;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+.pc>span{font-size:calc(var(--w)*.42)}.pc.e{background:var(--pri2);border-style:dashed}.pc.bad{background:var(--bad2)}.pc.hl{background:var(--sun)}.pad .key{min-width:0}.ex{display:flex;flex-wrap:wrap;gap:.4em;justify-content:center;font-size:.9em;width:19.5em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+function start(lv,B){
+  const n=[5,7,8][lv];J.units(20,27);const T=[];for(let r=0;r<n;r++){T[r]=[];for(let c=0;c<=r;c++)T[r][c]=c==0||c==r?1:T[r-1][c-1]+T[r-1][c]}
+  const inner=[];for(let r=2;r<n;r++)for(let c=1;c<r;c++)inner.push(r+'-'+c);const blank=new Set(lv==2?inner:shuffle(inner).slice(0,lv?10:5)),user={},els={};let sel=[...blank].sort((a,b)=>parseInt(a)-parseInt(b))[0],err=0,phase=0,seen=new Set();
+  const tri=h('div');tri.style.setProperty('--w',Math.min(2.9,19/n)+'em');const info=h('div',{class:'tip'},'Mỗi số bằng tổng hai số ngay phía trên nó'),zone=h('div',{style:{minHeight:'6em',display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center',gap:'.5em'}});
+  for(let r=0;r<n;r++){const row=h('div',{class:'pr'});for(let c=0;c<=r;c++){const k=r+'-'+c,b=blank.has(k),e=h('button',{class:'pc'+(b?' e':''),onclick:()=>{if(b&&!phase){sel=k;paint()}}},h('span',null,b?'':T[r][c]));els[k]=e;row.append(e)}tri.append(row)}
+  function paint(){for(const k in els)els[k].classList.toggle('cellsel',!phase&&k==sel)}
+  function key(c){if(phase)return;if(c=='✔'){if([...blank].some(k=>!user[k]))return J.toast('Hãy điền hết các ô trống');let bad=0;blank.forEach(k=>{const[r,cc]=k.split('-').map(Number),ok=+user[k]==T[r][cc];els[k].classList.toggle('bad',!ok);if(!ok)bad++});if(bad){err++;J.sfx('bad');return J.toast('Còn '+bad+' ô sai','bad')}return explore()}
+    let s=user[sel]||'';s=c=='⌫'?s.slice(0,-1):s.length<2?s+c:s;user[sel]=s;els[sel].firstChild.textContent=s;els[sel].classList.remove('bad');if(c!='⌫'&&s.length==String(T[sel.split('-')[0]][sel.split('-')[1]]).length){const nx=[...blank].find(k=>!user[k]);if(nx){sel=nx}}paint()}
+  function explore(){phase=1;J.sfx('ok');paint();for(const k in els)els[k].classList.remove('e');info.innerHTML='Đúng hết rồi! Giờ hãy <b>khám phá</b>: bấm thử các nút bên dưới';zone.innerHTML='';const say=h('div',{class:'tip mut',style:{minHeight:'2.6em'}});
+    const hl=(f,t,id)=>{for(const k in els){const[r,c]=k.split('-').map(Number);els[k].classList.toggle('hl',f(T[r][c],r,c))}say.innerHTML=t;seen.add(id);if(seen.size>=3)done.disabled=false};
+    const done=h('button',{class:'btn ok',disabled:'',onclick:()=>J.win({stars:3-err,msg:'Bạn đã hoàn thành và khám phá tam giác Pascal'+(err?', có '+err+' lần kiểm tra sai.':'!')})},'Hoàn thành');
+    zone.append(h('div',{class:'ex'},h('button',{class:'btn alt',onclick:()=>hl(v=>v%2==1,'Các số lẻ tạo thành hình tam giác lồng nhau!',1)},'Số lẻ'),h('button',{class:'btn alt',onclick:()=>hl(v=>v%3==0,'Các bội của 3 cũng xếp thành tam giác ngược.',2)},'Bội của 3'),
+      h('button',{class:'btn alt',onclick:()=>hl((v,r,c)=>c==1,'Đường chéo thứ hai là dãy 1, 2, 3, 4, …',3)},'Chéo 2'),h('button',{class:'btn alt',onclick:()=>hl((v,r,c)=>c==2,'Đường chéo thứ ba là các số tam giác: 1, 3, 6, 10, …',4)},'Chéo 3'),
+      h('button',{class:'btn alt',onclick:()=>hl((v,r)=>r==n-1,'Tổng hàng cuối = '+T[n-1].reduce((a,b)=>a+b)+' = 2<sup>'+(n-1)+'</sup>. Tổng mỗi hàng là một lũy thừa của 2!',5)},'Tổng hàng')),say,done)}
+  zone.append(h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫✔')));B.append(info,tri,zone);paint();
+}
+J.init({id:'pascal',title:'Tam giác Pascal',icon:'🔺',levels:['5 hàng','7 hàng','8 hàng'],help:'<ul><li>Trong tam giác Pascal, hai cạnh bên toàn số 1, còn <b>mỗi số ở giữa bằng tổng hai số ngay phía trên nó</b>.</li><li>Bước 1: điền các ô trống rồi bấm ✔.</li><li>Bước 2: khám phá! Bấm các nút để tô màu số lẻ, bội của 3, các đường chéo… và xem những quy luật ẩn bên trong.</li><li>Xem ít nhất 3 quy luật rồi bấm Hoàn thành.</li></ul>',start});
+</script></body></html>

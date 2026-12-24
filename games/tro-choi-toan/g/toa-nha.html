@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.sk{display:grid;gap:.1em}.sc{background:#fff;border:.08em solid var(--ink);display:flex;align-items:center;justify-content:center;font-weight:700}.sc>b{font-size:var(--fs)}.sc.g{background:var(--acc2)}.sc.dup>b{color:var(--bad)}.sc.hint{background:var(--ok2)}
+.cu{display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pri)}.cu>span{font-size:calc(var(--fs)*.7)}.pad .key{min-width:0}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const see=a=>{let m=0,c=0;for(const v of a)if(v>m){m=v;c++}return c};
+function latin(n){const b=shuffle([...Array(n).keys()].map(i=>i+1)),R=shuffle([...Array(n).keys()]),C=shuffle([...Array(n).keys()]);return R.map(r=>C.map(c=>b[(r+c)%n]))}
+function count(n,K,giv,lim){const g=[...Array(n)].map(()=>Array(n).fill(0));let cnt=0;
+  (function rec(i){if(cnt>=lim)return;if(i==n*n){for(let c=0;c<n;c++){const a=g.map(r=>r[c]);if(K.t[c]&&see(a)!=K.t[c])return;if(K.b[c]&&see(a.slice().reverse())!=K.b[c])return}cnt++;return}
+    const r=i/n|0,c=i%n;for(let v=1;v<=n;v++){if(giv[i]&&giv[i]!=v)continue;if(g[r].includes(v))continue;let ok=true;for(let k=0;k<r;k++)if(g[k][c]==v)ok=false;if(!ok)continue;g[r][c]=v;
+      if(c==n-1&&((K.l[r]&&see(g[r])!=K.l[r])||(K.r[r]&&see(g[r].slice().reverse())!=K.r[r]))){g[r][c]=0;continue}rec(i+1);g[r][c]=0}})(0);return cnt}
+function start(lv,B){
+  const n=lv==2?5:4,N=n*n;J.units(19.5,25);const S=latin(n),K={t:[],b:[],l:[],r:[]};for(let i=0;i<n;i++){const c=S.map(r=>r[i]);K.t[i]=see(c);K.b[i]=see(c.slice().reverse());K.l[i]=see(S[i]);K.r[i]=see(S[i].slice().reverse())}
+  const giv=Array(N).fill(0);if(lv==0)shuffle([...Array(N).keys()]).slice(0,3).forEach(i=>giv[i]=S[i/n|0][i%n]);
+  if(lv>0)for(const[s,i]of shuffle(['t','b','l','r'].flatMap(s=>[...Array(n).keys()].map(i=>[s,i])))){const o=K[s][i];K[s][i]=0;if(count(n,K,giv,2)!=1)K[s][i]=o}
+  const user=giv.slice(),els=[];let sel=user.indexOf(0),hints=0,over=false;const cs=17/(n+2),grid=h('div',{class:'sk',style:{gridTemplateColumns:`repeat(${n+2},${cs}em)`,gridAutoRows:cs+'em'}});grid.style.setProperty('--fs',cs*.55+'em');
+  const cu=v=>h('div',{class:'cu'},h('span',null,v||''));
+  for(let r=-1;r<=n;r++)for(let c=-1;c<=n;c++){if(r<0||r==n){grid.append(c<0||c==n?h('div'):cu(r<0?K.t[c]:K.b[c]));continue}if(c<0||c==n){grid.append(cu(c<0?K.l[r]:K.r[r]));continue}
+    const i=r*n+c,e=h('button',{class:'sc'+(giv[i]?' g':''),onclick:()=>{sel=i;paint()}},h('b'));els[i]=e;grid.append(e)}
+  function paint(){for(let i=0;i<N;i++){const e=els[i],r=i/n|0,c=i%n;e.firstChild.textContent=user[i]||'';let d=false;if(user[i])for(let k=0;k<n;k++){if(k!=c&&user[r*n+k]==user[i])d=true;if(k!=r&&user[k*n+c]==user[i])d=true}e.classList.toggle('dup',d);e.classList.toggle('cellsel',i==sel)}
+    if(!over&&user.every((v,i)=>v==S[i/n|0][i%n])){over=true;J.win({stars:3-hints,msg:'Thành phố '+n+'×'+n+' đã xây xong'+(hints?' với '+hints+' gợi ý.':'!')})}else if(!over&&user.every(v=>v))J.toast('Chưa đúng, hãy đếm lại số tòa nhìn thấy','bad')}
+  const key=k=>{if(over||giv[sel])return;if(k=='💡'){hints++;user[sel]=S[sel/n|0][sel%n];els[sel].classList.add('hint')}else user[sel]=k=='⌫'?0:+k;paint()};
+  const pad=J.numpad(key,[...Array(n).keys()].map(i=>i+1).join('')+'⌫💡');pad.style.gridTemplateColumns=`repeat(${n+2},1fr)`;
+  B.append(h('div',{class:'tip'},'Số ở mép = số tòa nhà nhìn thấy từ phía đó'),grid,h('div',{style:{width:'17.5em'}},pad));paint();J.startTimer();
+}
+J.init({id:'toa-nha',title:'Tòa nhà chọc trời',icon:'🏙️',levels:['4×4 dễ','4×4 khó','5×5'],help:'<ul><li>Mỗi ô là một tòa nhà cao từ 1 đến N tầng. <b>Mỗi hàng, mỗi cột không có hai tòa cùng chiều cao.</b></li><li>Số ở mép bảng cho biết đứng từ phía đó nhìn vào thì <b>thấy được bao nhiêu tòa</b>. Tòa cao che khuất các tòa thấp hơn đứng sau nó.</li><li>Ví dụ hàng 2 · 1 · 4 · 3 nhìn từ trái thấy 2 tòa (2 và 4), nhìn từ phải thấy 2 tòa (3 và 4).</li><li>💡 điền giúp ô đang chọn, mất 1 sao.</li></ul>',start});
+</script></body></html>

@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.db2{position:relative}.dt{position:absolute;width:.7em;height:.7em;margin:-.35em;border-radius:50%;background:var(--ink);z-index:3}
+.ed{position:absolute;z-index:2;border-radius:.2em;background:#D9D2C0}.ed.h{height:.5em;margin-top:-.25em}.ed.v{width:.5em;margin-left:-.25em}.ed.me{background:var(--pri)}.ed.ai{background:var(--acc)}.ed.last{box-shadow:0 0 0 .14em var(--sun)}
+.bx{position:absolute;display:flex;align-items:center;justify-content:center;font-weight:700}.bx.me{background:var(--pri2);color:var(--pri)}.bx.ai{background:var(--acc2);color:var(--acc)}.bx span{font-size:1.5em}
+.who{font-size:1.15em;font-weight:700;text-align:center;min-height:1.5em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+function start(lv,B){
+  const n=lv+2,S=15/n;J.units(20,22);const E={},own=Array(n*n).fill(0);let turn=1,over=false,last=null;const all=[];for(let r=0;r<=n;r++)for(let c=0;c<n;c++)all.push('h'+r+'_'+c);for(let r=0;r<n;r++)for(let c=0;c<=n;c++)all.push('v'+r+'_'+c);
+  const sides=(r,c)=>['h'+r+'_'+c,'h'+(r+1)+'_'+c,'v'+r+'_'+c,'v'+r+'_'+(c+1)],cnt=(r,c)=>sides(r,c).filter(k=>E[k]).length;
+  const boxesOf=k=>{const[r,c]=k.slice(1).split('_').map(Number),o=[];if(k[0]=='h'){if(r<n)o.push([r,c]);if(r>0)o.push([r-1,c])}else{if(c<n)o.push([r,c]);if(c>0)o.push([r,c-1])}return o};
+  const bd=h('div',{class:'db2',style:{width:15+'em',height:15+'em'}}),who=h('div',{class:'who'});const sc=()=>[own.filter(x=>x==1).length,own.filter(x=>x==2).length];
+  function draw(){bd.innerHTML='';for(let i=0;i<n*n;i++)if(own[i])bd.append(h('div',{class:'bx '+(own[i]==1?'me':'ai'),style:{left:(i%n)*S+'em',top:(i/n|0)*S+'em',width:S+'em',height:S+'em'}},h('span',null,own[i]==1?'B':'M')));
+    all.forEach(k=>{const[r,c]=k.slice(1).split('_').map(Number),hz=k[0]=='h';bd.append(h('button',{class:'ed '+k[0]+(E[k]?(E[k]==1?' me':' ai'):'')+(k==last?' last':''),style:hz?{left:c*S+'em',top:r*S+'em',width:S+'em'}:{left:c*S+'em',top:r*S+'em',height:S+'em'},onclick:()=>{if(over||turn!=1||E[k])return;play(k,1)}}))});
+    for(let r=0;r<=n;r++)for(let c=0;c<=n;c++)bd.append(h('div',{class:'dt',style:{left:c*S+'em',top:r*S+'em'}}));const[a,b]=sc();J.stat('Bạn '+a+' – '+b+' Máy')}
+  function play(k,p){E[k]=p;last=k;J.sfx('click');let got=0;boxesOf(k).forEach(([r,c])=>{if(cnt(r,c)==4&&!own[r*n+c]){own[r*n+c]=p;got++}});if(got)J.sfx('ok');
+    if(own.every(x=>x)){over=true;draw();const[a,b]=sc();return setTimeout(()=>a>b?J.win({stars:a-b>=n?3:2,msg:'Bạn chiếm '+a+' ô, máy '+b+' ô.'}):a==b?J.win({title:'Hòa! 🤝',stars:1,msg:'Mỗi bên '+a+' ô.'}):J.lose({title:'Máy thắng 🤖',msg:'Máy '+b+' ô, bạn '+a+' ô. Mẹo: tránh vẽ cạnh thứ ba của một ô, vì máy sẽ vẽ cạnh thứ tư và chiếm ô đó.'}),500)}
+    if(!got)turn=3-p;draw();who.textContent=turn==1?(got?'Chiếm được ô! Bạn đi tiếp':'Lượt của bạn'):'Máy đang nghĩ…';if(turn==2)setTimeout(ai,650)}
+  function ai(){if(over)return;const free=shuffle(all.filter(k=>!E[k]));const win=free.filter(k=>boxesOf(k).some(([r,c])=>cnt(r,c)==3));let k;
+    if(win.length&&(lv>0||Math.random()<.7))k=win[0];else{const safe=free.filter(x=>!boxesOf(x).some(([r,c])=>cnt(r,c)==2));if(safe.length&&(lv>0||Math.random()<.6))k=safe[0];
+      else if(lv==2){let bs=99;for(const x of free){E[x]=9;const tk=[];let g=0,ch=true;while(ch){ch=false;for(const y of all)if(!E[y]&&boxesOf(y).some(([r,c])=>cnt(r,c)==3)){E[y]=9;tk.push(y);g++;ch=true}}tk.forEach(y=>delete E[y]);delete E[x];if(g<bs){bs=g;k=x}}}else k=free[0]}
+    play(k,2)}
+  B.append(h('div',{class:'tip',html:'Vẽ cạnh thứ tư của một ô để <b>chiếm ô</b> và được đi tiếp'}),who,bd);who.textContent='Bạn đi trước: bấm vào một cạnh';draw();
+}
+J.init({id:'noi-diem',title:'Nối điểm chiếm ô',icon:'🔲',levels:['2×2','3×3','4×4'],help:'<ul><li>Bạn và máy lần lượt <b>vẽ một cạnh</b> nối hai chấm cạnh nhau.</li><li>Ai vẽ <b>cạnh thứ tư</b> khép kín một ô vuông thì <b>chiếm ô đó</b> và được vẽ tiếp một cạnh nữa.</li><li>Khi mọi ô đã có chủ, ai nhiều ô hơn thì thắng.</li><li>Bí quyết: đếm xem còn bao nhiêu nước "an toàn" trước khi có người buộc phải cho đối phương ăn ô.</li></ul>',start});
+</script></body></html>

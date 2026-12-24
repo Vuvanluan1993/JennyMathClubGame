@@ -1,0 +1,41 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.mz{display:grid;gap:.25em}
+.mcell{width:3em;height:3em;border-radius:.45em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;position:relative}
+.mcell>span{font-size:1.05em;white-space:nowrap}
+.sm .mcell>span{font-size:.8em}
+.mcell.v{background:var(--ok2);border-color:var(--ok)}
+.mcell.me{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:0 0 0 .14em var(--ok2)}
+.mcell.x{background:var(--bad2);border-color:var(--bad);color:var(--bad)}
+.mcell.goal{border-color:var(--acc);border-width:.16em}
+.mcell.goal:after{content:"⭐";position:absolute;top:-.5em;right:-.4em;font-size:.9em}
+.rule{font-size:1.2em;font-weight:900;text-align:center;line-height:1.25}.rule b{color:var(--pri)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=3,N=6;
+const numRule=(t,f,lo,hi)=>()=>{const all=[];for(let i=lo;i<=hi;i++)all.push(i);const g=all.filter(f),b=all.filter(x=>!f(x));return{t,good:()=>J.pick(g),bad:()=>J.pick(b)}};
+const exprRule=()=>{const T=J.pick([12,18,24,36]);const mk=v=>{const t=rnd(0,3);if(t==0){const ds=[];for(let d=2;d<v;d++)if(v%d==0)ds.push(d);if(ds.length){const d=J.pick(ds);return d+'×'+v/d}}if(t==1){const a=rnd(1,v-1);return a+'+'+(v-a)}if(t==2){const a=rnd(2,5);return v*a+':'+a}const a=rnd(1,20);return(v+a)+'−'+a};
+  return{t:'các phép tính có kết quả bằng <b>'+T+'</b>',good:()=>mk(T),bad:()=>mk(T+J.pick([-4,-3,-2,-1,1,2,3,4,6]))}};
+const fracRule=()=>{const[n,d]=J.pick([[1,2],[1,3],[2,3],[3,4]]);return{t:'các phân số bằng <b>'+J.frac(n,d)+'</b>',good:()=>{const k=rnd(2,9);return J.frac(n*k,d*k)},bad:()=>{for(;;){const b=rnd(3,30),a=rnd(1,b-1);if(a*d!=b*n)return J.frac(a,b)}}}};
+const negRule=()=>({t:'các phép tính có kết quả là <b>số âm</b>',good:()=>{const a=rnd(1,9),b=rnd(a+1,15);return rnd(0,1)?a+'−'+b:'−'+b+'+'+a},bad:()=>{const a=rnd(1,9),b=rnd(a,15);return rnd(0,1)?b+'−'+a:'−'+a+'+'+b}});
+const RULES=[[numRule('các <b>bội của 3</b>',n=>n%3==0,2,60),numRule('các <b>bội của 4</b>',n=>n%4==0,2,80),numRule('các <b>số chẵn</b>',n=>n%2==0,1,99),numRule('các <b>bội của 5</b>',n=>n%5==0,2,99),numRule('các số <b>lớn hơn 50</b>',n=>n>50,10,99)],
+ [numRule('các <b>số nguyên tố</b>',J.isPrime,2,70),numRule('các <b>ước của 72</b>',n=>72%n==0,1,40),numRule('các số <b>chia hết cho 9</b>',n=>n%9==0,100,500),numRule('các <b>bội của 7</b>',n=>n%7==0,7,140),numRule('các số <b>chia hết cho 6</b>',n=>n%6==0,50,300)],
+ [exprRule,fracRule,negRule,exprRule]];
+function path(){for(;;){const seen=new Set([0]),p=[0];let c=0;while(c!=N*N-1){const r=c/N|0,q=c%N,o=[];if(r<N-1)o.push(c+N,c+N);if(q<N-1)o.push(c+1,c+1);if(r>0)o.push(c-N);if(q>0)o.push(c-1);
+    const ok=o.filter(x=>!seen.has(x)&&[x-N,x+N,x%N?x-1:-1,x%N<N-1?x+1:-1].filter(y=>y!=c&&seen.has(y)).length==0);if(!ok.length)break;c=J.pick(ok);seen.add(c);p.push(c)}
+  if(c==N*N-1&&p.length>=13)return new Set(p)}}
+function start(lv,B){
+  J.units(20,25.5);let round=0,life=3;const rules=shuffle(RULES[lv]);
+  const st=()=>J.stat('Mê cung '+(round+1)+'/'+ROUNDS+' · '+'❤️'.repeat(life)+'🤍'.repeat(3-life));
+  function play(){B.innerHTML='';const R=rules[round%rules.length](),P=path(),good=[],val=[];let me=0,lock=false;const used=new Set();
+    for(let i=0;i<N*N;i++){const g=P.has(i)||rnd(0,9)==0;good.push(g);let v,t=0;do v=g?R.good():R.bad();while(used.has(String(v))&&t++<30);used.add(String(v));val.push(v)}
+    const cells=val.map((v,i)=>h('button',{class:'mcell'+(i==0?' v me':'')+(i==N*N-1?' goal':''),onclick:()=>tap(i)},h('span',{html:String(v)})));
+    function tap(i){if(lock||!life||i==me)return;const d=Math.abs(i-me);if(!(d==N||(d==1&&(i/N|0)==(me/N|0))))return J.toast('Chỉ đi sang ô ngay bên cạnh');
+      if(!good[i]){cells[i].classList.add('x','shake');life--;J.sfx('bad');st();if(!life)setTimeout(()=>J.lose({msg:'Bạn đã hết ❤️. Đường đi đúng chỉ qua '+R.t+'.'}),600);return}
+      cells[me].classList.remove('me');me=i;cells[i].classList.add('v','me');J.sfx('click');
+      if(i==N*N-1){lock=true;J.sfx('ok');round++;setTimeout(()=>round<ROUNDS?play():J.win({stars:life,msg:'Bạn thoát khỏi '+ROUNDS+' mê cung, còn '+life+' ❤️.'}),800)}}
+    B.append(h('div',{class:'rule',html:'Đi tới ⭐, chỉ bước qua '+R.t}),h('div',{class:'mz'+(lv==2?' sm':''),style:{gridTemplateColumns:`repeat(${N},1fr)`}},cells),h('div',{class:'tip mut'},'Bắt đầu ở ô xanh góc trên. Đi ngang hoặc dọc.'));st()}
+  play();
+}
+J.init({id:'me-cung',title:'Mê cung số',icon:'🧭',
+help:'<ul><li>Bạn đứng ở ô xanh góc trên bên trái. Hãy đi tới ô ⭐ ở góc dưới bên phải.</li><li>Mỗi bước đi sang một ô <b>ngay bên cạnh</b> (ngang hoặc dọc).</li><li>Chỉ được bước vào các ô <b>đúng yêu cầu</b> ghi ở trên. Bước sai mất 1 ❤️.</li><li>Bạn có 3 ❤️ cho 3 mê cung.</li></ul>',start});
+</script></body></html>

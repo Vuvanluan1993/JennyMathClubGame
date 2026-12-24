@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.sv{display:grid;gap:.18em}
+.n{width:var(--cs);height:var(--cs);border-radius:.3em;background:#fff;border:.08em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;transition:background .2s}
+.n>span{font-size:calc(var(--cs)*.44)}.n.x{color:#fff;opacity:.55}.n.x>span{text-decoration:line-through}
+.n.p{background:var(--ok);border-color:var(--ok);color:#fff;border-radius:50%}
+.msg2{font-size:1.1em;font-weight:800;text-align:center;line-height:1.3;min-height:2.7em;width:17.5em}</style></head><body><script src="../assets/common.js"></script><script>
+const {h}=J;const PC={2:'#3A9CE8',3:'#FF8A3D',5:'#B14FE0',7:'#E5484D'};
+function start(lv,B){
+  const N=[30,60,100][lv],cols=[6,10,10][lv];J.units(20,lv==0?22:lv==1?19.5:26);const by=Array(N+1).fill(0),cells=[];let err=0,busy=false,over=false;by[1]=1;
+  const msg=h('div',{class:'msg2',html:'Số 1 không phải số nguyên tố.<br>Hãy bấm <b>số nhỏ nhất chưa bị gạch</b>!'});
+  const grid=h('div',{class:'sv',style:{gridTemplateColumns:`repeat(${cols},1fr)`}});grid.style.setProperty('--cs',Math.min(2.9,19/cols-.18)+'em');
+  for(let i=1;i<=N;i++){const e=h('button',{class:'n',onclick:()=>tap(i)},h('span',null,i));cells[i]=e;grid.append(e)}
+  cells[1].classList.add('x');cells[1].style.background='#9a94ad';
+  const next=()=>{for(let i=2;i<=N;i++)if(!by[i])return i};
+  function tap(i){if(busy||over)return;const p=next();if(i!=p){err++;J.sfx('bad');return J.toast(by[i]>1?i+' đã bị gạch vì là bội của '+by[i]:by[i]<0?i+' đã được khoanh rồi':i+' chưa phải số nhỏ nhất chưa bị gạch','bad')}
+    by[p]=-1;cells[p].classList.add('p');J.sfx('ok');const ms=[];for(let m=2*p;m<=N;m+=p)if(!by[m]){by[m]=p;ms.push(m)}busy=true;msg.innerHTML='<b>'+p+'</b> là số nguyên tố. Gạch các bội của '+p+': '+(ms.length?ms.slice(0,6).join(', ')+(ms.length>6?', …':''):'(đã bị gạch hết)');
+    ms.forEach((m,k)=>setTimeout(()=>{cells[m].classList.add('x');cells[m].style.background=PC[p]||'#7A7390'},60+k*(700/ms.length)));
+    setTimeout(()=>{busy=false;const q=next();if(q*q>N){over=true;let c=0;for(let j=2;j<=N;j++)if(by[j]<=0){by[j]=-1;cells[j].classList.add('p');c++}
+        msg.innerHTML='Vì '+q+' × '+q+' = '+q*q+' &gt; '+N+' nên mọi số còn lại đều là <b>số nguyên tố</b>!';setTimeout(()=>J.win({stars:err==0?3:err<=2?2:1,msg:'Từ 1 đến '+N+' có <b>'+c+' số nguyên tố</b>.'+(err?' Bạn bấm nhầm '+err+' lần.':'')}),1800)}
+      else msg.innerHTML+='<br>Tiếp: bấm số nhỏ nhất chưa bị gạch!'},900)}
+  B.append(h('div',{class:'tip'},'Sàng Eratosthenes: tìm các số nguyên tố'),grid,msg);J.stat('1 → '+N);
+}
+J.init({id:'sang-so',title:'Sàng số nguyên tố',icon:'🪄',levels:['Đến 30','Đến 60','Đến 100'],
+help:'<ul><li>Đây là <b>sàng Eratosthenes</b>, cách tìm số nguyên tố từ hơn 2000 năm trước.</li><li>Mỗi bước, bấm vào <b>số nhỏ nhất chưa bị gạch</b>. Đó là một số nguyên tố, nó được khoanh tròn.</li><li>Máy sẽ gạch hết các bội của số đó (vì chúng là hợp số).</li><li>Lặp lại cho đến khi mọi số còn lại đều là số nguyên tố.</li></ul>',start});
+</script></body></html>

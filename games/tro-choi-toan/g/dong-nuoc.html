@@ -1,0 +1,45 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.jugs{display:flex;align-items:flex-end;justify-content:center;gap:1.6em;height:12.5em}
+.jw{display:flex;flex-direction:column;align-items:center;gap:.2em;cursor:pointer}
+.jug{width:4.6em;border:.22em solid var(--ink);border-top:0;border-radius:0 0 .7em .7em;position:relative;background:#fff;overflow:hidden}
+.jug .w{position:absolute;left:0;right:0;bottom:0;background:#5BB8F5;transition:height .35s}
+.jug b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1.7em;font-weight:900}
+.jw.sel .jug{border-color:var(--acc);box-shadow:0 0 0 .2em var(--acc2)}
+.jw.hit .jug{border-color:var(--ok)}
+.cap{font-weight:800;font-size:.95em}
+.goal{font-size:1.35em;font-weight:900;text-align:center;line-height:1.25}.goal b{color:var(--pri)}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;
+J.init({id:'dong-nuoc',title:'Đong nước',icon:'🫗',levels:['Dễ','Khó','3 bình'],
+help:'<ul><li>Mục tiêu: có <b>đúng số lít yêu cầu</b> trong một bình bất kỳ. Bình không có vạch chia.</li><li>Bấm chọn một bình, rồi: <b>Đổ đầy</b> từ vòi, <b>Đổ bỏ</b> hết, hoặc bấm vào <b>bình khác</b> để rót sang (rót đến khi bình kia đầy hoặc bình này hết).</li><li>Mức 3 bình: không có vòi nước, chỉ rót qua lại.</li><li>Càng ít bước càng nhiều sao.</li></ul>',start});
+function bfs(caps,init,tap,t){const key=s=>s.join(','),seen=new Map([[key(init),0]]),q=[init];
+  while(q.length){const s=q.shift(),d=seen.get(key(s));if(s.includes(t))return d;const nx=[];
+    for(let i=0;i<s.length;i++){if(tap){if(s[i]<caps[i]){const z=s.slice();z[i]=caps[i];nx.push(z)}if(s[i]>0){const z=s.slice();z[i]=0;nx.push(z)}}
+      for(let j=0;j<s.length;j++)if(i!=j&&s[i]>0&&s[j]<caps[j]){const m=Math.min(s[i],caps[j]-s[j]),z=s.slice();z[i]-=m;z[j]+=m;nx.push(z)}}
+    for(const z of nx)if(!seen.has(key(z))){seen.set(key(z),d+1);q.push(z)}}
+  return -1}
+function gen(lv){for(;;){let caps,init,tap=lv<2;
+  if(lv<2){const lo=lv?3:2,hi=lv?12:8;caps=[rnd(lo,hi),rnd(lo,hi)];if(caps[0]==caps[1])continue;init=[0,0]}
+  else{const b=rnd(3,9),c=rnd(2,8);if(b<=c||J.gcd(b,c)!=1||b+c>14)continue;caps=[b+c,b,c];init=[b+c,0,0]}
+  const t=rnd(1,Math.max(...caps)-1);if(caps.includes(t))continue;const d=bfs(caps,init,tap,t);
+  if(lv==0?(d>=2&&d<=4):lv==1?(d>=5&&d<=8):(d>=5&&d<=9))return{caps,init,tap,t,opt:d}}}
+function start(lv,B){
+  J.units(20,22);const P=gen(lv);let s=P.init.slice(),sel=-1,steps=0,over=false;const mx=Math.max(...P.caps);
+  const jw=P.caps.map((c,i)=>{const w=h('div',{class:'w'}),b=h('b');
+    const e=h('div',{class:'jw',onclick:()=>tap(i)},h('div',{class:'cap'},'Bình '+c+' lít'),h('div',{class:'jug',style:{height:Math.max(2.6,c/mx*9.5)+'em'}},w,b));e.w=w;e.b=b;return e});
+  const info=h('div',{class:'tip mut'});
+  function draw(){jw.forEach((e,i)=>{e.w.style.height=(s[i]/P.caps[i]*100)+'%';e.b.textContent=s[i];e.classList.toggle('sel',i==sel);e.classList.toggle('hit',s[i]==P.t)});
+    J.stat('Số bước: '+steps);info.textContent=sel<0?'Hãy chọn một bình':'Đã chọn bình '+P.caps[sel]+' lít';bF.disabled=bE.disabled=sel<0}
+  function done(){steps++;J.sfx('click');sel=-1;draw();
+    if(s.includes(P.t)){over=true;setTimeout(()=>J.win({stars:steps<=P.opt?3:steps<=P.opt+3?2:1,msg:'Bạn đong được '+P.t+' lít sau '+steps+' bước.<br><span class="mut">Cách ít nhất: '+P.opt+' bước</span>'}),600)}}
+  function tap(i){if(over)return;if(sel<0){sel=i;return draw()}if(sel==i){sel=-1;return draw()}
+    const m=Math.min(s[sel],P.caps[i]-s[i]);if(!m){J.toast(s[sel]?'Bình kia đã đầy':'Bình đang chọn không có nước','bad');sel=i;return draw()}
+    s[sel]-=m;s[i]+=m;done()}
+  const bF=h('button',{class:'btn',onclick:()=>{if(over||sel<0)return;if(s[sel]==P.caps[sel])return J.toast('Bình đã đầy rồi');s[sel]=P.caps[sel];done()}},'🚰 Đổ đầy');
+  const bE=h('button',{class:'btn acc',onclick:()=>{if(over||sel<0)return;if(!s[sel])return J.toast('Bình đang rỗng');s[sel]=0;done()}},'🕳️ Đổ bỏ');
+  B.append(h('div',{class:'goal',html:'Hãy đong đúng <b>'+P.t+' lít</b> nước'},),h('div',{class:'jugs'},jw),info,
+    h('div',{class:'row',style:{fontSize:'.76em'}},P.tap?[bF,bE]:null,h('button',{class:'btn alt',onclick:()=>{if(over)return;s=P.init.slice();steps=0;sel=-1;draw()}},'↺ Làm lại')));
+  draw();
+}
+</script></body></html>

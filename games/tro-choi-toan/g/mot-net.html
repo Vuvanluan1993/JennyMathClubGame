@@ -1,0 +1,27 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>svg.net{width:18em;height:var(--hh);touch-action:none}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;
+function gen(lv){const C=lv==2?4:3,R=3,want=[rnd(6,7),rnd(9,11),rnd(14,16)][lv];const id=(r,c)=>r*C+c;const cand=[];
+  for(let r=0;r<R;r++)for(let c=0;c<C;c++){if(c<C-1)cand.push([id(r,c),id(r,c+1)]);if(r<R-1)cand.push([id(r,c),id(r+1,c)]);if(r<R-1&&c<C-1)cand.push(rnd(0,1)?[id(r,c),id(r+1,c+1)]:[id(r,c+1),id(r+1,c)])}
+  for(;;){const used=new Set();let cur=rnd(0,R*C-1);const E=[];while(E.length<want){const o=cand.map((e,i)=>i).filter(i=>!used.has(i)&&cand[i].includes(cur));if(!o.length)break;const i=J.pick(o);used.add(i);E.push(cand[i]);cur=cand[i][0]==cur?cand[i][1]:cand[i][0]}
+    if(E.length<want)continue;const deg={};E.forEach(([a,b])=>{deg[a]=(deg[a]||0)+1;deg[b]=(deg[b]||0)+1});const odd=Object.values(deg).filter(d=>d%2).length;if(lv>0&&odd!=2)continue;return{C,R,E,nodes:Object.keys(deg).map(Number)}}}
+function start(lv,B){
+  const G=gen(lv);J.units(20,23);let cur=-1,path=[],used=[],fails=0,over=false;const S=40,X=n=>(n%G.C)*S,Y=n=>(n/G.C|0)*S,W=(G.C-1)*S,H=(G.R-1)*S;
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','net');svg.setAttribute('viewBox',`-18 -18 ${W+36} ${H+36}`);svg.style.setProperty('--hh',(18*(H+36)/(W+36))+'em');
+  const info=h('div',{class:'tip mut'},'Chọn một điểm để bắt đầu');
+  function draw(){let s='';G.E.forEach(([a,b],i)=>{s+=`<line x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke="${used.includes(i)?'#FF8A3D':'#C9C2B2'}" stroke-width="${used.includes(i)?5:4}" stroke-linecap="round"/>`});
+    G.nodes.forEach(n=>{s+=`<circle cx="${X(n)}" cy="${Y(n)}" r="${n==cur?9:7}" fill="${n==cur?'#5B4FE0':'#fff'}" stroke="#2B2540" stroke-width="2.2"/>`});svg.innerHTML=s;J.stat('Đã vẽ '+used.length+'/'+G.E.length+' nét')}
+  svg.addEventListener('pointerdown',e=>{if(over)return;const r=svg.getBoundingClientRect(),k=(W+36)/r.width,px=(e.clientX-r.left)*k-18,py=(e.clientY-r.top)*k-18;
+    const n=G.nodes.find(n=>Math.hypot(X(n)-px,Y(n)-py)<15);if(n==null)return;
+    if(cur<0){cur=n;path=[n];J.sfx('click');info.textContent='Bấm điểm tiếp theo để vẽ nét';return draw()}if(n==cur)return;
+    const i=G.E.findIndex(([a,b],i)=>!used.includes(i)&&((a==cur&&b==n)||(b==cur&&a==n)));if(i<0)return J.toast(G.E.some(([a,b])=>(a==cur&&b==n)||(b==cur&&a==n))?'Nét này vẽ rồi!':'Không có nét nối hai điểm này','bad');
+    used.push(i);cur=n;path.push(n);J.sfx('click');draw();
+    if(used.length==G.E.length){over=true;return setTimeout(()=>J.win({stars:fails==0?3:fails<=2?2:1,msg:'Bạn vẽ được hình bằng một nét'+(fails?' sau '+fails+' lần làm lại.':' ngay lần đầu!')+'<br><span class="mut">Mẹo: nếu có điểm nối với số lẻ nét, hãy bắt đầu từ điểm đó.</span>'}),400)}
+    if(!G.E.some(([a,b],i)=>!used.includes(i)&&(a==cur||b==cur))){info.className='tip';info.innerHTML='😵 Bị kẹt rồi! Bấm <b>Làm lại</b> hoặc <b>Lùi</b>.';J.sfx('bad')}});
+  const reset=()=>{if(over||cur<0)return;fails++;cur=-1;path=[];used=[];info.className='tip mut';info.textContent='Chọn một điểm để bắt đầu';draw()};
+  const undo=()=>{if(over||!used.length)return;used.pop();path.pop();cur=path[path.length-1];info.className='tip mut';info.textContent='Bấm điểm tiếp theo để vẽ nét';draw()};
+  B.append(h('div',{class:'tip'},'Vẽ hết các nét bằng MỘT nét bút, không vẽ lại nét nào'),svg,info,h('div',{class:'row',style:{fontSize:'1.1em'}},h('button',{class:'btn alt',onclick:undo},'↶ Lùi'),h('button',{class:'btn acc',onclick:reset},'↺ Làm lại')));draw();
+}
+J.init({id:'mot-net',title:'Vẽ một nét',icon:'✏️',
+help:'<ul><li>Hãy vẽ hết tất cả các đoạn thẳng của hình bằng <b>một nét bút</b>: không nhấc bút, không vẽ lại đoạn nào.</li><li>Bấm một điểm để đặt bút, rồi bấm lần lượt các điểm kế tiếp.</li><li>Được đi qua một điểm nhiều lần.</li><li>Bí quyết của Euler: đếm số nét tại mỗi điểm. Điểm có số nét <b>lẻ</b> phải là điểm đầu hoặc điểm cuối.</li></ul>',start});
+</script></body></html>

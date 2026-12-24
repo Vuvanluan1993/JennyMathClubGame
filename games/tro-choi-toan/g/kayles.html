@@ -1,0 +1,18 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.pins{display:flex;gap:.18em;justify-content:center;align-items:flex-end;height:5em;width:19.5em}.pn{width:var(--pw);height:4em;border-radius:45% 45% 20% 20%/60% 60% 12% 12%;background:#fff;border:.12em solid var(--ink);position:relative}
+.pn:before{content:"";position:absolute;left:12%;right:12%;top:22%;height:.3em;background:var(--acc)}.pn.sel{background:var(--sun);transform:translateY(-.5em)}.pn.gone{visibility:hidden}
+.who{font-size:1.1em;font-weight:700;text-align:center;min-height:2.7em;line-height:1.3}</style></head><body><script src="../assets/common.js"></script><script src="../assets/dothi.js"></script><script>
+const {h,rnd}=J;const GR=[0];for(let n=1;n<=20;n++){const s=new Set();for(let k=1;k<=2;k++)for(let a=0;a+k<=n;a++)s.add(GR[a]^GR[n-a-k]);let m=0;while(s.has(m))m++;GR[n]=m}
+function start(lv,B){
+  const N=[7,10,14][lv],smart=[.5,.85,1][lv];J.units(20,19);const up=Array(N).fill(1);let sel=[],turn=1,over=false;const who=h('div',{class:'who'},'Bạn đi trước. Chọn 1 ky, hoặc 2 ky đứng sát nhau'),row=h('div',{class:'pins'});row.style.setProperty('--pw',Math.min(2,18/N-.18)+'em');
+  const pins=up.map((_,i)=>{const e=h('button',{class:'pn',onclick:()=>{if(over||turn!=1||!up[i])return;if(sel.includes(i))sel=sel.filter(x=>x!=i);else if(sel.length==1&&Math.abs(sel[0]-i)==1)sel.push(i);else sel=[i];J.sfx('click');draw()}});row.append(e);return e});
+  const btn=h('button',{class:'btn',style:{fontSize:'1.2em'},onclick:()=>{if(over||turn!=1||!sel.length)return;hit(sel,1)}},'🎳 Ném');
+  const draw=()=>{pins.forEach((e,i)=>{e.classList.toggle('gone',!up[i]);e.classList.toggle('sel',sel.includes(i))});btn.disabled=turn!=1||!sel.length;J.stat('Còn '+up.filter(x=>x).length+' ky')};
+  const nim=()=>{let x=0,c=0;for(let i=0;i<=N;i++){if(i<N&&up[i])c++;else{x^=GR[c];c=0}}return x};
+  const moves=()=>{const o=[];for(let i=0;i<N;i++)if(up[i]){o.push([i]);if(i+1<N&&up[i+1])o.push([i,i+1])}return o};
+  function hit(m,p){m.forEach(i=>up[i]=0);sel=[];J.sfx('ok');turn=3-p;draw();if(!up.includes(1)){over=true;return setTimeout(()=>p==1?J.win({stars:3,msg:'Bạn ném đổ con ky cuối cùng!<br><span class="mut">Bí quyết: ném vào chính giữa để chia thành hai dãy bằng nhau, rồi bắt chước đối xứng nước đi của máy.</span>'}):J.lose({title:'Máy ném ky cuối 🤖',msg:'Mẹo: nước đầu tiên hãy ném vào <b>chính giữa</b> để hai bên còn lại bằng nhau. Sau đó máy ném bên nào, bạn ném y hệt ở bên kia.'}),600)}
+    if(turn==2){who.textContent='Máy đang ngắm…';setTimeout(()=>{const mv=moves(),good=mv.filter(x=>{x.forEach(i=>up[i]=0);const g=nim();x.forEach(i=>up[i]=1);return g==0});const m2=good.length&&Math.random()<smart?J.pick(good):J.pick(mv);who.textContent='Máy ném đổ '+m2.length+' ky. Đến lượt bạn!';hit(m2,2)},800)}}
+  B.append(h('div',{class:'tip',html:'Mỗi lượt ném đổ <b>1 ky</b> hoặc <b>2 ky sát nhau</b>. Ai ném đổ ky <b>cuối cùng</b> thì thắng'}),row,who,btn);draw();
+}
+J.init({id:'kayles',title:'Ném ky',icon:'🎳',levels:['7 ky','10 ky','14 ky'],help:'<ul><li>Có một hàng ky. Bạn và máy lần lượt ném.</li><li>Mỗi lượt được ném đổ <b>1 con ky</b>, hoặc <b>2 con ky đứng sát nhau</b>. Hai ky cách nhau một chỗ trống thì không ném cùng lúc được.</li><li>Ai ném đổ <b>con ky cuối cùng</b> thì thắng.</li><li>Bấm chọn ky (bấm thêm ky bên cạnh để chọn 2), rồi bấm Ném.</li><li class="mut">Trò chơi Kayles, phân tích trong sách <i>Winning Ways for Your Mathematical Plays</i> (Berlekamp, Conway, Guy).</li></ul>',start});
+</script></body></html>

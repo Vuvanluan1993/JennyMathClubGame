@@ -1,0 +1,12 @@
+/* Vẽ và chơi trên đồ thị: J.graph({nodes:[[x,y]],edges:[[a,b]],w,h}) */
+J.graph=({nodes,edges,w,h,r=8})=>{const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),P=16;svg.setAttribute('viewBox',`${-P} ${-P} ${w+2*P} ${h+2*P}`);svg.style.cssText=`width:18.5em;height:${18.5*(h+2*P)/(w+2*P)}em;touch-action:none;flex:none`;
+  const adj=nodes.map(()=>[]);edges.forEach(([a,b])=>{adj[a].push(b);adj[b].push(a)});const pt=e=>{const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const z=q.matrixTransform(svg.getScreenCTM().inverse());return[z.x,z.y]};
+  return{svg,adj,nodes,edges,
+    draw(o={}){let s='';edges.forEach(([a,b],i)=>{const e=(o.edge&&o.edge(i,a,b))||{};s+=`<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" stroke="${e.c||'#2B2A33'}" stroke-width="${e.w||2.6}" stroke-linecap="round"${e.dash?' stroke-dasharray="2 6"':''}/>`});
+      nodes.forEach(([x,y],i)=>{const n=(o.node&&o.node(i))||{};if(n.hide)return;if(n.ring)s+=`<circle cx="${x}" cy="${y}" r="${(n.r||r)+5}" fill="none" stroke="${n.ring}" stroke-width="2.6" stroke-dasharray="4 3"/>`;
+        s+=`<circle cx="${x}" cy="${y}" r="${n.r||r}" fill="${n.fill||'#fff'}" stroke="#2B2A33" stroke-width="2.6"/>`;if(n.label!=null)s+=`<text x="${x}" y="${y+(n.fs||12)*.36}" font-size="${n.fs||12}" font-weight="700" text-anchor="middle" fill="${n.tc||'#2B2A33'}">${n.label}</text>`});svg.innerHTML=s},
+    onNode(cb){svg.addEventListener('pointerdown',e=>{const[px,py]=pt(e);let bi=-1,bd=1e9;nodes.forEach(([x,y],i)=>{const d=Math.hypot(x-px,y-py);if(d<bd){bd=d;bi=i}});if(bd<r*2.4)cb(bi)})},
+    onEdge(cb){svg.addEventListener('pointerdown',e=>{const[px,py]=pt(e);let bi=-1,bd=1e9;edges.forEach(([a,b],i)=>{const[x1,y1]=nodes[a],[x2,y2]=nodes[b],t=Math.max(.15,Math.min(.85,((px-x1)*(x2-x1)+(py-y1)*(y2-y1))/((x2-x1)**2+(y2-y1)**2))),d=Math.hypot(px-x1-t*(x2-x1),py-y1-t*(y2-y1));if(d<bd){bd=d;bi=i}});if(bd<9)cb(bi)})},
+    dist(s){const d=nodes.map(()=>99),q=[s];d[s]=0;while(q.length){const u=q.shift();for(const v of adj[u])if(d[v]>d[u]+1){d[v]=d[u]+1;q.push(v)}}return d}}};
+J.grid=(R,C,S=40,diag=0)=>{const nodes=[],edges=[];for(let r=0;r<R;r++)for(let c=0;c<C;c++){nodes.push([c*S,r*S]);if(c<C-1)edges.push([r*C+c,r*C+c+1]);if(r<R-1)edges.push([r*C+c,r*C+c+C]);if(diag&&r<R-1&&c<C-1)edges.push([r*C+c,r*C+c+C+1])}return{nodes,edges,w:(C-1)*S,h:(R-1)*S}};
+J.ring=(n,R,cx,cy,off=-90)=>[...Array(n)].map((_,i)=>[cx+R*Math.cos((off+i*360/n)*Math.PI/180),cy+R*Math.sin((off+i*360/n)*Math.PI/180)]);

@@ -1,0 +1,15 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.cb8{display:grid;border:.16em solid var(--ink);width:17em;height:17em}.q{display:flex;align-items:center;justify-content:center;background:#fff}.q.d{background:#E9DFC8}.q.at{box-shadow:inset 0 0 0 99em rgba(47,93,168,.13)}.q.bad{background:var(--bad2)}
+.q>span{font-size:var(--fs);line-height:1}</style></head><body><script src="../assets/common.js"></script><script>
+const {h}=J;
+function start(lv,B){
+  const n=[4,6,8][lv];J.units(19.5,22);const Q=new Set();let moves=0,over=false;
+  const cells=[...Array(n*n)].map((_,i)=>h('button',{class:'q'+(((i/n|0)+i%n)%2?' d':''),onclick:()=>{if(over)return;Q.has(i)?Q.delete(i):Q.add(i);moves++;J.sfx('click');draw()}},h('span')));
+  const hit=(a,b)=>{const r1=a/n|0,c1=a%n,r2=b/n|0,c2=b%n;return r1==r2||c1==c2||Math.abs(r1-r2)==Math.abs(c1-c2)};
+  function draw(){const q=[...Q];let bad=0;cells.forEach((e,i)=>{const on=Q.has(i),b=on&&q.some(x=>x!=i&&hit(x,i));if(b)bad++;e.firstChild.textContent=on?'♛':'';e.classList.toggle('bad',b);e.classList.toggle('at',!on&&q.some(x=>hit(x,i)))});
+    J.stat('Hậu: '+Q.size+'/'+n);if(Q.size==n&&!bad&&!over){over=true;setTimeout(()=>J.win({stars:moves<=n*2?3:moves<=n*4?2:1,msg:'Bạn đặt được '+n+' quân hậu không ăn nhau sau '+moves+' lần bấm.'}),300)}}
+  const g=h('div',{class:'cb8',style:{gridTemplateColumns:`repeat(${n},1fr)`}},cells);g.style.setProperty('--fs',11/n+'em');
+  B.append(h('div',{class:'tip',html:'Đặt <b>'+n+' quân hậu</b> sao cho không quân nào ăn được quân nào'}),g,h('button',{class:'btn alt',onclick:()=>{if(over)return;Q.clear();draw()}},'Xóa hết'));draw();
+}
+J.init({id:'n-hau',title:'Xếp quân hậu',icon:'♛',levels:['4 hậu','6 hậu','8 hậu'],help:'<ul><li>Quân hậu ăn theo <b>hàng ngang, hàng dọc và hai đường chéo</b>.</li><li>Hãy đặt đủ số quân hậu lên bàn cờ sao cho <b>không có hai quân nào ăn được nhau</b>.</li><li>Bấm một ô để đặt hậu, bấm lần nữa để nhấc lên.</li><li>Ô tô màu nhạt là ô đang bị một quân hậu khống chế. Hậu đỏ là hậu đang bị ăn.</li></ul>',start});
+</script></body></html>

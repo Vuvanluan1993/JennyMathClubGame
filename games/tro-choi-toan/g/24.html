@@ -1,0 +1,52 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+.c4{display:grid;grid-template-columns:1fr 1fr;gap:.6em}
+.cv{width:7.6em;height:4.4em;border-radius:.7em;background:#fff;border:.14em solid var(--line);box-shadow:0 .2em 0 var(--line)}
+.cv>span{font-size:2.3em;font-weight:900}
+.cv.sel{border-color:var(--pri);background:var(--pri2);box-shadow:0 .2em 0 var(--pri)}
+.cv.gone{visibility:hidden}
+.ops{display:flex;gap:.6em}
+.op{width:3.3em;height:2.6em;border-radius:.6em;background:var(--acc2);border:.12em solid var(--acc)}
+.op>span{font-size:1.7em;font-weight:900;color:var(--acc)}
+.op.sel{background:var(--acc)}.op.sel>span{color:#fff}
+.big{font-size:1.5em;font-weight:900}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const ROUNDS=5;
+const nf=(n,d)=>{if(d<0){n=-n;d=-d}const g=J.gcd(n,d)||1;return[n/g,d/g]};
+const show=v=>v[1]==1?String(v[0]):v[0]+'/'+v[1];
+const OPS={'+':(a,b)=>nf(a[0]*b[1]+b[0]*a[1],a[1]*b[1]),'−':(a,b)=>nf(a[0]*b[1]-b[0]*a[1],a[1]*b[1]),'×':(a,b)=>nf(a[0]*b[0],a[1]*b[1]),'÷':(a,b)=>b[0]==0?null:nf(a[0]*b[1],a[1]*b[0])};
+function solve(cs,noDiv){if(cs.length==1)return cs[0][0]==24&&cs[0][1]==1?[]:null;
+  for(let i=0;i<cs.length;i++)for(let j=0;j<cs.length;j++){if(i==j)continue;const rest=cs.filter((_,k)=>k!=i&&k!=j);
+    for(const o in OPS){if((o=='+'||o=='×')&&i>j)continue;if(noDiv&&o=='÷')continue;const r=OPS[o](cs[i],cs[j]);if(!r)continue;if(noDiv&&r[0]<0)continue;
+      const s=solve(rest.concat([r]),noDiv);if(s)return[`${show(cs[i])} ${o} ${show(cs[j])} = ${show(r)}`].concat(s)}}
+  return null}
+J.init({id:'24',title:'Trò chơi 24',icon:'🎴',levels:['Số 1–6','Số 1–9','Số 1–13'],
+help:'<ul><li>Dùng cả 4 số, mỗi số đúng một lần, cùng các phép <b>+ − × ÷</b> để được <b>24</b>.</li><li>Cách bấm: chọn một số → chọn phép tính → chọn số thứ hai. Hai số sẽ gộp thành kết quả.</li><li>Mỗi ván 5 câu. Dùng <b>Gợi ý</b> hoặc <b>Xem đáp án</b> thì câu đó không được tính điểm.</li></ul>',start});
+function start(lv,B){
+  J.units(20,22);let round=0,score=0;const max=[6,9,13][lv];
+  function play(){let init,sol;do{init=[0,0,0,0].map(()=>[rnd(1,max),1]);sol=solve(init,lv==0)}while(!sol);
+    let cards=init.slice(),hist=[],sel=-1,op=null,clean=true,over=false;
+    const msg=h('div',{class:'tip mut'},'Hãy tạo ra số 24');
+    const grid=h('div',{class:'c4'}),ops=h('div',{class:'ops'});
+    function draw(){J.stat('Câu '+(round+1)+'/'+ROUNDS+' · Điểm: '+score);grid.innerHTML='';
+      cards.forEach((c,i)=>grid.append(h('button',{class:'cv'+(c?'':' gone')+(i==sel?' sel':''),onclick:()=>tap(i)},h('span',null,c?show(c):''))));
+      ops.innerHTML='';for(const o in OPS)ops.append(h('button',{class:'op'+(o==op?' sel':''),onclick:()=>{if(sel<0||over)return;op=op==o?null:o;J.sfx('click');draw()}},h('span',null,o)))}
+    function tap(i){if(over||!cards[i])return;J.sfx('click');
+      if(sel<0||!op){sel=sel==i?-1:i;return draw()}
+      if(i==sel){sel=-1;op=null;return draw()}
+      const r=OPS[op](cards[sel],cards[i]);if(!r){J.toast('Không chia được cho 0','bad');return}
+      hist.push(cards.slice());cards[sel]=null;cards[i]=r;sel=i;op=null;
+      const left=cards.filter(c=>c);
+      if(left.length==1){if(r[0]==24&&r[1]==1){over=true;sel=-1;if(clean)score++;J.sfx('ok');msg.textContent='Chính xác! 24 🎉';draw();return setTimeout(next,1100)}
+        J.sfx('bad');J.toast('Kết quả là '+show(r)+', chưa phải 24','bad');cards=hist[0];hist=[];sel=-1}
+      draw()}
+    function next(){round++;if(round<ROUNDS)return play();
+      if(score==0)J.lose({msg:'Bạn chưa tự giải được câu nào. Thử lại nhé!'});else J.win({stars:score>=5?3:score>=3?2:1,msg:'Bạn tự giải được '+score+'/'+ROUNDS+' câu.'})}
+    B.innerHTML='';B.append(h('div',{class:'big'},'🎯 24'),grid,ops,msg,h('div',{class:'row',style:{fontSize:'.88em'}},
+      h('button',{class:'btn alt',onclick:()=>{if(over)return;if(hist.length){cards=hist.pop();sel=-1;op=null;draw()}}},'↶ Lùi'),
+      h('button',{class:'btn acc',onclick:()=>{if(over)return;clean=false;const s=solve(cards.filter(c=>c));msg.textContent=s&&s.length?'Gợi ý: thử '+s[0].split(' = ')[0]:'Từ đây không ra 24 được, hãy bấm Lùi'}},'💡 Gợi ý'),
+      h('button',{class:'btn alt',onclick:()=>{if(over)return;over=true;clean=false;msg.innerHTML=sol.join(' &nbsp;→&nbsp; ');setTimeout(next,3800)}},'Xem đáp án')));
+    draw()}
+  play();
+}
+</script></body></html>

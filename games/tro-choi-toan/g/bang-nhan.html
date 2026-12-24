@@ -1,0 +1,29 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>.mt{display:grid;grid-template-columns:repeat(5,3.3em);grid-auto-rows:3.3em;gap:.22em}
+.c{border-radius:.4em;background:#fff;border:.1em solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900}
+.c>span{font-size:1.4em}.c.hd{background:var(--pri);border-color:var(--pri);color:#fff}.c.x{background:var(--ink);border-color:var(--ink);color:#fff}
+.c.in{border:.12em dashed var(--pri);cursor:pointer;color:var(--pri)}.c.hd.in{background:var(--pri2)}
+.c.na{background:#F3EDDF;border-style:dotted;color:var(--mut)}.c.bad{background:var(--bad2)!important;border-color:var(--bad)}.c.good{background:var(--ok2)!important;border-color:var(--ok);border-style:solid}</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd,shuffle}=J;const n=4;
+function count(R,Cc,giv,P){let cnt=0;const dom=[2,3,4,5,6,7,8,9];(function rec(i,r){if(cnt>1)return;if(i==n){const c=Cc.slice();for(const[a,b]of giv){const v=P[a][b]/r[a];if(!Number.isInteger(v)||v<2||v>9)return;if(c[b]==null)c[b]=v;else if(c[b]!=v)return}if(c.some(x=>x==null))return;cnt++;return}
+  if(R[i]!=null)return rec(i+1,r.concat(R[i]));for(const v of dom)rec(i+1,r.concat(v))})(0,[]);return cnt}
+function gen(lv){for(;;){const r=shuffle([2,3,4,5,6,7,8,9]).slice(0,n),c=shuffle([2,3,4,5,6,7,8,9]).slice(0,n),P=r.map(a=>c.map(b=>a*b)),all=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++)all.push([i,j]);
+  if(lv==0)return{r,c,P,giv:shuffle(all).slice(0,7),hr:[],hc:[]};
+  const giv=shuffle(all).slice(0,lv==1?9:rnd(7,8)),hid=lv==1?shuffle([0,1,2,3,4,5,6,7]).slice(0,4):[0,1,2,3,4,5,6,7],hr=hid.filter(x=>x<n),hc=hid.filter(x=>x>=n).map(x=>x-n);
+  if(count(r.map((v,i)=>hr.includes(i)?null:v),c.map((v,j)=>hc.includes(j)?null:v),giv,P)==1)return{r,c,P,giv,hr,hc}}}
+function start(lv,B){
+  J.units(20,27);const Q=gen(lv),cells=[],ins=[];let sel=0,err=0,over=false;
+  const add=(cls,val,want)=>{const e=h('div',{class:'c '+cls},h('span',null,val));if(want!=null){const o={e,want,v:''};ins.push(o);e.classList.add('in');e.onclick=()=>choose(ins.indexOf(o))}return e};
+  const grid=h('div',{class:'mt'},add('x','×'));
+  Q.c.forEach((v,j)=>grid.append(Q.hc.includes(j)?add('hd','',v):add('hd',v)));
+  Q.r.forEach((a,i)=>{grid.append(Q.hr.includes(i)?add('hd','',a):add('hd',a));Q.c.forEach((b,j)=>{const g=Q.giv.some(x=>x[0]==i&&x[1]==j);grid.append(g?add('',a*b):lv==0?add('','',a*b):add('na','·'))})});
+  function choose(k){sel=k;ins.forEach((o,i)=>o.e.classList.toggle('cellsel',i==k))}
+  function key(ch){if(over)return;if(ch=='✔')return check();const o=ins[sel];o.v=ch=='⌫'?o.v.slice(0,-1):o.v.length<2?(o.v+ch).replace(/^0/,''):o.v;o.e.firstChild.textContent=o.v;o.e.classList.remove('bad');
+    if(ch!='⌫'&&o.v.length==String(o.want).length){const nx=ins.findIndex(x=>!x.v);if(nx>=0)choose(nx)}}
+  function check(){if(ins.some(o=>!o.v))return J.toast('Hãy điền hết các ô viền nét đứt');let bad=0;ins.forEach(o=>{const g=+o.v==o.want;o.e.classList.toggle('bad',!g);o.e.classList.toggle('good',g);if(!g)bad++});
+    if(bad){err++;J.sfx('bad');return J.toast('Còn '+bad+' ô chưa đúng','bad')}over=true;J.win({stars:3-err,msg:'Bảng nhân đã hoàn chỉnh'+(err?' sau '+err+' lần kiểm tra sai.':' ngay lần kiểm tra đầu tiên!')})}
+  B.append(h('div',{class:'tip'},lv==0?'Điền tích vào các ô trống':'Tìm các thừa số bị ẩn ở hàng trên và cột trái (từ 2 đến 9)'),grid,h('div',{style:{width:'18em'}},J.numpad(key,'1234567890⌫✔')));choose(0);J.startTimer();
+}
+J.init({id:'bang-nhan',title:'Bảng nhân bí ẩn',icon:'✖️',levels:['Điền tích','Ẩn 4','Ẩn hết'],
+help:'<ul><li>Đây là một bảng nhân: mỗi ô trong bảng bằng <b>số ở đầu hàng × số ở đầu cột</b>.</li><li>Mức 1: điền các tích còn thiếu.</li><li>Mức 2–3: các số ở đầu hàng, đầu cột (từ 2 đến 9) bị ẩn. Dựa vào các tích đã cho để tìm ra chúng.</li><li>Mẹo: tìm <b>ước chung</b> của các số nằm cùng hàng hoặc cùng cột.</li></ul>',start});
+</script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><link rel="stylesheet" href="../assets/common.css">
+<style>
+svg.map{width:19em;height:19em;background:#fff;border-radius:.6em;border:.12em solid var(--line);touch-action:none;cursor:crosshair}
+.log{font-size:1.1em;font-weight:800;text-align:center;line-height:1.25;min-height:2.5em}
+</style></head><body><script src="../assets/common.js"></script><script>
+const {h,rnd}=J;const mn=v=>String(v).replace('-','−');
+const AR={'1,1':'↗','1,0':'→','1,-1':'↘','0,1':'↑','0,-1':'↓','-1,1':'↖','-1,0':'←','-1,-1':'↙'};
+J.init({id:'kho-bau',title:'Truy tìm kho báu',icon:'🗺️',levels:['Hướng','Bước','Khoảng cách'],
+help:'<ul><li>Kho báu giấu ở một điểm có tọa độ nguyên. Bấm vào một điểm trên lưới rồi bấm <b>Đào</b>.</li><li><b>Mức 1:</b> mỗi lần đào sai, bạn được chỉ <b>hướng</b> tới kho báu.</li><li><b>Mức 2:</b> bạn được biết kho báu cách bao nhiêu <b>bước</b> (chỉ đi ngang và dọc theo ô).</li><li><b>Mức 3:</b> bạn được biết <b>khoảng cách thẳng</b> (theo định lý Pythagore), ví dụ √13.</li><li>Tìm ra càng nhanh càng nhiều sao.</li></ul>',start});
+function start(lv,B){
+  J.units(20,25.5);const lo=lv==0?0:lv==1?-5:-6,hi=lv==0?7:lv==1?5:6,W=hi-lo,maxG=[7,6,6][lv];
+  const T=[rnd(lo,hi),rnd(lo,hi)];let gs=[],cur=null,over=false;
+  const X=x=>x-lo,Y=y=>hi-y;const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','map');svg.setAttribute('viewBox',`-0.95 -0.95 ${W+1.9} ${W+1.9}`);
+  const log=h('div',{class:'log'},'Chọn một điểm để đào');const dig=h('button',{class:'btn',style:{fontSize:'1.2em'},disabled:'',onclick:doDig},'⛏️ Đào');
+  const hint=(x,y)=>{const dx=T[0]-x,dy=T[1]-y;if(lv==0)return[AR[Math.sign(dx)+','+Math.sign(dy)],'kho báu ở hướng '+AR[Math.sign(dx)+','+Math.sign(dy)]];
+    if(lv==1){const d=Math.abs(dx)+Math.abs(dy);return[d,'cách kho báu '+d+' bước']}
+    const q=dx*dx+dy*dy,r=Math.sqrt(q),t=Number.isInteger(r)?r:'√'+q;return[t,'cách kho báu '+t]};
+  function draw(){let s='';
+    for(let i=lo;i<=hi;i++)s+=`<line x1="${X(i)}" y1="0" x2="${X(i)}" y2="${W}" stroke="#E2D8C3" stroke-width=".04"/><line x1="0" y1="${Y(i)}" x2="${W}" y2="${Y(i)}" stroke="#E2D8C3" stroke-width=".04"/>`;
+    s+=`<line x1="-.6" y1="${Y(0)}" x2="${W+.7}" y2="${Y(0)}" stroke="#2B2540" stroke-width=".09"/><line x1="${X(0)}" y1="${W+.6}" x2="${X(0)}" y2="-.7" stroke="#2B2540" stroke-width=".09"/>`;
+    s+=`<path d="M${W+.9} ${Y(0)}l-.35 -.2v.4zM${X(0)} -.9l-.2 .35h.4z" fill="#2B2540"/><text x="${W+.55}" y="${Y(0)-.3}" font-size=".5" font-weight="800" font-style="italic">x</text><text x="${X(0)+.3}" y="-.45" font-size=".5" font-weight="800" font-style="italic">y</text>`;
+    for(let i=lo;i<=hi;i++){if(i==0)continue;s+=`<text x="${X(i)}" y="${Y(0)+.55}" font-size=".42" text-anchor="middle" fill="#7A7390" font-weight="700">${mn(i)}</text><text x="${X(0)-.18}" y="${Y(i)+.15}" font-size=".42" text-anchor="end" fill="#7A7390" font-weight="700">${mn(i)}</text>`}
+    s+=`<text x="${X(0)-.18}" y="${Y(0)+.55}" font-size=".42" text-anchor="end" fill="#7A7390" font-weight="700">O</text>`;
+    for(const g of gs){const f=g.hit?'#22A565':'#E5484D';s+=`<circle cx="${X(g.x)}" cy="${Y(g.y)}" r=".36" fill="${f}"/><text x="${X(g.x)}" y="${Y(g.y)+.14}" font-size="${String(g.l).length>2?.3:.42}" text-anchor="middle" fill="#fff" font-weight="800">${g.hit?'★':g.l}</text>`}
+    if(over&&!gs.some(g=>g.hit))s+=`<text x="${X(T[0])}" y="${Y(T[1])+.25}" font-size=".8" text-anchor="middle">💎</text>`;
+    if(cur)s+=`<circle cx="${X(cur[0])}" cy="${Y(cur[1])}" r=".3" fill="none" stroke="#5B4FE0" stroke-width=".12"/><circle cx="${X(cur[0])}" cy="${Y(cur[1])}" r=".1" fill="#5B4FE0"/>`;
+    svg.innerHTML=s;J.stat('Lượt đào: '+gs.length+'/'+maxG)}
+  svg.addEventListener('pointerdown',e=>{if(over)return;const r=svg.getBoundingClientRect(),u=r.width/(W+1.9);const x=Math.round((e.clientX-r.left)/u-.95)+lo,y=hi-Math.round((e.clientY-r.top)/u-.95);
+    if(x<lo||x>hi||y<lo||y>hi)return;if(gs.some(g=>g.x==x&&g.y==y))return J.toast('Điểm này đào rồi');cur=[x,y];J.sfx('click');dig.disabled=false;dig.textContent=`⛏️ Đào tại (${mn(x)}; ${mn(y)})`;draw()});
+  function doDig(){if(!cur||over)return;const[x,y]=cur;cur=null;dig.disabled=true;dig.textContent='⛏️ Đào';
+    if(x==T[0]&&y==T[1]){gs.push({x,y,hit:1});over=true;draw();const n=gs.length;log.textContent='Tìm thấy kho báu tại ('+mn(x)+'; '+mn(y)+')!';
+      return setTimeout(()=>J.win({stars:n<=(lv?3:4)?3:n<=(lv?5:6)?2:1,msg:'Kho báu ở điểm ('+mn(x)+'; '+mn(y)+'). Bạn tìm ra sau '+n+' lượt đào.'}),600)}
+    const[l,t]=hint(x,y);gs.push({x,y,l});J.sfx('bad');log.innerHTML='('+mn(x)+'; '+mn(y)+'): '+t;
+    if(gs.length>=maxG){over=true;draw();return setTimeout(()=>J.lose({msg:'Hết lượt đào. Kho báu nằm ở điểm ('+mn(T[0])+'; '+mn(T[1])+').'}),900)}
+    draw()}
+  B.append(svg,log,dig);draw();
+}
+</script></body></html>
