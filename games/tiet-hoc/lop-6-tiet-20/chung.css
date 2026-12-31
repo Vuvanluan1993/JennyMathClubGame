@@ -1,0 +1,170 @@
+/* Tiết học tương tác — Lớp 6 · Tiết 20 · Kĩ thuật đếm. Cùng kiểu với Ô Số Bí Ẩn (bảng lớp học nền trời). */
+:root{
+  --sky:#CFEAFB; --sky-deep:#9FD3F5; --ink:#1D2B53; --ink-soft:#4A5878; --paper:#FFFFFF;
+  --sun:#FFC93C; --sun-soft:#FFF0C2; --coral:#FF6B57; --mint:#2DBE8C; --mint-soft:#D5F6E8;
+  --sel:#2F7DE1; --sel-soft:#DCEBFF; --line:#1D2B53; --hatch:#B8C6DD;
+  --do:#E5484D; --do-soft:#FFE1E1; --xa:#2F7DE1; --xa-soft:#DCEBFF;
+  --display:'Baloo 2','Trebuchet MS',system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{margin:0;background:var(--sky);color:var(--ink);font-family:var(--body);font-size:15px;overflow:hidden;
+  background-image:radial-gradient(circle at 1px 1px, rgba(29,43,83,.10) 1px, transparent 1.4px);background-size:22px 22px}
+button,input{font-family:inherit;color:inherit;font-size:inherit}
+button{cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.app{height:100dvh;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;max-width:1400px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:8px;min-width:0}
+.bar .home{flex:0 0 auto;display:grid;place-items:center}
+.bar .home img{height:40px;width:auto;display:block;filter:drop-shadow(0 2px 0 rgba(29,43,83,.15))}
+.ttl{font-family:var(--display);font-weight:800;font-size:clamp(17px,2.2vw,26px);line-height:1;white-space:nowrap}
+.ttl small{display:block;font-family:var(--body);font-weight:800;font-size:11px;letter-spacing:.08em;color:var(--ink-soft);text-transform:uppercase;margin-top:3px}
+.spacer{flex:1 1 auto}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--paper);border:2.5px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;box-shadow:0 3px 0 var(--line);white-space:nowrap;min-height:38px;max-width:38vw;overflow:hidden;text-overflow:ellipsis}
+.pill b{font-family:var(--display);font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--hatch);flex:0 0 auto;border:2px solid var(--line)}
+.dot.ok{background:var(--mint)} .dot.err{background:var(--coral)}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:2.5px solid var(--line);background:var(--paper);box-shadow:0 3px 0 var(--line);display:grid;place-items:center;flex:0 0 auto;font-size:18px;padding:0}
+.icon-btn:active,.btn:active,.tab:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tabs{display:flex;gap:6px;flex:0 0 auto}
+.bar .pill{flex:0 1 auto;min-width:0}
+.bar .pill span{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.spacer{min-width:0}
+.tab{border:2.5px solid var(--line);background:var(--paper);border-radius:12px;padding:6px 12px;font-weight:900;box-shadow:0 3px 0 var(--line);white-space:nowrap;min-height:40px}
+.tab.on{background:var(--sun)}
+.btn{border:2.5px solid var(--line);background:var(--sun);border-radius:14px;padding:8px 16px;font-weight:900;box-shadow:0 3px 0 var(--line);min-height:44px;white-space:nowrap}
+.btn.alt{background:var(--paper)} .btn.go{background:var(--mint);color:#fff} .btn.stop{background:var(--coral);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.panel{background:var(--paper);border:3px solid var(--line);border-radius:20px;box-shadow:0 5px 0 var(--line);min-height:0;min-width:0}
+h2{font-family:var(--display);font-size:18px;margin:0;line-height:1.1}
+
+/* ---------- trang học sinh ---------- */
+.stage{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,32vw,380px);gap:12px;padding-bottom:6px}
+.scene{display:flex;flex-direction:column;padding:8px 12px;gap:4px}
+.de{font-weight:800;line-height:1.25;font-size:clamp(13px,1.5vw,17px)}
+.de b{color:var(--sel)}
+.svgwrap{flex:1 1 0;min-height:0;display:grid}
+.svgwrap svg{width:100%;height:100%;display:block;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.act{display:flex;gap:8px;align-items:center;justify-content:center;min-height:44px}
+.act .hint{font-weight:800;color:var(--ink-soft);font-size:13px}
+.side{display:flex;flex-direction:column;padding:8px 10px;gap:6px}
+.side h2{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.side h2 span{font-family:var(--body);font-size:13px;color:var(--ink-soft);font-weight:800}
+.so{flex:1 1 0;min-height:0;overflow:auto;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.so.grid{display:grid;align-content:start}
+.so .trong{color:var(--ink-soft);font-weight:700;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:2px;border:2px solid var(--line);border-radius:10px;padding:2px 6px;font-weight:900;font-family:var(--display);font-size:15px;line-height:1.1;background:var(--sun-soft);min-height:28px;justify-content:center;white-space:nowrap}
+.chip svg{width:22px;height:22px;display:block}
+.so.nhieu{gap:3px}
+.so.nhieu .chip{font-size:12.5px;padding:0 3px;min-height:21px;border-width:1.5px;border-radius:7px}
+.so.nhieu .chip svg{width:16px;height:16px}
+.so.grid .chip{min-width:0;overflow:hidden}
+.chip.moi{animation:pop .45s}
+.chip.lap{background:#fff;border-style:dashed;opacity:.6}
+.chip.rong{background:transparent;border:2px dashed var(--hatch);color:transparent}
+@keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.ans{display:flex;gap:6px;align-items:center;flex-wrap:nowrap}
+.ans label{font-weight:800;font-size:13px;line-height:1.15;flex:1 1 auto}
+.ans input{width:64px;min-height:44px;border:2.5px solid var(--line);border-radius:12px;text-align:center;font-family:var(--display);font-size:20px;font-weight:800}
+.toast{position:fixed;left:50%;top:8px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:999px;font-weight:800;z-index:20;max-width:92vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s}
+.toast.on{opacity:1} .toast.tot{background:var(--mint)} .toast.nhac{background:var(--coral)}
+/* tủ quần áo */
+.it{cursor:pointer}
+.it .hit{fill:transparent;stroke:transparent;stroke-width:3}
+.it.on .hit{fill:var(--sel-soft);stroke:var(--sel)}
+.it .lb{font:800 15px var(--body);fill:var(--ink);text-anchor:middle}
+.kytu{font:800 16px var(--display);fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+.ke{stroke:var(--line);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.rowlb{font:900 13px var(--body);fill:var(--ink-soft);letter-spacing:.06em}
+/* con đường */
+.rd{cursor:default}
+.rd .as{stroke:#8A94A6;stroke-width:15;fill:none;stroke-linecap:round}
+.rd .vach{stroke:#fff;stroke-width:2;stroke-dasharray:7 7;fill:none}
+.rd .cham{stroke:transparent;stroke-width:34;fill:none;pointer-events:stroke}
+.rd .ten{font:900 19px var(--display);fill:var(--ink);text-anchor:middle}
+.rd.mo{cursor:pointer} .rd.mo .as{stroke:var(--sel)}
+.rd.di .as{stroke:var(--mint)}
+.rd.mo:hover .as{stroke:#1E5FB8}
+.nut{fill:#fff;stroke:var(--line);stroke-width:3}
+/* đấu trường (học sinh) */
+.arena{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;padding:10px 12px}
+.ar-top{display:flex;gap:8px;align-items:center;flex-wrap:nowrap}
+.team{border:2.5px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:900;white-space:nowrap}
+.team.t0{background:var(--do-soft)} .team.t1{background:var(--xa-soft)}
+.rope{flex:1 1 auto;height:18px;border-radius:9px;border:2.5px solid var(--line);background:linear-gradient(90deg,var(--do-soft) 50%,var(--xa-soft) 50%);position:relative;min-width:40px}
+.rope:before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:2.5px;background:var(--line)}
+.rope i{position:absolute;top:50%;left:50%;width:20px;height:20px;border-radius:50%;background:var(--sun);border:2.5px solid var(--line);transform:translate(-50%,-50%);transition:left .6s}
+.ar-q{flex:1 1 0;min-height:0;display:grid;place-items:center;text-align:center;font-weight:800;font-size:clamp(16px,2.6vmin,26px);line-height:1.3;padding:4px 8px;overflow:hidden}
+.ar-o{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ar-o button{border:2.5px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:0 4px 0 var(--line);font-family:var(--display);font-weight:800;font-size:clamp(18px,3.4vmin,30px);min-height:clamp(52px,11vmin,84px);padding:4px}
+.ar-o button.dung{background:var(--mint);color:#fff} .ar-o button.sai{background:var(--coral);color:#fff;opacity:.8}
+.ar-o button:disabled{cursor:default}
+.ar-msg{min-height:22px;text-align:center;font-weight:900;color:var(--ink-soft)}
+.bxh{display:flex;flex-direction:column;gap:4px;width:min(420px,100%);margin:0 auto;text-align:left;font-size:15px}
+.bxh div{display:flex;gap:8px;align-items:center;border:2px solid var(--line);border-radius:10px;padding:2px 10px;background:#fff}
+.bxh div.toi{background:var(--sun-soft)} .bxh div.t0{border-left:10px solid var(--do)} .bxh div.t1{border-left:10px solid var(--xa)}
+.bxh b{margin-left:auto;font-family:var(--display)}
+canvas.phao{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+/* hộp tên */
+dialog{border:3px solid var(--line);border-radius:22px;box-shadow:0 6px 0 var(--line);padding:18px;max-width:min(92vw,380px);color:var(--ink)}
+dialog::backdrop{background:rgba(29,43,83,.45)}
+dialog h2{font-size:22px;margin-bottom:10px}
+dialog label{display:block;font-weight:800;margin:8px 0 4px}
+dialog input{width:100%;min-height:46px;border:2.5px solid var(--line);border-radius:12px;padding:6px 12px;font-weight:800;font-size:17px}
+dialog .btn{width:100%;margin-top:14px}
+dialog p{margin:6px 0 0;font-size:13px;color:var(--ink-soft);font-weight:700}
+
+@media (max-aspect-ratio:1/1){
+  .stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,42%)}
+  .arena{grid-row:1/-1}
+}
+@media (max-width:640px){
+  .ttl,.rong-chu{display:none} .tab{padding:6px 9px;min-width:40px} .app{padding-inline:8px} .bar{gap:6px}
+  .pill{padding:4px 8px;max-width:30vw}
+}
+@media (max-height:480px){
+  .stage{grid-template-columns:minmax(0,1fr) clamp(230px,38vw,380px)} .side h2{font-size:15px}
+  .app{padding-block:4px;gap:5px} .bar .home img{height:32px} .tab,.icon-btn,.pill{min-height:34px;height:34px}
+  .ttl small{display:none} .scene{padding:4px 10px;gap:2px} .act{min-height:38px} .btn{min-height:38px;padding:4px 14px}
+  .side{padding:6px 8px;gap:4px} .ans input{min-height:38px}
+  .arena{padding:6px 10px;gap:5px} .ar-o button{min-height:44px} .ar-msg{min-height:18px;font-size:13px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- trang giáo viên ---------- */
+.gv .view{overflow:auto;padding:12px 14px;display:flex;flex-direction:column;gap:12px}
+.gv .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.gv .box{border:2.5px solid var(--line);border-radius:16px;padding:10px 12px;background:#fff}
+.gv .box h3{margin:0 0 8px;font-family:var(--display);font-size:17px}
+.gv .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.step{display:inline-flex;align-items:center;gap:6px;font-weight:800;margin-right:10px}
+.step button{width:38px;height:38px;border-radius:10px;border:2.5px solid var(--line);background:var(--sun);font-weight:900;font-size:18px;padding:0}
+.step b{font-family:var(--display);font-size:22px;min-width:22px;text-align:center}
+.gv input.link{flex:1 1 260px;min-height:42px;border:2.5px solid var(--line);border-radius:12px;padding:4px 10px;font-weight:700;min-width:0}
+.gv label.tg{display:inline-flex;gap:8px;align-items:center;font-weight:800;cursor:pointer}
+.gv label.tg input{width:22px;height:22px}
+.gv table{border-collapse:collapse;width:100%}
+.gv th,.gv td{border-bottom:2px solid var(--hatch);padding:5px 8px;text-align:left;vertical-align:middle}
+.gv th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.gv td.so-o{display:flex;flex-wrap:wrap;gap:4px}
+.gv .tien{display:inline-block;width:90px;height:12px;border:2px solid var(--line);border-radius:6px;overflow:hidden;vertical-align:middle;margin-right:6px}
+.gv .tien i{display:block;height:100%;background:var(--mint)}
+.gv .mo{opacity:.45}
+.heat{display:grid;gap:5px}
+.heat .o{border:2px solid var(--line);border-radius:10px;padding:3px 4px;text-align:center;font-weight:900;font-family:var(--display);line-height:1.1}
+.heat .o small{display:block;font-family:var(--body);font-size:11px;color:var(--ink-soft)}
+.san{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:start}
+.doi{border:3px solid var(--line);border-radius:18px;padding:10px;min-width:0}
+.doi.t0{background:var(--do-soft)} .doi.t1{background:var(--xa-soft)}
+.doi h3{margin:0;font-family:var(--display);font-size:24px;display:flex;justify-content:space-between}
+.doi .tv{display:flex;justify-content:space-between;font-weight:800;border-top:2px dashed rgba(29,43,83,.25);padding:2px 0}
+.dongho{font-family:var(--display);font-size:54px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums}
+.keoco{height:70px;position:relative;margin:4px 0}
+.keoco .day{position:absolute;left:3%;right:3%;top:50%;height:10px;margin-top:-5px;border-radius:5px;background:repeating-linear-gradient(90deg,#C8A96A 0 12px,#8B5A2B 12px 16px);border:2px solid var(--line)}
+.keoco .giua{position:absolute;left:50%;top:6px;bottom:6px;width:3px;background:var(--line)}
+.keoco .co{position:absolute;top:50%;left:50%;width:34px;height:44px;margin:-22px 0 0 -17px;background:var(--sun);border:3px solid var(--line);border-radius:6px 6px 50% 50%;transition:left .8s}
+.thang{font-family:var(--display);font-size:clamp(24px,4vw,44px);text-align:center;font-weight:800}
+@media (max-width:760px){.san{grid-template-columns:1fr 1fr}.san .giuasan{grid-column:1/-1;grid-row:1}}

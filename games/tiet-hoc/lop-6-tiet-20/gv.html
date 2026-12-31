@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Bảng của thầy · Kĩ thuật đếm · Tiết 20</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800;900&display=swap">
+<link rel="stylesheet" href="chung.css">
+</head>
+<body class="gv">
+<div class="app">
+  <header class="bar">
+    <a class="home" href="../../../" title="Về trang chủ"><img src="../../../assets/jenny-logo.png" alt="Về trang chủ"></a>
+    <div class="ttl">Bảng của thầy<small>Lớp 6 · Tiết 20 · Kĩ thuật đếm</small></div>
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-t="cd">⚙ Cài đặt</button>
+      <button class="tab" data-t="b1">Bài 1</button>
+      <button class="tab" data-t="b2">Bài 2</button>
+      <button class="tab" data-t="b3">Bài 3</button>
+      <button class="tab" data-t="dt">🏆 Đấu trường</button>
+    </nav>
+    <span class="spacer"></span>
+    <span class="pill" title="Mã lớp"><i class="dot" id="dot"></i>Mã lớp <b id="ma"></b></span>
+    <span class="pill" title="Số học sinh đang nối">👥 <b id="soHs">0</b></span>
+  </header>
+  <main class="panel view" id="view"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="../../../lms-thu/vendor/supabase-2.116.0.js"></script>
+<script src="chung.js"></script>
+<script>
+(function () {
+'use strict';
+var T = window.T20, $ = function (id) { return document.getElementById(id); }, E = T.thoat;
+var KHOA = 'jenny-t20-gv', G;
+try { G = JSON.parse(localStorage.getItem(KHOA)); } catch (e) { }
+if (!G || !G.room) G = { room: String(1000 + Math.floor(Math.random() * 9000)), hs: {} };
+G.cfg = T.suaCfg(G.cfg); G.show = G.show || {}; G.ep = G.ep || {}; G.hs = G.hs || {}; if (G.check == null) G.check = true;
+G.ar = G.ar || { phase: 'cho', id: '', endAt: 0, dur: 180, doi: {} };
+var tab = 'cd', mat = false, htmlCu = '';
+var thuGiay = /[?&]giay=(\d+)/.exec(location.search); // chỉ để chạy thử nhanh
+function luu() { try { localStorage.setItem(KHOA, JSON.stringify(G)); } catch (e) { } }
+var tt; function bao(s) { var e = $('toast'); e.textContent = s; e.className = 'toast on tot'; clearTimeout(tt); tt = setTimeout(function () { e.className = 'toast'; }, 2000); }
+$('ma').textContent = G.room;
+function linkHs() { return new URL('index.html?lop=' + G.room + '&c=' + T.chuoiCfg(G.cfg) + (/[?&]thu=1/.test(location.search) ? '&thu=1' : ''), location.href).href; }
+
+/* ---------- nối ---------- */
+var kenh = T.noi(G.room, function (m) {
+  if (!m || m.t !== 'hs' || !m.id) return;
+  var h = G.hs[m.id] || (G.hs[m.id] = {});
+  h.n = String(m.n || 'Bạn nhỏ').slice(0, 20); h.b = m.b || {}; h.a = m.a || {}; h.tab = m.tab; h.seen = Date.now();
+}, function (st) { $('dot').className = 'dot ' + (st === 'ok' ? 'ok' : st === 'err' ? 'err' : ''); if (st === 'ok') phat(); });
+function dangNoi() { var now = Date.now(); return Object.keys(G.hs).filter(function (id) { return now - G.hs[id].seen < 15000; }); }
+function diemCua(id) { var a = G.hs[id] && G.hs[id].a; return a && a.id === G.ar.id ? (a.s || 0) : 0; }
+function tinhDau() {
+  var A = G.ar, on = dangNoi(), n = [0, 0], tong = [0, 0], ds = [];
+  if (A.phase === 'chay') on.forEach(function (id) { // em vào muộn: xếp vào đội ít người hơn
+    if (A.doi[id] == null) { var c = [0, 0]; Object.keys(A.doi).forEach(function (k) { c[A.doi[k]]++; }); A.doi[id] = c[0] <= c[1] ? 0 : 1; }
+  });
+  Object.keys(A.doi).forEach(function (id) { if (!G.hs[id]) return; var d = A.doi[id], s = diemCua(id); n[d]++; tong[d] += s; ds.push([id, G.hs[id].n, d, s]); });
+  ds.sort(function (x, y) { return y[3] - x[3]; });
+  var lon = Math.max(n[0], n[1], 1), sc = [n[0] ? Math.round(tong[0] / n[0] * lon) : 0, n[1] ? Math.round(tong[1] / n[1] * lon) : 0]; // đội ít người hơn được nhân cho công bằng
+  if (A.phase === 'chay' && Date.now() >= A.endAt) { A.phase = 'xong'; A.kq = sc[0] === sc[1] ? -1 : sc[0] > sc[1] ? 0 : 1; luu(); T.phaoHoa(8); }
+  return { n: n, sc: sc, ds: ds, p: Math.tanh((sc[1] - sc[0]) / (25 * lon)) };
+}
+function phat() {
+  var A = G.ar, d = tinhDau();
+  kenh.send({ t: 'gv', cfg: G.cfg, ep: G.ep, show: G.show, check: G.check, go: G.go || null, goN: G.goN || 0,
+    ar: { phase: A.phase, id: A.id, con: Math.max(0, A.endAt - Date.now()), doi: A.doi, sc: d.sc, p: d.p, ds: d.ds.slice(0, 60), kq: A.kq } });
+  return d;
+}
+function doi() { luu(); phat(); ve(); }
+
+/* ---------- các màn ---------- */
+function buoc(bai, i, ten) { return '<span class="step">' + ten + ' <button data-st="' + bai + ',' + i + ',-1" aria-label="Bớt ' + ten + '">−</button><b>' + G.cfg[bai][i] + '</b><button data-st="' + bai + ',' + i + ',1" aria-label="Thêm ' + ten + '">+</button></span>'; }
+function dapSo(bai) { return mat ? '<b>' + G.cfg[bai].join(' × ') + ' = ' + T.tich(G.cfg[bai]) + '</b>' : '●●'; }
+function veCaiDat() {
+  var c = G.cfg, h = '';
+  h += '<div class="box"><h3>1. Gửi đường link này cho học sinh</h3><div class="row"><input class="link" id="lk" readonly value="' + E(linkHs()) + '"><button class="btn" data-do="chep">Chép link</button></div>' +
+    '<div style="margin-top:6px;font-weight:700;color:var(--ink-soft)">Học sinh mở link, gõ tên là vào lớp. Thầy giữ trang này mở suốt giờ học. Đang nối: <b>' + dangNoi().length + '</b> em.</div></div>';
+  h += '<div class="cols">' +
+    '<div class="box"><h3>Bài 1 · Tủ quần áo (áo, quần)</h3>' + buoc('b1', 0, 'Áo') + buoc('b1', 1, 'Quần') + '</div>' +
+    '<div class="box"><h3>Bài 2 · Áo, quần, giày</h3>' + buoc('b2', 0, 'Áo') + buoc('b2', 1, 'Quần') + buoc('b2', 2, 'Giày') + '</div>' +
+    '<div class="box"><h3>Bài 3 · Con đường</h3><span class="step">Số chặng <button data-do="chang-">−</button><b>' + c.b3.length + '</b><button data-do="chang+">+</button></span><br>' +
+    c.b3.map(function (x, i) { return buoc('b3', i, 'Chặng ' + (i + 1)); }).join('') + '</div></div>';
+  h += '<div style="font-weight:700;color:var(--ink-soft)">Đổi số lượng của bài nào thì sổ ghi bài đó của học sinh bắt đầu lại từ đầu.</div>';
+  h += '<div class="box"><h3>2. Điều khiển cả lớp</h3><div class="row"><span style="font-weight:800">Đưa cả lớp tới:</span>' +
+    [['b1', 'Bài 1'], ['b2', 'Bài 2'], ['b3', 'Bài 3'], ['dt', '🏆 Đấu trường']].map(function (x) { return '<button class="btn alt" data-go="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="row" style="margin-top:10px"><label class="tg"><input type="checkbox" data-do="check"' + (G.check ? ' checked' : '') + '> Cho học sinh tự kiểm tra đáp số (máy báo đúng / chưa đúng)</label></div></div>';
+  h += '<div class="box"><h3>3. Lưu lại</h3><div class="row"><button class="btn alt" data-do="csv">⬇ Tải ghi chép cả lớp (CSV)</button><button class="btn alt" data-do="lopmoi">Lớp mới (đổi mã, xoá ghi chép)</button></div></div>';
+  $('view').innerHTML = h;
+}
+function veBai(bai) {
+  var c = G.cfg[bai], sig = c.join('.'), e = G.ep[bai] || 0, tat = T.moiKhoa(c), tong = tat.length, now = Date.now();
+  var ids = Object.keys(G.hs).filter(function (id) { return G.hs[id].b; }).sort(function (x, y) { return G.hs[x].n.localeCompare(G.hs[y].n, 'vi'); });
+  var dem = {}, dong = '', xong = 0;
+  ids.forEach(function (id) {
+    var h = G.hs[id], r = h.b[bai], hop = r && r.s === sig && (r.e || 0) === e, log = hop ? r.l : [], ans = hop ? r.a : [], u = [], lap = 0;
+    var the = log.map(function (k) { var m = u.indexOf(k) < 0; if (m) { u.push(k); dem[k] = (dem[k] || 0) + 1; } else lap++; return '<span class="chip' + (m ? '' : ' lap') + '">' + E(T.tenDay(bai, G.cfg, k).replace('Áo ', '').replace(' + Quần ', '·')) + '</span>'; }).join('');
+    if (u.length === tong) xong++;
+    var da = ans.length ? ans.map(function (v, i) { return i === ans.length - 1 ? '<b style="color:' + (v === tong ? 'var(--mint)' : 'var(--coral)') + '">' + v + (v === tong ? ' ✓' : ' ✗') + '</b>' : '<s style="opacity:.5">' + v + '</s>'; }).join(' ') : '–';
+    dong += '<tr class="' + (now - h.seen < 15000 ? '' : 'mo') + '"><td><b>' + E(h.n) + '</b></td><td style="white-space:nowrap"><span class="tien"><i style="width:' + (u.length / tong * 100) + '%"></i></span>' + u.length + '/' + (mat ? tong : '?') + '</td><td>' + lap + '</td><td>' + da + '</td><td><div class="so-o" style="display:flex;flex-wrap:wrap;gap:4px">' + (the || '–') + '</div></td></tr>';
+  });
+  var ten = { b1: 'Bài 1 · Tủ quần áo', b2: 'Bài 2 · Áo, quần, giày', b3: 'Bài 3 · Con đường' }[bai];
+  var h = '<div class="row"><h2>' + ten + '</h2><span class="pill">Đáp số: ' + dapSo(bai) + '</span><button class="btn alt" data-do="mat">' + (mat ? '🙈 Che đáp số' : '👁 Hiện đáp số') + '</button><span class="spacer"></span>' +
+    '<label class="tg"><input type="checkbox" data-do="show"' + (G.show[bai] ? ' checked' : '') + '> Xếp gọn sổ ghi của học sinh thành bảng (lộ ô còn thiếu)</label>' +
+    '<button class="btn alt" data-go="' + bai + '">Đưa cả lớp tới đây</button><button class="btn stop" data-do="lamlai">Cả lớp làm lại</button></div>';
+  h += '<div class="box"><h3>Cả lớp: mỗi cách có bao nhiêu em tìm ra · ' + xong + '/' + ids.length + ' em ghi đủ</h3><div class="heat" style="grid-template-columns:repeat(' + (tong / c[0]) + ',minmax(0,1fr))">' +
+    tat.map(function (k) { var d = dem[k] || 0, p = ids.length ? d / ids.length : 0; return '<div class="o" style="background:rgba(45,190,140,' + (p * .8).toFixed(2) + ')">' + E(T.tenDay(bai, G.cfg, k)) + '<small>' + d + ' em</small></div>'; }).join('') + '</div></div>';
+  h += '<div class="box" style="overflow:auto"><table><thead><tr><th>Học sinh</th><th>Đã ghi</th><th>Chọn lặp</th><th>Đáp số gửi</th><th>Thứ tự em chọn (ô nét đứt = chọn lặp)</th></tr></thead><tbody>' + (dong || '<tr><td colspan="5">Chưa có học sinh nào vào lớp.</td></tr>') + '</tbody></table></div>';
+  if (h !== htmlCu) { htmlCu = h; $('view').innerHTML = h; }
+}
+function veDau(d) {
+  var A = G.ar, v = $('view');
+  if (!v.querySelector('.san')) v.innerHTML =
+    '<div class="row"><h2>🏆 Kéo co bằng toán</h2><span class="spacer"></span><span style="font-weight:800">Thời gian:</span>' +
+    [120, 180, 300].map(function (s) { return '<button class="btn alt" data-dur="' + s + '">' + s / 60 + ' phút</button>'; }).join('') +
+    '<button class="btn go" data-do="batdau">▶ Chia đội và bắt đầu</button><button class="btn stop" data-do="dung">■ Dừng</button><button class="btn alt" data-go="dt">Đưa cả lớp tới đây</button></div>' +
+    '<div class="thang" id="thang"></div><div class="keoco"><div class="day"></div><div class="giua"></div><div class="co" id="co"></div></div>' +
+    '<div class="san"><div class="doi t0"><h3>● Đội Đỏ <span id="d0">0</span></h3><div id="tv0"></div></div><div class="giuasan"><div class="dongho" id="dh">–</div><div id="ghichu" style="text-align:center;font-weight:800;color:var(--ink-soft);max-width:220px"></div></div><div class="doi t1"><h3>■ Đội Xanh <span id="d1">0</span></h3><div id="tv1"></div></div></div>';
+  v.querySelectorAll('[data-dur]').forEach(function (b) { b.style.background = +b.dataset.dur === A.dur ? 'var(--sun)' : ''; });
+  var con = A.phase === 'chay' ? Math.ceil(Math.max(0, A.endAt - Date.now()) / 1000) : A.dur;
+  $('dh').textContent = Math.floor(con / 60) + ':' + ('0' + con % 60).slice(-2);
+  $('d0').textContent = d.sc[0]; $('d1').textContent = d.sc[1];
+  $('co').style.left = (50 + d.p * 44) + '%';
+  [0, 1].forEach(function (t) { $('tv' + t).innerHTML = d.ds.filter(function (x) { return x[2] === t; }).slice(0, 12).map(function (x) { return '<div class="tv"><span>' + E(x[1]) + '</span><b>' + x[3] + '</b></div>'; }).join('') || '<div class="tv"><span>…</span></div>'; });
+  $('ghichu').textContent = A.phase === 'cho' ? dangNoi().length + ' em đang chờ. Bấm “Chia đội và bắt đầu”.' : A.phase === 'chay' ? 'Điểm đội = điểm trung bình mỗi bạn × số bạn của đội đông hơn.' : 'Hết giờ!';
+  $('thang').textContent = A.phase === 'xong' ? (A.kq < 0 ? 'Hai đội hoà nhau! ' : (A.kq ? '■ Đội Xanh' : '● Đội Đỏ') + ' thắng! ') + '🎆 Chúc mừng năm mới 2027!' : '';
+}
+function ve() {
+  document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
+  $('soHs').textContent = dangNoi().length;
+  if (tab === 'cd') veCaiDat(); else if (tab === 'dt') veDau(tinhDau()); else veBai(tab);
+}
+$('tabs').onclick = function (e) { var b = e.target.closest('.tab'); if (b) { tab = b.dataset.t; htmlCu = ''; $('view').innerHTML = ''; ve(); } };
+$('view').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-st],[data-do],[data-go],[data-dur]'); if (!b) return;
+  if (b.dataset.st) { var p = b.dataset.st.split(','), cc = JSON.parse(JSON.stringify(G.cfg)); cc[p[0]][+p[1]] += +p[2]; G.cfg = T.suaCfg(cc); return doi(); }
+  if (b.dataset.go) { G.go = b.dataset.go; G.goN = (G.goN || 0) + 1; bao('Đã đưa cả lớp tới ' + (b.dataset.go === 'dt' ? 'Đấu trường' : 'Bài ' + b.dataset.go[1])); return doi(); }
+  if (b.dataset.dur) { G.ar.dur = +b.dataset.dur; return doi(); }
+  var v = b.dataset.do, A = G.ar;
+  if (v === 'chep') { var l = $('lk'); l.select(); (navigator.clipboard ? navigator.clipboard.writeText(l.value) : Promise.reject()).catch(function () { document.execCommand('copy'); }); return bao('Đã chép link'); }
+  if (v === 'chang+' || v === 'chang-') { var b3 = G.cfg.b3.slice(); if (v === 'chang+' && b3.length < 3) b3.push(2); if (v === 'chang-' && b3.length > 2) b3.pop(); G.cfg = T.suaCfg({ b1: G.cfg.b1, b2: G.cfg.b2, b3: b3 }); return doi(); }
+  if (v === 'check') { G.check = b.checked; return doi(); }
+  if (v === 'show') { G.show[tab] = b.checked; return doi(); }
+  if (v === 'mat') { mat = !mat; return ve(); }
+  if (v === 'lamlai') { if (confirm('Xoá sổ ghi ' + (tab === 'b1' ? 'Bài 1' : tab === 'b2' ? 'Bài 2' : 'Bài 3') + ' của cả lớp để làm lại?')) { G.ep[tab] = (G.ep[tab] || 0) + 1; doi(); } return; }
+  if (v === 'batdau') {
+    var on = T.tron(Math.random, dangNoi()); if (!on.length) return bao('Chưa có học sinh nào đang nối.');
+    A.doi = {}; on.forEach(function (id, i) { A.doi[id] = i % 2; });
+    A.id = 'tr' + Date.now().toString(36); A.endAt = Date.now() + (thuGiay ? +thuGiay[1] : A.dur) * 1000; A.phase = 'chay'; A.kq = null; G.go = 'dt'; G.goN = (G.goN || 0) + 1; return doi();
+  }
+  if (v === 'dung') { if (A.phase === 'chay') { A.endAt = Date.now(); } else { A.phase = 'cho'; A.id = ''; A.doi = {}; } return doi(); }
+  if (v === 'csv') return taiCsv();
+  if (v === 'lopmoi') { if (confirm('Tạo lớp mới? Mã lớp đổi và ghi chép hiện tại bị xoá khỏi máy này.')) { localStorage.removeItem(KHOA); location.reload(); } }
+});
+function taiCsv() {
+  var d = [['Bài', 'Số lượng', 'Học sinh', 'Thứ tự', 'Lựa chọn', 'Chọn lặp', 'Đáp số đã gửi']];
+  Object.keys(G.hs).forEach(function (id) {
+    var h = G.hs[id]; ['b1', 'b2', 'b3'].forEach(function (bai) {
+      var r = h.b && h.b[bai]; if (!r || r.s !== G.cfg[bai].join('.')) return; var u = [];
+      r.l.forEach(function (k, i) { var lap = u.indexOf(k) >= 0; u.push(k); d.push([bai, r.s.replace(/\./g, 'x'), h.n, i + 1, T.tenDay(bai, G.cfg, k), lap ? 'lặp' : '', i ? '' : r.a.join(' ')]); });
+      if (!r.l.length && r.a.length) d.push([bai, r.s.replace(/\./g, 'x'), h.n, '', '', '', r.a.join(' ')]);
+    });
+    if (h.a && h.a.id) d.push(['Đấu trường', '', h.n, '', 'đúng ' + (h.a.ok || 0) + ', sai ' + (h.a.bad || 0), '', h.a.s || 0]);
+  });
+  var csv = '\ufeff' + d.map(function (r) { return r.map(function (x) { return '"' + String(x).replace(/"/g, '""') + '"'; }).join(','); }).join('\r\n');
+  var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'tiet20-lop-' + G.room + '.csv'; a.click();
+}
+setInterval(function () {
+  var d = phat(); luu(); $('soHs').textContent = dangNoi().length;
+  if (tab === 'dt') veDau(d); else if (tab !== 'cd') veBai(tab);
+}, 1000);
+ve();
+})();
+</script>
+</body>
+</html>
