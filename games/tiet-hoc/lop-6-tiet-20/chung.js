@@ -1,14 +1,10 @@
 /* Phần dùng chung của trang học sinh (index.html) và trang giáo viên (gv.html).
    - Cấu hình số lượng (áo, quần, giày, đường)
-   - Kênh nối cả lớp (Supabase Realtime Broadcast; thêm ?thu=1 để thử nhiều thẻ trên 1 máy, không cần mạng)
+   - Kênh nối cả lớp (MQTT qua 2 máy chủ công cộng; thêm ?thu=1 để thử nhiều thẻ trên 1 máy, không cần mạng)
    - Bộ tạo câu hỏi Đấu trường (đáp án tính bằng cách đếm thật, không dùng công thức nhẩm)
 */
 (function () {
   'use strict';
-  // Khoá "publishable" là khoá công khai (đã có sẵn trong lms-thu/config.js). Ở đây chỉ dùng để phát tin, không đọc/ghi bảng nào.
-  var SUPA_URL = 'https://mvfxphfvwqdiedijfvvm.supabase.co';
-  var SUPA_KEY = 'sb_publishable_Z9nFEbDaO7AvFr2-b9pZGA_rx_QejIC';
-
   var MAU = [['#E5484D', 'đỏ', 'Đ'], ['#2F7DE1', 'xanh', 'X'], ['#FFC93C', 'vàng', 'V'], ['#8E5BD9', 'tím', 'T'], ['#FF8A3D', 'cam', 'C']];
   var CHU_HOA = 'ABCDEGHIK', CHU_THUONG = 'abcdeghiklmnopq';
   var LOAI = ['Áo', 'Quần', 'Giày'];
@@ -60,18 +56,30 @@
   /* ---------- kênh nối cả lớp ---------- */
   function noi(room, onMsg, onStatus) {
     var ten = 'tiet20-' + room;
-    var thu = /[?&]thu=1/.test(location.search) || !window.supabase || location.protocol === 'file:';
+    var thu = /[?&]thu=1/.test(location.search) || !window.mqtt || location.protocol === 'file:';
     if (thu) {
       var bc = new BroadcastChannel(ten);
       bc.onmessage = function (e) { onMsg(e.data); };
       setTimeout(function () { onStatus('ok'); }, 0);
       return { send: function (p) { bc.postMessage(p); }, kieu: 'thu' };
     }
-    var sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false, storageKey: 'jenny-t20-khong-luu' }, realtime: { params: { eventsPerSecond: 10 } } });
-    var ch = sb.channel(ten, { config: { broadcast: { self: false, ack: false } } });
-    ch.on('broadcast', { event: 'm' }, function (m) { onMsg(m.payload); });
-    ch.subscribe(function (s) { onStatus(s === 'SUBSCRIBED' ? 'ok' : (s === 'CLOSED' || s === 'CHANNEL_ERROR' || s === 'TIMED_OUT') ? 'err' : 'wait'); });
-    return { send: function (p) { try { ch.send({ type: 'broadcast', event: 'm', payload: p }); } catch (e) { } }, kieu: 'mang' };
+    // Nối qua 2 máy chủ MQTT công cộng cùng lúc (một máy hỏng thì máy kia vẫn chạy); tin trùng thì bỏ.
+    var chuDe = 'jennymath/tiet20/' + room, daNhan = [], ks = [], soOk = 0;
+    ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt'].forEach(function (u) {
+      var c = window.mqtt.connect(u, { clientId: 't20_' + Math.random().toString(36).slice(2, 12), keepalive: 30, reconnectPeriod: 2000, connectTimeout: 8000, clean: true }), ok = false;
+      c.on('connect', function () { c.subscribe(chuDe); if (!ok) { ok = true; soOk++; } onStatus('ok'); });
+      c.on('close', function () { if (ok) { ok = false; soOk--; } if (soOk <= 0) onStatus('err'); });
+      c.on('error', function () { });
+      c.on('message', function (t, buf) {
+        var m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+        if (!m || !m._i || m._tu === toi || daNhan.indexOf(m._i) >= 0) return;
+        daNhan.push(m._i); if (daNhan.length > 400) daNhan.splice(0, 200);
+        onMsg(m);
+      });
+      ks.push(c);
+    });
+    var toi = Math.random().toString(36).slice(2, 10), stt = 0;
+    return { send: function (p) { p._i = toi + (stt++); p._tu = toi; var s = JSON.stringify(p); ks.forEach(function (c) { if (c.connected) c.publish(chuDe, s); }); }, kieu: 'mang' };
   }
 
   /* ---------- câu hỏi Đấu trường ---------- */
