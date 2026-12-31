@@ -168,3 +168,7 @@ dialog p{margin:6px 0 0;font-size:13px;color:var(--ink-soft);font-weight:700}
 .keoco .co{position:absolute;top:50%;left:50%;width:34px;height:44px;margin:-22px 0 0 -17px;background:var(--sun);border:3px solid var(--line);border-radius:6px 6px 50% 50%;transition:left .8s}
 .thang{font-family:var(--display);font-size:clamp(24px,4vw,44px);text-align:center;font-weight:800}
 @media (max-width:760px){.san{grid-template-columns:1fr 1fr}.san .giuasan{grid-column:1/-1;grid-row:1}}
+
+/* khoá từng bài */
+.tab:disabled{opacity:.4;border-style:dashed;box-shadow:none;cursor:default}
+.cho{grid-column:1/-1;grid-row:1/-1;display:grid;place-items:center;text-align:center;font-weight:800;font-size:clamp(17px,3vmin,26px);padding:16px}

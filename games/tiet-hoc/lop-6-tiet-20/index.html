@@ -39,6 +39,7 @@
         <button class="btn" type="submit">Gửi</button>
       </form>
     </aside>
+    <section class="cho panel" id="cho" hidden><div><div style="font-size:3em">🔒</div><div id="choChu"></div></div></section>
     <section class="arena panel" id="ar" hidden>
       <div class="ar-top">
         <span class="team" id="arTeam">Đấu trường</span>
@@ -80,6 +81,7 @@ if (qs.get('lop')) S.room = qs.get('lop').trim();
 if (qs.get('ten')) S.name = qs.get('ten').slice(0, 20);
 S.rec = S.rec || {};
 var cfg = T.docCfg(qs.get('c') || S.cfgS), ep = S.ep || {}, show = {}, check = true;
+var TABS = ['b1', 'b2', 'b3', 'dt'], mo = qs.get('thu') && qs.get('mo') ? { b1: 1, b2: 1, b3: 1, dt: 1 } : {}; // bài nào thầy mở thì mới vào được
 var tab = S.tab || 'b1', sel = { b1: [], b2: [] }, pos = 0, dangDi = [], dangChay = false;
 var kenh = null, lanGv = 0, tieng = S.tieng !== false;
 function luu() { S.cfgS = T.chuoiCfg(cfg); S.ep = ep; S.tab = tab; S.tieng = tieng; try { localStorage.setItem(KHOA, JSON.stringify(S)); } catch (e) { } }
@@ -214,7 +216,7 @@ function theGhi(bai, khoa, lop, day) {
   return '<span class="chip ' + (lop || '') + '" title="' + T.tenDay(bai, cfg, khoa) + '">' + trong + '</span>';
 }
 function veSo(moi) {
-  if (tab === 'dt') return;
+  if (tab === 'dt' || !mo[tab]) return;
   var bai = tab, u = daCo(bai), so = $('so');
   $('cnt').textContent = 'Đã ghi ' + u.length + ' cách';
   if (show[bai]) { // thầy bật "xếp gọn": xếp theo hàng, ô chưa tìm ra để trống
@@ -245,16 +247,19 @@ function veDe() {
   $('de').innerHTML = h;
 }
 function ve() {
-  document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
+  if (!mo[tab]) { var t1 = TABS.filter(function (x) { return mo[x]; })[0]; if (t1) { tab = t1; pos = 0; dangDi = []; dangChay = false; } }
+  var khoa = !mo[tab];
+  document.querySelectorAll('.tab').forEach(function (b) { b.classList.toggle('on', !khoa && b.dataset.t === tab); b.disabled = !mo[b.dataset.t]; });
   var dt = tab === 'dt';
-  $('scene').hidden = dt; $('side').hidden = dt; $('ar').hidden = !dt;
+  $('cho').hidden = !khoa; $('scene').hidden = dt || khoa; $('side').hidden = dt || khoa; $('ar').hidden = !dt || khoa;
+  if (khoa) { $('choChu').textContent = S.room ? (kenh && Date.now() - lanGv < 8000 ? 'Em đã vào lớp. Chờ thầy mở bài nhé!' : 'Đang chờ thầy… Em giữ trang này mở nhé.') : 'Em cần mã lớp của thầy để vào học. Chạm vào tên em ở góc trên để nhập.'; return; }
   if (dt) return veDau();
   veDe();
   if (tab === 'b3') { if (pos > cfg.b3.length) { pos = 0; dangDi = []; } veDuong(); }
   else { sel[tab] = sel[tab].map(function (v, cat) { return v != null && v < cfg[tab][cat] ? v : null; }); sel[tab].length = cfg[tab].length; veTu(tab); }
   veSo();
 }
-function doiTab(t) { if (dangChay && tab === 'b3') { dangChay = false; } tab = t; pos = 0; dangDi = []; luu(); ve(); }
+function doiTab(t) { if (!mo[t]) return; if (dangChay && tab === 'b3') { dangChay = false; } tab = t; pos = 0; dangDi = []; luu(); ve(); }
 $('tabs').onclick = function (e) { var b = e.target.closest('.tab'); if (b) doiTab(b.dataset.t); };
 function chamSv(e) {
   var it = e.target.closest('.it'), rd = e.target.closest('.rd');
@@ -270,9 +275,9 @@ $('mute').textContent = tieng ? '🔊' : '🔇';
 var D = { phase: 'cho', id: '', het: 0, doi: null, diem: 0, dung: 0, sai: 0, chuoi: 0, cau: null, lay: null, khoa: false, tuLuyen: false, gv: null };
 function batDau(id, conLai, tuLuyen) {
   D.phase = 'chay'; D.id = id; D.het = Date.now() + conLai; D.diem = D.dung = D.sai = D.chuoi = 0; D.tuLuyen = !!tuLuyen; D.khoa = false;
-  D.lay = T.taoBoCau(T.bam(S.id + '|' + id)); D.cau = D.lay(); gui(); if (tab === 'dt') veDau();
+  D.lay = T.taoBoCau(T.bam(S.id + '|' + id)); D.cau = D.lay(); gui(); if (tab === 'dt' && mo.dt) veDau();
 }
-function ketThuc() { if (D.phase !== 'chay') return; D.phase = 'xong'; gui(); T.phaoHoa(6); keuDung(); if (tab === 'dt') veDau(); }
+function ketThuc() { if (D.phase !== 'chay') return; D.phase = 'xong'; gui(); T.phaoHoa(6); keuDung(); if (tab === 'dt' && mo.dt) veDau(); }
 function veDau() {
   var a = D.gv, q = $('arQ'), o = $('arO');
   $('arTeam').className = 'team' + (D.doi != null ? ' t' + D.doi : '');
@@ -315,7 +320,7 @@ $('arO').onclick = function (e) {
   if (dung) { D.dung++; D.chuoi++; var th = D.chuoi >= 3 ? 5 : 0; D.diem += 10 + th; keuDung(); $('arMsg').textContent = 'Đúng rồi! +' + (10 + th) + (th ? ' (thưởng chuỗi 🔥)' : ''); }
   else { D.sai++; D.chuoi = 0; b.classList.add('sai'); keuNhac(); $('arMsg').textContent = 'Chưa đúng. Đáp án là ' + D.cau.o[D.cau.a] + '. Em đọc kĩ câu sau nhé!'; }
   $('arS').textContent = D.diem; gui();
-  setTimeout(function () { D.khoa = false; if (D.phase === 'chay') { D.cau = D.lay(); if (tab === 'dt') veDau(); } }, dung ? 650 : 2600);
+  setTimeout(function () { D.khoa = false; if (D.phase === 'chay') { D.cau = D.lay(); if (tab === 'dt' && mo.dt) veDau(); } }, dung ? 650 : 2600);
 };
 setInterval(function () {
   if (D.phase === 'chay') {
@@ -339,18 +344,18 @@ function gui() { // gửi toàn bộ sổ ghi (gọn) cho thầy; gộp các l�
 function nhan(m) {
   if (!m || m.t !== 'gv') return;
   var lanDau = Date.now() - lanGv > 8000; lanGv = Date.now();
-  var cu = T.chuoiCfg(cfg) + JSON.stringify(ep) + JSON.stringify(show) + check, tabCu = tab;
-  cfg = T.suaCfg(m.cfg); ep = m.ep || {}; show = m.show || {}; check = m.check !== false;
-  if (m.go && m.goN !== S.goN) { S.goN = m.goN; tab = m.go; pos = 0; dangDi = []; }
+  var cu = T.chuoiCfg(cfg) + JSON.stringify(ep) + JSON.stringify(show) + check + JSON.stringify(mo), tabCu = tab;
+  cfg = T.suaCfg(m.cfg); ep = m.ep || {}; show = m.show || {}; check = m.check !== false; mo = m.mo || {};
+  if (m.go && mo[m.go] && m.goN !== S.goN) { S.goN = m.goN; tab = m.go; pos = 0; dangDi = []; }
   var a = m.ar || {}; D.gv = a;
   if (a.doi && a.doi[S.id] != null) D.doi = a.doi[S.id];
   if (a.phase === 'chay' && a.id !== D.id) batDau(a.id, a.con);
   else if (a.phase === 'chay' && D.phase === 'chay' && Math.abs(D.het - (Date.now() + a.con)) > 1500) D.het = Date.now() + a.con;
   else if (a.phase === 'xong' && a.id === D.id && D.phase === 'chay') ketThuc();
   else if (a.phase === 'cho' && D.phase !== 'cho' && !D.tuLuyen) { D.phase = 'cho'; D.id = ''; }
-  var moi = T.chuoiCfg(cfg) + JSON.stringify(ep) + JSON.stringify(show) + check;
-  if (moi !== cu || tab !== tabCu) { luu(); ve(); }
-  else if (tab === 'dt' && !D.khoa) veDau();
+  var moi = T.chuoiCfg(cfg) + JSON.stringify(ep) + JSON.stringify(show) + check + JSON.stringify(mo);
+  if (moi !== cu || tab !== tabCu || lanDau) { luu(); ve(); }
+  else if (tab === 'dt' && mo.dt && !D.khoa) veDau();
   if (lanDau) gui();
 }
 function vaoLop() {

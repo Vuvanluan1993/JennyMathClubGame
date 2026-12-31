@@ -6,3 +6,4 @@
 - Nối cả lớp bằng MQTT qua 2 máy chủ công cộng (broker.emqx.io và broker.hivemq.com, chạy song song), không cần tài khoản. Ghi chép chỉ nằm trên máy thầy (tải CSV).
 - Thử nhiều thẻ trên một máy, không cần mạng: thêm `?thu=1` vào `gv.html`.
 - Không có trong `games.js` (không hiện trên trang chủ).
+- Lúc đầu mọi bài đều đóng; thầy mở từng bài trong `gv.html` thì học sinh mới vào được.
